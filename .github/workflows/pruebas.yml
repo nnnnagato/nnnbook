@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t nnnbook .
       - run: |
-          docker run -d --name n -p 4317:4317 nnnbook
+          docker run -d --name prueba -p 4317:4317 nnnbook
           for i in $(seq 20); do curl -fs localhost:4317/api/health && break; sleep 1; done
           curl -fs localhost:4317 | grep -q nnnbook
           # En Render sin almacén configurado tiene que negarse a arrancar.

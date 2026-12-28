@@ -161,7 +161,8 @@ export async function logout() {
 onSessionLost(() => { reset(); toast('Tu sesión se cerró. Vuelve a entrar', { error: true }) })
 
 // ---------- avisos en vivo ----------
-let sock, delay = 1000, wsTimer
+let sock, delay = 1000, wsTimer, met = false, slept = 0
+const refresh = () => flush().then(loadAll).then(stock)
 export function connect() {
   clearTimeout(wsTimer)
   if (!session.token || sock && sock.readyState < 2) return
@@ -172,7 +173,8 @@ export function connect() {
   me.onopen = () => me.send(session.token)
   me.onmessage = e => {
     const m = JSON.parse(e.data)
-    if (m.t === 'hi') { hello = true; delay = 1000; if (!S.online) { S.online = true; flush().then(loadAll) } return }
+    // Todo lo que pasó mientras no había conexión en vivo se pide al reconectar.
+    if (m.t === 'hi') { hello = true; delay = 1000; const again = met || !S.online; met = S.online = true; if (again) refresh(); return }
     if (m.t === 'bye') return loadMe()
     if (m.origin === clientId) return
     const own = !m.d?.id || m.d.id === S.me?.id
@@ -192,9 +194,22 @@ export function connect() {
     if (session.token) wsTimer = setTimeout(connect, delay = Math.min(delay * 2, 30000))
   }
 }
-const wake = () => { if (document.visibilityState === 'visible' && session.token) { delay = 1000; connect(); flush(); if (S.stats?.day !== today()) loadStats() } }
+/**
+ * Al volver a la app. Un celular dormido puede creer que su conexión en vivo sigue abierta cuando el sistema ya
+ * la cortó: tras un rato fuera se abre otra y se pide todo de nuevo, para no enseñar nunca una biblioteca vieja.
+ */
+const wake = () => {
+  if (document.visibilityState !== 'visible') { slept ||= Date.now(); return }
+  if (!session.token) return
+  const long = slept && Date.now() - slept > 15000
+  slept = 0; delay = 1000
+  if (long && sock) { const old = sock; sock = null; old.close() }
+  connect()
+  if (long || !S.online || S.stats?.day !== today()) refresh(); else flush()
+}
 addEventListener('online', wake)
 addEventListener('visibilitychange', wake)
+addEventListener('pageshow', e => { if (e.persisted) { slept ||= 1; wake() } })
 
 // ---------- acciones ----------
 export function saveBook(id, patch) {

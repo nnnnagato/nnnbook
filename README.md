@@ -4,20 +4,22 @@
 
 Tu biblioteca, un lector para tus archivos y lo que están leyendo tus amigos. Funciona en la web, en el PC y en el celular, y se mantiene igual en todos.
 
-![Portada: tres libros con forma de n y la palabra book al atardecer, en tres dimensiones](docs/portada.png)
+![Portada: un mueble de madera con los tres tomos del logo y una lámpara encendida](docs/portada.png)
 
-![Pantalla de hoy: los tres tomos engordan con tu día, tu semana y tu año](docs/hoy.png)
+![Pantalla de hoy: el reloj de arena de tu meta y el libro que estás leyendo, apoyados en una repisa](docs/hoy.png)
 
 ![Actividad: un año de lectura día por día](docs/actividad.png)
 
 | Biblioteca | Diccionario |
 | --- | --- |
-| ![Libros en un estante](docs/estante.png) | <img src="docs/palabra.png" width="260" alt="Ficha con la definición de una palabra" /> |
+| ![Lomos de libros en las repisas de la biblioteca](docs/estante.png) | <img src="docs/palabra.png" width="260" alt="Ficha con la definición de una palabra" /> |
 
 ## Qué hace
 
 - **Meta diaria** (20 minutos de inicio, la cambias cuando quieras). El tiempo se cuenta solo al leer dentro de la app; para libros en papel hay cronómetro o anotación a mano. Rachas y recordatorio para tu calendario.
-- **Biblioteca** en estante, portadas o lista: por leer, leyendo, leídos y abandonados, con porcentaje, valoración, reseña, comentarios y citas.
+- **Un mueble por el que se baja**: cada pantalla es una serie de repisas. La perspectiva acompaña a la vista al desplazarte, y la lámpara cambia entre día y noche.
+- **Tu perfil** es tu estante: lo que lees ahora, de frente y con su avance, y debajo todo lo que has leído.
+- **Biblioteca** en repisas, portadas o lista: por leer, leyendo, leídos y abandonados, con porcentaje, valoración, reseña, comentarios y citas.
 - **Actividad**: tu año de lectura día por día, como el calendario de contribuciones de GitHub. El color depende de cuánto de tu meta leíste; al tocar un día ves qué libros fueron.
 - **Diario** con el calendario de lo que leíste cada día, **citas** de todos tus libros y **tu año en libros**, que se comparte como imagen.
 - **Estantes propios** e importación del historial de Goodreads o StoryGraph (CSV).
@@ -44,6 +46,18 @@ Abre <http://localhost:4317>. Desde el celular, en la misma wifi, abre `http://I
 
 Para sincronizar fuera de casa, instalarla desde el navegador del celular y usarla con amigos hace falta un servidor con **https**. Es un único programa que guarda todo en una carpeta.
 
+### Gratis: Render y Backblaze B2
+
+Render ejecuta la web y la duerme tras 15 minutos sin visitas; la siguiente tarda cerca de un minuto. Como al dormirse borra el disco, los datos se guardan en Backblaze B2 (10 GB gratis). **No registres tarjeta en ninguno de los dos**: así, al agotar el plan gratis el servicio se detiene en vez de cobrar.
+
+1. En [Backblaze](https://www.backblaze.com/cloud-storage) crea la cuenta en la región *US East* y un bucket **privado**. En *Lifecycle Settings* elige *Keep only the last version of the file*. Anota su *Endpoint* (`s3.us-east-005.backblazeb2.com` o parecido).
+2. En *Application Keys*, crea una clave solo para ese bucket con permiso *Read and Write*. La clave se muestra una única vez.
+3. En [Render](https://render.com), *New > Blueprint*, conecta este repositorio. Leerá `render.yaml` y te pedirá cuatro datos: `NNNBOOK_S3_ENDPOINT`, `NNNBOOK_S3_BUCKET`, `NNNBOOK_S3_KEY_ID` y `NNNBOOK_S3_KEY`.
+
+La base se copia unos 3 segundos después de cada cambio y al cerrarse; los libros, antes de confirmar la subida. Si no puede recuperar los datos, el servidor no arranca, para no empezar vacío encima de ellos. En `copias/` hay además una copia por día de la semana: es `nnnbook.db` comprimida con gzip. Usa el bucket con un solo servidor a la vez.
+
+### De pago o en tu propia máquina
+
 **Con Fly.io**, usando el `fly.toml` incluido (cambia `app` por un nombre libre):
 
 ```sh
@@ -62,14 +76,21 @@ fly deploy
 | `NNNBOOK_INVITE` | sin valor | Código necesario para crear cuentas |
 | `NNNBOOK_MAX_FILE_MB` | `200` | Tamaño máximo por archivo |
 | `NNNBOOK_QUOTA_MB` | `4096` | Espacio por persona |
+| `NNNBOOK_TOTAL_MB` | sin límite | Espacio entre todas las personas |
+| `NNNBOOK_SIGNUPS_PER_HOUR` | sin límite | Cuentas nuevas por hora desde una misma conexión |
+| `NNNBOOK_S3_ENDPOINT`, `_BUCKET`, `_KEY_ID`, `_KEY` | sin valor | Copia permanente en un almacén compatible con S3 |
 
 No hay recuperación de contraseña por correo.
 
 ## Apps
 
 - **Web instalable**: con https, el navegador ofrece «Instalar app» en Android, Windows, macOS y Linux. En iPhone: Compartir, «Agregar a inicio».
-- **Escritorio**: `npm --prefix web ci` y luego `./web/node_modules/.bin/tauri build`. Puede guardar todo en ese PC o conectarse a tu servidor.
+- **Escritorio**: `npm --prefix web ci` y luego `./web/node_modules/.bin/tauri build`. Se conecta a tu servidor o guarda todo solo en ese PC. Si empezaste solo en el PC, en Ajustes puedes llevar la biblioteca a tu cuenta.
 - **Android y el resto de instaladores**: al subir una etiqueta (`git tag v0.1.0 && git push --tags`), GitHub Actions los compila y los publica en Releases. El APK es una compilación de prueba.
+
+### Para que todo aparezca en todos tus dispositivos
+
+La web, el celular y el PC tienen que usar **el mismo servidor y la misma cuenta**. Para no escribir la dirección en cada app, compílalas con `VITE_NNNBOOK_SERVER=https://tu-servidor` (en GitHub, la variable de repositorio `NNNBOOK_SERVER`) y ya vendrá puesta.
 
 ## Cómo está hecha
 

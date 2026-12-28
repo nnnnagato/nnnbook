@@ -19,5 +19,5 @@
   .hop { transform-box: fill-box; transform-origin: 50% 100%; }
   .draw .hop { animation: drop .8s var(--out) backwards; animation-delay: calc(var(--i) * .11s); }
   .done .hop { animation: hop .7s var(--out) both; animation-delay: calc(.5s + var(--i) * .1s); }
-  @keyframes drop { from { transform: translateY(-46px); opacity: 0; } } @keyframes hop { 40% { transform: translateY(-14px) scaleY(1.05); } }
+  @keyframes drop { from { transform: translateY(-46px); opacity: 0; } } @keyframes hop { 40% { transform: translateY(-8px); } }
 </style>

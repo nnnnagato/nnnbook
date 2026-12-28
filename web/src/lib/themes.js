@@ -10,15 +10,15 @@ import dys from '@fontsource/opendyslexic/files/opendyslexic-latin-400-normal.wo
 import dysB from '@fontsource/opendyslexic/files/opendyslexic-latin-700-normal.woff2?url'
 import dysI from '@fontsource/opendyslexic/files/opendyslexic-latin-400-italic.woff2?url'
 
-// bg: fondo, ink: texto y acciones, ribbon: acento y actividad, mark: subrayado, honey: luz,
-// sky: el cielo sobre los tomos (de arriba abajo; termina en bg), cloth: la tela de los tres tomos
+// bg: el fondo pintado del mueble, ink: texto y acciones, ribbon: acento y actividad, mark: subrayado, honey: luz de lámpara,
+// wood: la madera (canto iluminado, frente, costado en sombra), cloth: la tela de los tres tomos del logo
 export const APP_THEMES = {
-  atardecer: { name: 'Atardecer', bg: '#f6e9e4', ink: '#3b2138', ribbon: '#a3305c', mark: '#ffd694', honey: '#e8964a', sky: ['#aebfe2', '#f3c6b4'], cloth: ['#a93a62', '#eb9a52', '#5c79b5'] },
-  alba: { name: 'Alba', bg: '#e9eef6', ink: '#25304f', ribbon: '#3d5aa6', mark: '#ffe08a', honey: '#e59a62', sky: ['#b7cbea', '#f4dcd8'], cloth: ['#3d5aa6', '#e59a8a', '#8fb0c9'] },
-  siesta: { name: 'Siesta', bg: '#edeeda', ink: '#2c3a28', ribbon: '#4d6f35', mark: '#f7dc7c', honey: '#d99a2b', sky: ['#b5d3cf', '#f1e6b2'], cloth: ['#4d6f35', '#dca63f', '#c96f4e'] },
-  noche: { name: 'Noche', bg: '#1f1629', ink: '#f6e6dd', ribbon: '#f391a6', mark: '#d9a13f', honey: '#f4b26a', sky: ['#120f2b', '#4b2b52'], cloth: ['#b9486f', '#e79a55', '#6f8bc9'] },
-  marea: { name: 'Marea', bg: '#0f232f', ink: '#e0eef0', ribbon: '#7fd0c7', mark: '#cfa640', honey: '#f0bb74', sky: ['#081722', '#23505f'], cloth: ['#2f8f8a', '#e9a765', '#c65f6a'] },
-  carbon: { name: 'Carbón', bg: '#000000', ink: '#ededed', ribbon: '#f391a6', mark: '#d9a520', honey: '#f0b36b', sky: ['#000000', '#1c1620'], cloth: ['#a93a62', '#d98e4a', '#5c79b5'] },
+  roble: { name: 'Roble', bg: '#e2e8d8', ink: '#24312b', ribbon: '#a8392b', mark: '#f3d98b', honey: '#dc922c', wood: ['#d9a874', '#b47c49', '#6a4226'], cloth: ['#b23f30', '#dd9a33', '#3f7f78'] },
+  noche: { name: 'Noche', bg: '#1e2b27', ink: '#f3e9d4', ribbon: '#f2a65f', mark: '#cda543', honey: '#f5bd66', wood: ['#94613e', '#6a432b', '#33201a'], cloth: ['#c9513f', '#e3a544', '#5a9c94'] },
+  cerezo: { name: 'Cerezo', bg: '#f1ddd4', ink: '#43211f', ribbon: '#97304a', mark: '#f6d58c', honey: '#d9853a', wood: ['#c27a56', '#96502f', '#542719'], cloth: ['#97304a', '#dd9a33', '#5d7f93'] },
+  nogal: { name: 'Nogal', bg: '#d8e2e8', ink: '#1f2e3d', ribbon: '#2d608c', mark: '#f3d98b', honey: '#d98e34', wood: ['#a17a58', '#74523a', '#3f2a1e'], cloth: ['#2d608c', '#d98e34', '#b4513f'] },
+  marea: { name: 'Marea', bg: '#10272f', ink: '#e2eeec', ribbon: '#7fd0c7', mark: '#cfa640', honey: '#f0bb74', wood: ['#7f7466', '#574f46', '#25221f'], cloth: ['#3a9a94', '#e9a765', '#c65f56'] },
+  carbon: { name: 'Carbón', bg: '#000000', ink: '#ededed', ribbon: '#f0a35c', mark: '#d9a520', honey: '#f0b36b', wood: ['#3d342d', '#28211c', '#120f0d'], cloth: ['#b23f30', '#d98e3a', '#4b8a83'] },
 }
 export const PAGES = {
   auto: { name: 'Como la app' },
@@ -53,12 +53,17 @@ export const luminance = hex => {
 }
 export const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
 export const isDark = hex => luminance(hex) < .25
-const custom = s => { const c = s.custom, night = isDark(c.bg), mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join(''); return { ...c, mark: night ? '#c9a227' : '#ffd694', honey: night ? '#f0b36b' : '#d98a3f', sky: [mix(c.bg, night ? '#000000' : c.ink, night ? .4 : .22), mix(c.bg, c.ribbon, .22)], cloth: [c.ribbon, mix(c.ribbon, '#ffc070', .6), mix(c.ink, c.bg, .4)] } }
+const custom = s => { const c = s.custom, base = APP_THEMES[isDark(c.bg) ? 'noche' : 'roble']; return { ...base, ...c, cloth: [c.ribbon, base.cloth[1], base.cloth[2]] } }
 export const appTheme = s => {
   if (s.theme === 'custom') return custom(s)
-  if (s.theme === 'auto' || !APP_THEMES[s.theme]) return APP_THEMES[matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'atardecer']
+  if (s.theme === 'auto' || !APP_THEMES[s.theme]) return APP_THEMES[matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'roble']
   return APP_THEMES[s.theme]
 }
+/** Las variables de CSS de un tema: las usan la app entera y la lámpara de la portada. */
+export const themeVars = t => ({
+  bg: t.bg, ink: t.ink, ribbon: t.ribbon, mark: t.mark, honey: t.honey, w1: t.wood[0], w2: t.wood[1], w3: t.wood[2], v1: t.cloth[0], v2: t.cloth[1], v3: t.cloth[2],
+  'lift-by': isDark(t.bg) ? '7%' : '60%', 'on-ribbon': contrast('#ffffff', t.ribbon) > contrast('#111111', t.ribbon) ? '#fff' : '#111',
+})
 export const pageTheme = s => {
   const r = s.reader
   if (r.page === 'custom') return { bg: r.bg, fg: r.fg }

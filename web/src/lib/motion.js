@@ -1,16 +1,33 @@
 // Movimiento ligado a la persona: por dónde va la página y dónde está el puntero.
 export const calm = () => document.documentElement.dataset.motion === 'soft' || matchMedia('(prefers-reduced-motion: reduce)').matches
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
-/** Tramo de 0 a 1 entre dos puntos, con entrada y salida suaves. */
-export const span = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t) }
 
-/** Llama a f(progreso, el) al desplazar: 0 cuando el elemento asoma por abajo, 1 cuando sale por arriba. `pin` mide solo el recorrido fijo. */
-export const scrub = (f, { pin = false } = {}) => el => {
-  let id = 0
-  const run = () => { id = 0; const r = el.getBoundingClientRect(), h = innerHeight; f(pin ? clamp(-r.top / Math.max(1, r.height - h)) : clamp((h - r.top) / (h + r.height)), el) }
-  const ask = () => { id ||= requestAnimationFrame(run) }
-  run(); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask)
-  return () => { cancelAnimationFrame(id); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
+// ---------- la altura de los ojos ----------
+// Cada repisa tiene su propia perspectiva. Al bajar, tus ojos cambian de altura: las tablas de abajo
+// enseñan su cara de arriba y las de arriba, la de abajo. El desplazamiento es siempre el del navegador.
+const rooms = new Set()
+let raf = 0, last = 0
+function look(t) {
+  raf = 0
+  const k = 1 - Math.exp(-Math.min(.05, (t - last) / 1000 || .016) * 13), mid = innerHeight * .5; last = t
+  // Primero se mide todo y después se escribe, para no forzar cálculos de más.
+  const near = [...rooms].filter(r => r.near).map(r => { const b = r.el.getBoundingClientRect(); return [r, clamp(mid - b.top, -700, b.height + 700)] })
+  let busy = false
+  for (const [r, want] of near) {
+    const d = want - (r.y ?? want)
+    if (r.y !== undefined && Math.abs(d) < .3) continue
+    r.y = r.y === undefined || Math.abs(d) > 600 ? want : r.y + d * k
+    r.el.style.perspectiveOrigin = `50% ${r.y.toFixed(1)}px`; busy = true
+  }
+  if (busy) raf = requestAnimationFrame(look)
+}
+const ask = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(look) } }
+export const eye = el => {
+  if (calm()) return
+  const r = { el, near: false, y: undefined }, o = new IntersectionObserver(([e]) => { r.near = e.isIntersecting; if (r.near) ask(); else r.y = undefined }, { rootMargin: '30% 0px' })
+  if (!rooms.size) { addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask) }
+  rooms.add(r); o.observe(el)
+  return () => { o.disconnect(); rooms.delete(r); if (!rooms.size) { removeEventListener('scroll', ask); removeEventListener('resize', ask) } }
 }
 /** Marca data-seen la primera vez que el elemento entra en pantalla. */
 export const seen = (margin = '0px 0px -12% 0px') => el => {

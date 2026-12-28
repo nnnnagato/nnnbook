@@ -1,6 +1,4 @@
-import '@fontsource/averia-serif-libre/latin-400.css'
-import '@fontsource/averia-serif-libre/latin-400-italic.css'
-import '@fontsource/averia-serif-libre/latin-300.css'
+import '@fontsource/young-serif/latin-400.css'
 import '@fontsource-variable/figtree/index.css'
 import '@fontsource-variable/literata/index.css'
 import './app.css'

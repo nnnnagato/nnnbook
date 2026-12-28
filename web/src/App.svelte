@@ -1,7 +1,8 @@
 <script>
+  import { untrack } from 'svelte'
   import { route, go } from './lib/router.svelte.js'
   import { S, boot, settings, setTimer, bookById } from './lib/state.svelte.js'
-  import { appTheme, contrast, faces, FONTS, isDark } from './lib/themes.js'
+  import { appTheme, faces, FONTS, isDark, themeVars } from './lib/themes.js'
   import { isNative, session } from './lib/api.js'
   import Nav from './ui/Nav.svelte'
   import Toasts from './ui/Toasts.svelte'
@@ -25,14 +26,10 @@
   $effect(() => {
     dark
     const s = settings(), t = appTheme(s), root = document.documentElement, night = isDark(t.bg)
-    for (const [k, v] of Object.entries({ bg: t.bg, ink: t.ink, ribbon: t.ribbon, mark: t.mark, honey: t.honey, 'sky-a': t.sky[0], 'sky-b': t.sky[1], v1: t.cloth[0], v2: t.cloth[1], v3: t.cloth[2] })) root.style.setProperty('--' + k, v)
-    root.style.setProperty('--lift', 'white')
-    root.style.setProperty('--lift-by', night ? '7%' : '60%')
+    for (const [k, v] of Object.entries(themeVars(t))) root.style.setProperty('--' + k, v)
     root.style.colorScheme = night ? 'dark' : 'light'
     root.style.setProperty('--scale', s.scale / 100)
     root.style.setProperty('--body', FONTS[s.font]?.css ?? FONTS.sans.css)
-    // Texto sobre la cinta: el que mejor se lea de los dos.
-    root.style.setProperty('--on-ribbon', contrast('#ffffff', t.ribbon) > contrast('#111111', t.ribbon) ? '#fff' : '#111')
     root.dataset.motion = s.motion && !calm.matches ? 'full' : 'soft'
     document.querySelector('meta[name=theme-color]').content = t.bg
     let el = document.getElementById('app-font')
@@ -46,6 +43,10 @@
     if (!S.me) return isNative || route.now.page === 'entrar' || route.now.page === 'crear' ? auth : landing
     return pages[route.now.page] ?? pages['']
   })
+  // La pantalla y sus datos cambian en el mismo instante: la que se va no recibe los de la que llega.
+  let loaded = $state.raw(new Map()), broken = $state(false)
+  $effect(() => { const f = page; if (!untrack(() => loaded).has(f)) f().then(m => { loaded = new Map(loaded).set(f, m.default); broken = false }).catch(() => { broken = true }) })
+  const C = $derived(loaded.get(page))
   const reading = $derived(S.me && route.now.page === 'leer')
   $effect(() => { if (S.me && ['entrar', 'crear'].includes(route.now.page)) go('') })
   // Adelanta la carga de las pantallas más usadas para que cambiar sea inmediato.
@@ -57,11 +58,11 @@
 {:else}
   {#if S.me && !reading}<Nav />{/if}
   <main class={[{ nav: S.me && !reading }]}>
-    {#await page() then m}
-      {#key route.now.page + '/' + (['libro', 'leer', 'u'].includes(route.now.page) ? route.now.args[0] : '')}<m.default args={route.now.args} />{/key}
-    {:catch}
+    {#if C}
+      {#key route.now.page + '/' + (['libro', 'leer', 'u'].includes(route.now.page) ? route.now.args[0] : '')}<C args={route.now.args} />{/key}
+    {:else if broken}
       <div class="pagebox empty"><h1>No se pudo cargar esta pantalla</h1><p>Revisa tu conexión y vuelve a intentarlo.</p><button class="btn main" onclick={() => location.reload()}>Volver a intentar</button></div>
-    {/await}
+    {/if}
   </main>
   {#if S.timer.start && S.me && !reading}<TimerPill />{/if}
 {/if}
@@ -72,6 +73,6 @@
 <style>
   .splash { min-height: 100dvh; display: grid; place-items: center; }
   main { min-height: 100dvh; }
-  @media (max-width: 859px) { .nav { padding-bottom: calc(6.4rem + env(safe-area-inset-bottom)); } }
+  @media (max-width: 859px) { .nav { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); } }
   @media (min-width: 860px) { .nav { margin-left: var(--side); } }
 </style>

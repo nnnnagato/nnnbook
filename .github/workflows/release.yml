@@ -4,6 +4,8 @@ on:
   push: { tags: ['v*'] }
   workflow_dispatch:
 permissions: { contents: write }
+# Dirección de tu servidor (variable de repositorio): las apps salen con ella puesta y todo se sincroniza sin escribirla.
+env: { VITE_NNNBOOK_SERVER: '${{ vars.NNNBOOK_SERVER }}' }
 jobs:
   desktop:
     strategy:

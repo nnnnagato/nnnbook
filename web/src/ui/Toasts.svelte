@@ -16,7 +16,7 @@
   .toasts { border: 0; background: none; padding: 0; margin: 0; overflow: visible; position: fixed; inset: auto auto calc(6.6rem + env(safe-area-inset-bottom)) 50%; translate: -50%; width: max-content; max-width: min(30rem, 92vw); }
   .toasts { pointer-events: none; } .link { pointer-events: auto; }
   .toasts:popover-open { display: grid; gap: .5rem; justify-items: center; }
-  .t { display: flex; align-items: center; gap: 1rem; background: var(--ink); color: var(--on-ink); padding: .75rem 1.15rem; border-radius: 1.6rem; font-weight: 600; box-shadow: 0 .8rem 2rem -.6rem rgb(30 12 30 / .5); }
+  .t { display: flex; align-items: center; gap: 1rem; background: var(--ink); color: var(--on-ink); padding: .75rem 1.15rem; border-radius: 1.6rem; font-weight: 600; box-shadow: 0 .8rem 2rem -.6rem rgb(20 8 2 / .5); }
   .t.error { background: var(--ribbon); color: var(--on-ribbon); }
   .link { white-space: nowrap; min-height: 2rem; }
   @media (min-width: 860px) { .toasts { bottom: 2rem; } }

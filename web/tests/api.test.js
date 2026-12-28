@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { day, serve } from './server.js'
+import { client, mudar } from '../src/lib/mudar.js'
 
 let S, ana, ben, eva
 const id = () => randomBytes(12).toString('hex')
@@ -136,4 +137,27 @@ test('diccionario y buscador reales', { skip: !!process.env.OFFLINE }, async () 
   assert.ok(c.v.senses.length); assert.ok(d.v.senses.length); assert.equal(e.s, 404)
   assert.ok(f.v.length > 3 && f.v[0].cover.startsWith('https://'), JSON.stringify(f).slice(0, 300))
   console.log(JSON.stringify([c.v, d.v]).slice(0, 700), f.v.slice(0, 3))
+})
+test('mudanza: la biblioteca de un PC pasa a otra cuenta sin perder ni duplicar nada', async () => {
+  const T = await serve(4393)
+  try {
+    const eva2 = await (await fetch(T.base + '/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'eva', name: 'Eva', password: 'clave-larga' }) })).json()
+    const gil = await join('gil'), src = client(S.base, gil.token), dst = client(T.base, eva2.token), png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))
+    const a = await book(gil, { title: 'Rayuela', author: 'Cortázar', shelves: ['Verano'] }), b = await book(gil, { title: 'Aura', author: 'Fuentes', status: 'read', finished_on: '2023-05-02', rating: 9 }), c = await book(gil, { title: 'Emma', author: 'Austen' })
+    await gil('PUT', `/books/${a.id}/file?name=r.txt`, new Blob(['El murciélago veloz']), true); await gil('PATCH', `/books/${a.id}`, { progress: .42, location: 'aqui', day: day() }); await gil('PUT', `/books/${a.id}/cover`, new Blob([png]), true)
+    await gil('POST', `/books/${a.id}/notes`, { id: id(), body: 'Capítulo 7', quote: 'Toco tu boca', private: true, progress: .1 }); await gil('POST', '/words', { word: 'glíglico', definition: 'Idioma inventado' })
+    for (const [d, s] of [[-500, 900], [-3, 600], [0, 300]]) await gil('PUT', `/reading/${id()}`, { book_id: a.id, day: day(d), seconds: s }); await gil('PUT', `/reading/${id()}`, { day: day(-3), seconds: 120 })
+    // En el destino ya estaba uno de los libros, añadido por separado.
+    const emma = await dst('POST', '/books', { title: 'Emma', author: 'Austen' })
+    const check = async () => {
+      const all = await dst('GET', '/books'), g = t => all.filter(x => x.title === t); assert.equal(all.length, 3); assert.equal(g('Emma')[0].id, emma.id); assert.notEqual(c.id, emma.id)
+      const [r] = g('Rayuela'); assert.deepEqual([r.progress, r.location, r.status, r.shelves, r.file_name], [.42, 'aqui', 'reading', ['Verano'], 'r.txt']); assert.match(r.cover, /^\/api\/covers\//); assert.equal(await (await dst('GET', `/books/${r.id}/file`, undefined, { blob: true })).text(), 'El murciélago veloz')
+      const [u] = g('Aura'); assert.deepEqual([u.status, u.finished_on, u.rating], ['read', '2023-05-02', 9])
+      const notes = await dst('GET', `/books/${r.id}/notes`); assert.deepEqual(notes.map(n => [n.body, n.quote, n.private]), [['Capítulo 7', 'Toco tu boca', true]]); assert.equal((await dst('GET', '/words')).length, 1)
+      const x = await dst('GET', '/me/export'); assert.equal(x.days.reduce((n, d) => n + d.seconds, 0), 1920)
+    }
+    assert.deepEqual(await mudar(src, dst), { books: 3, skipped: [] }); await check()
+    await mudar(src, dst); await check()
+    assert.equal((await gil('GET', '/books')).v.length, 3)
+  } finally { await T.stop() }
 })

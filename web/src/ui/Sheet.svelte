@@ -23,15 +23,15 @@
 {/if}
 <style>
   dialog { border: 0; padding: 0; background: var(--bg); color: var(--ink); max-width: none; max-height: none; overflow: visible; }
-  dialog::backdrop { background: rgb(30 12 34 / .5); backdrop-filter: blur(3px); animation: fade .3s backwards; } .closing::backdrop { opacity: 0; transition: opacity .2s; }
+  dialog::backdrop { background: rgb(20 8 2 / .5); backdrop-filter: blur(3px); animation: fade .3s backwards; } .closing::backdrop { opacity: 0; transition: opacity .2s; }
   .in { overflow-y: auto; overscroll-behavior: contain; padding: 1.4rem 1.5rem calc(1.6rem + env(safe-area-inset-bottom)); display: grid; gap: 1.1rem; }
   header { display: flex; align-items: center; gap: 1rem; touch-action: none; }
   @media (max-width: 699px) {
-    dialog { width: 100%; margin: auto 0 0; border-radius: 2rem 2rem 0 0; animation: up .45s var(--drawer); transition: translate .05s; } header::before { content: ''; position: absolute; top: .55rem; left: 50%; width: 2.6rem; height: .3rem; translate: -50%; border-radius: 1rem; background: var(--line); }
+    dialog { width: 100%; margin: auto 0 0; border-radius: 1.1rem 1.1rem 0 0; animation: up .45s var(--drawer); transition: translate .05s; } header::before { content: ''; position: absolute; top: .55rem; left: 50%; width: 2.6rem; height: .3rem; translate: -50%; border-radius: 1rem; background: var(--line); }
     .in { max-height: calc(92dvh - env(safe-area-inset-top)); } .closing { transform: translateY(100%); transition: transform .21s var(--out); } @keyframes up { from { transform: translateY(100%); } }
   }
   @media (min-width: 700px) {
-    dialog { width: min(33rem, 92vw); margin: auto; border-radius: 2rem; animation: pop .3s var(--out); } dialog.wide { width: min(50rem, 94vw); } .in { max-height: 86dvh; padding: 1.7rem 2rem 2rem; }
+    dialog { width: min(33rem, 92vw); margin: auto; border-radius: 1rem; animation: pop .3s var(--out); } dialog.wide { width: min(50rem, 94vw); } .in { max-height: 86dvh; padding: 1.7rem 2rem 2rem; }
     .closing { opacity: 0; transform: scale(.97); transition: opacity .18s var(--out), transform .18s var(--out); } @keyframes pop { from { opacity: 0; transform: scale(.95) translateY(10px); } }
   }
   @keyframes fade { from { opacity: 0; } }

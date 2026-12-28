@@ -27,7 +27,7 @@ export async function request(method, path, body, opts = {}) {
   if (body !== undefined && !(body instanceof Blob)) { headers['content-type'] = 'application/json'; body = JSON.stringify(body) }
   let res
   try {
-    res = await fetch(`${session.server}/api${path}`, { method, headers, body, signal: opts.signal ?? (body instanceof Blob || opts.blob ? undefined : AbortSignal.timeout(20000)) })
+    res = await fetch(`${session.server}/api${path}`, { method, headers, body, signal: opts.signal ?? (body instanceof Blob || opts.blob ? undefined : AbortSignal.timeout(['/login', '/register'].includes(path) ? 90000 : 20000)) }) // al entrar, el servidor puede estar despertando
   } catch (e) {
     if (opts.signal?.aborted) throw e
     throw new ApiError(0, 'Sin conexión con nnnbook')

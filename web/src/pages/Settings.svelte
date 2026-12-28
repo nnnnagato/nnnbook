@@ -12,6 +12,7 @@
   import Install from '../ui/Install.svelte'
   import Qr from '../ui/Qr.svelte'
   import Host from '../ui/Host.svelte'
+  import Mudanza from '../ui/Mudanza.svelte'
   const local = !isNative && /^(localhost|127\.)/.test(location.hostname), addr = isNative ? session.server : location.origin, site = /\/\/(localhost|127\.)/.test(addr) ? '' : addr
   const s = $derived(settings()), pg = $derived(pageTheme(s)), c = $derived(s.custom)
   let name = $state(S.me.name), bio = $state(S.me.bio), goal = $state(false), pass = $state(false), kill = $state(false), a = $state(''), b = $state(''), out = $state(false)
@@ -33,8 +34,8 @@
 
     <section class="stack"><h2>Aspecto de la app</h2>
       <div class="themes"><button class="th" aria-pressed={s.theme === 'auto'} onclick={() => set({ theme: 'auto' })}><span class="auto"></span>Automático</button>
-        {#each Object.entries(APP_THEMES) as [k, t]}<button class="th" aria-pressed={s.theme === k} onclick={() => set({ theme: k })}><span style:background="linear-gradient({t.sky[0]}, {t.sky[1]} 60%, {t.bg})">{#each t.cloth as c}<i style:background={c}></i>{/each}</span>{t.name}</button>{/each}
-        <button class="th" aria-pressed={s.theme === 'custom'} onclick={() => custom({})}><span style:background={c.bg}><i style:background={c.ink}></i><i style:background={c.ribbon}></i></span>El tuyo</button></div>
+        {#each Object.entries(APP_THEMES) as [k, t]}<button class="th" aria-pressed={s.theme === k} onclick={() => set({ theme: k })}><span style:background={t.bg} style:border-bottom-color={t.wood[1]}>{#each t.cloth as c}<i style:background={c}></i>{/each}</span>{t.name}</button>{/each}
+        <button class="th" aria-pressed={s.theme === 'custom'} onclick={() => custom({})}><span style:background={c.bg} style:border-bottom-color={appTheme({ ...s, theme: 'custom' }).wood[1]}><i style:background={c.ink}></i><i style:background={c.ribbon}></i></span>El tuyo</button></div>
       {#if s.theme === 'custom'}<div class="row wrap">{#each [['bg', 'Fondo'], ['ink', 'Texto'], ['ribbon', 'Cinta']] as [k, l]}<label class="row"><input type="color" value={c[k]} oninput={e => custom({ [k]: e.currentTarget.value })} /> {l}</label>{/each}</div>{#if low}<p class="err">El texto se distingue poco del fondo. Prueba con más contraste.</p>{/if}{/if}
       <label class="field">Letra de la app<select value={s.font} onchange={e => set({ font: e.currentTarget.value })}>{#each Object.entries(FONTS) as [k, f]}<option value={k}>{f.name}</option>{/each}</select></label>
       <label class="field"><span class="num">Tamaño {s.scale} %</span><Range value={s.scale} min={85} max={140} step={5} onchange={scale => set({ scale })} /></label>
@@ -42,7 +43,7 @@
 
     <section class="stack"><h2>Lector</h2><div class="sample" style:background={pg.bg} style:color={pg.fg} style:font-family={(FONTS[s.reader.font] ?? FONTS.literata).css} style:font-size="{s.reader.size}px" style:line-height={s.reader.line} style:letter-spacing="{s.reader.spacing / 100}em" style:text-align={s.reader.justify ? 'justify' : 'start'}>En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero.</div><ReaderSettings /></section>
 
-    <section class="stack"><h2>En tus dispositivos</h2><Install /><Host />
+    <section class="stack"><h2>En tus dispositivos</h2><Mudanza /><Install /><Host />
       {#if site}<div class="qr"><Qr text={site} /><p>Escanea este código con tu celular, entra con <b>@{S.me.username}</b> y tendrás la misma biblioteca. Lo que añadas en uno aparece en el otro.</p></div>{:else if local}<p>Estás usando nnnbook desde <b>localhost</b>, una dirección que solo existe en este PC. Para sincronizar con tu celular, entra desde la dirección de red o de internet de tu servidor.</p>{/if}
       <p class="soft small">Los libros que abres se guardan en este dispositivo para leer sin conexión.</p><div><button class="btn" onclick={free}>Liberar espacio</button></div></section>
     <section class="stack"><h2>Cuenta</h2><p class="soft">@{S.me.username}{#if isNative && session.server}<br /><span class="small">{session.server}</span>{/if}</p>
@@ -55,8 +56,8 @@
 <Sheet bind:open={kill} title="¿Eliminar tu cuenta?">{#snippet children(shut)}<p>Se borran tus libros, archivos, comentarios y amistades. No se puede deshacer.</p><form class="stack" onsubmit={e => { e.preventDefault(); remove() }}><label class="field">Escribe tu contraseña<input type="password" autocomplete="current-password" bind:value={a} required /></label><button class="btn main">Eliminar cuenta</button></form>{/snippet}</Sheet>
 <style>
   h1 { margin-bottom: 2rem; } .cols { columns: 1; } section { break-inside: avoid; margin-bottom: 3.50rem; } @media (min-width: 1000px) { .cols { columns: 2; column-gap: 5rem; } }
-  .tones { display: flex; flex-wrap: wrap; gap: .5rem; } .tones button { width: 2.20rem; height: 2.20rem; border-radius: 26% 50% 26% 26%; } .tones [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.40rem, 1fr)); gap: .9rem; } .th { display: grid; gap: .4rem; justify-items: center; font-size: .88rem; font-weight: 600; } .th span { width: 100%; aspect-ratio: 1.300; border-radius: .8rem 1.6rem .8rem .8rem; overflow: hidden; border: 1.5px solid var(--line); display: flex; align-items: flex-end; justify-content: center; gap: .3rem; transition: transform .45s var(--spring); } .th i { width: 22%; height: 58%; border-radius: .2rem 60% 0 0; } .th i { width: 18%; height: 46%; } .th:hover span { transform: translateY(-3px); } .th[aria-pressed=true] span { outline: 3px solid var(--ribbon); outline-offset: 2px; } .auto { background: linear-gradient(115deg, #f6e9e4 50%, #1f1629 50%); }
+  .tones { display: flex; flex-wrap: wrap; gap: .5rem; } .tones button { width: 2.20rem; height: 2.20rem; border-radius: .35rem; } .tones [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.40rem, 1fr)); gap: .9rem; } .th { display: grid; gap: .4rem; justify-items: center; font-size: .88rem; font-weight: 600; } .th span { width: 100%; aspect-ratio: 1.300; border-radius: var(--page); overflow: hidden; border: 1.5px solid var(--line); border-bottom: .5rem solid var(--w2); display: flex; align-items: flex-end; justify-content: center; gap: 2px; transition: transform .2s var(--out); } .th i { width: 13%; height: 62%; border-radius: 2px 2px 0 0; } .th i + i { height: 50%; } .th i:nth-child(3) { height: 68%; } .th:hover span { transform: translateY(-3px); } .th[aria-pressed=true] span { outline: 3px solid var(--ribbon); outline-offset: 2px; } .auto { background: linear-gradient(115deg, #e2e8d8 50%, #1e2b27 50%); }
   .qr { display: flex; flex-wrap: wrap; gap: 1.20rem; align-items: center; } .qr p { flex: 1; min-width: 14rem; }
   .sample { padding: 1.30rem; border-radius: var(--page-lg); border: 1.50px solid var(--line); overflow: hidden; }
 </style>

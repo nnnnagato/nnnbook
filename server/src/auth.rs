@@ -1,6 +1,6 @@
 use crate::{App, books, stats, util::*};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier, password_hash::SaltString};
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{Json, extract::State, http::{HeaderMap, StatusCode}};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -9,7 +9,11 @@ use std::time::{Duration, Instant};
 #[derive(Deserialize)]
 pub struct Creds { username: String, password: String, name: Option<String>, invite: Option<String> }
 
+/// Cada contraseña ocupa unos 19 MB mientras se calcula: de a pocas, para no agotar la memoria.
+static HASHING: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
+
 async fn hash(pass: String) -> Res<String> {
+    let _turn = HASHING.acquire().await;
     tokio::task::spawn_blocking(move || {
         let mut salt = [0u8; 16];
         getrandom::fill(&mut salt).map_err(|_| Error::internal())?;
@@ -18,6 +22,7 @@ async fn hash(pass: String) -> Res<String> {
     }).await.map_err(|_| Error::internal())?
 }
 async fn verify(pass: String, stored: String) -> bool {
+    let _turn = HASHING.acquire().await;
     tokio::task::spawn_blocking(move || PasswordHash::new(&stored)
         .is_ok_and(|h| Argon2::default().verify_password(pass.as_bytes(), &h).is_ok())).await.unwrap_or(false)
 }
@@ -42,7 +47,21 @@ pub fn user_json(c: &Connection, id: &str) -> Res<Value> {
         })))?)
 }
 
-pub async fn register(State(s): State<App>, Json(b): Json<Creds>) -> J {
+/// Límite de cuentas nuevas: por conexión y, por si alguien falsea la suya, uno general diez veces mayor.
+fn check_signups(s: &App, h: &HeaderMap) -> Res<()> {
+    let Some(max) = s.0.cfg.signups else { return Ok(()) };
+    let ip = ["cf-connecting-ip", "x-forwarded-for"].iter().find_map(|k| h.get(*k)?.to_str().ok()?.split(',').next()).unwrap_or("").trim().to_string();
+    let mut m = s.0.signups.lock().unwrap_or_else(|e| e.into_inner());
+    m.retain(|_, (_, t)| t.elapsed() < Duration::from_secs(3600));
+    for (k, max) in [(ip, max), ("*".into(), max * 10)] {
+        let e = m.entry(k).or_insert((0, Instant::now()));
+        if e.0 >= max { return Err(Error(StatusCode::TOO_MANY_REQUESTS, "Se crearon muchas cuentas hace poco. Inténtalo en una hora".into())) }
+        e.0 += 1;
+    }
+    Ok(())
+}
+
+pub async fn register(State(s): State<App>, h: HeaderMap, Json(b): Json<Creds>) -> J {
     if let Some(code) = &s.0.cfg.invite && b.invite.as_deref() != Some(code) {
         return Err(Error(StatusCode::FORBIDDEN, "Este servidor pide un código de invitación".into()));
     }
@@ -52,6 +71,7 @@ pub async fn register(State(s): State<App>, Json(b): Json<Creds>) -> J {
     }
     check_pass(&b.password)?;
     let name = b.name.map(|n| n.trim().chars().take(50).collect::<String>()).filter(|n| !n.is_empty()).unwrap_or_else(|| username.clone());
+    check_signups(&s, &h)?;
     let pass = hash(b.password).await?;
     s.db(move |c| {
         let taken: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM users WHERE username=?)", [&username], |r| r.get(0))?;

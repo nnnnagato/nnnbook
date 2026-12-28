@@ -7,11 +7,12 @@ description = "Servidor de nnnbook: biblioteca, sincronización y amigos"
 
 [dependencies]
 argon2 = "0.5"
+flate2 = "1"
 axum = { version = "0.8", features = ["ws"] }
 futures-util = "0.3"
 getrandom = "0.3"
 mime_guess = "2"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip", "stream"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
 rust-embed = "8"
 scraper = { version = "0.23", default-features = false }

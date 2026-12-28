@@ -1,0 +1,22 @@
+# En cada cambio: pruebas del servidor y la misma imagen que se publica.
+name: Pruebas
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: mkdir -p web/dist && cargo test -p nnnbook-server
+  imagen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nnnbook .
+      - run: |
+          docker run -d --name n -p 4317:4317 nnnbook
+          for i in $(seq 20); do curl -fs localhost:4317/api/health && break; sleep 1; done
+          curl -fs localhost:4317 | grep -q nnnbook
+          # En Render sin almacén configurado tiene que negarse a arrancar.
+          ! docker run --rm -e RENDER=true nnnbook

@@ -4,7 +4,7 @@ use futures_util::StreamExt;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const COLS: &str = "id,user_id,title,author,cover,pages,year,lang,description,status,progress,progress_at,location,rating,review,review_spoiler,fav,added,started_on,finished_on,file_name,file_size,updated,shelves";
 const STATUS: [&str; 4] = ["want", "reading", "read", "dropped"];
@@ -266,6 +266,28 @@ fn cover_path(s: &App, id: &str) -> std::path::PathBuf { s.0.cfg.data.join("cove
 pub async fn delete_blobs(s: &App, id: &str) {
     let _ = tokio::fs::remove_file(file_path(s, id)).await;
     let _ = tokio::fs::remove_file(cover_path(s, id)).await;
+    if let Some(c) = &s.0.cloud { c.remove(&format!("files/{id}")).await; c.remove(&format!("covers/{id}")).await }
+}
+/// Tras recibir un archivo se sube a la nube; si no se puede, no se da por guardado.
+async fn keep(s: &App, dir: &str, id: &str, path: &std::path::Path) -> Res<()> {
+    let Some(c) = &s.0.cloud else { return Ok(()) };
+    let r = c.upload(&format!("{dir}/{id}"), path).await;
+    if r.is_err() { let _ = tokio::fs::remove_file(path).await; }
+    r
+}
+/// Abre el archivo; si el disco se vació al dormir, lo trae de la nube.
+async fn open(s: &App, dir: &str, id: &str, missing: &str) -> Res<tokio::fs::File> {
+    let path = s.0.cfg.data.join(dir).join(id);
+    if let Ok(f) = tokio::fs::File::open(&path).await { return Ok(f) }
+    if let Some(c) = &s.0.cloud && c.fetch(&format!("{dir}/{id}"), &path).await? { return Ok(tokio::fs::File::open(&path).await?) }
+    Err(Error::not_found(missing))
+}
+/// Bytes que aún caben: lo que le queda a la persona y lo que queda en todo el servidor.
+fn room(s: &App, c: &Connection, uid: &str, book: &str, own: &str) -> Res<u64> {
+    let used = |all: bool| c.query_row(&format!("SELECT COALESCE(SUM(COALESCE(file_size,0)+cover_size),0)-COALESCE((SELECT COALESCE({own},0) FROM books WHERE id=?1),0) FROM books WHERE ?3 OR user_id=?2"), params![book, uid, all], |r| r.get::<_, i64>(0));
+    let left = |mb: u64, used: i64| (mb * 1_048_576).saturating_sub(used.max(0) as u64);
+    let mine = left(s.0.cfg.quota_mb, used(false)?);
+    Ok(match s.0.cfg.total_mb { Some(t) => mine.min(left(t, used(true)?)), None => mine })
 }
 
 /// Escribe a un temporal y renombra al final: una subida cortada nunca deja un libro a medias.
@@ -294,9 +316,10 @@ async fn receive(body: Body, dest: &std::path::Path, max: u64) -> Res<u64> {
 pub struct Name { name: String }
 pub async fn put_file(State(s): State<App>, u: User, Path(id): Path<String>, Query(q): Query<Name>, body: Body) -> J {
     let (uid, bid) = (u.id.clone(), id.clone());
-    let used: i64 = s.db(move |c| { mine(c, &bid, &uid)?; Ok(c.query_row("SELECT COALESCE(SUM(file_size),0) FROM books WHERE user_id=? AND id<>?", [&uid, &bid], |r| r.get(0))?) }).await?;
-    let left = (s.0.cfg.quota_mb * 1_048_576).saturating_sub(used as u64);
+    let t = s.clone();
+    let left = s.db(move |c| { mine(c, &bid, &uid)?; room(&t, c, &uid, &bid, "file_size") }).await?;
     let size = receive(body, &file_path(&s, &id), left.min(s.0.cfg.max_file_mb * 1_048_576)).await?;
+    keep(&s, "files", &id, &file_path(&s, &id)).await?;
     let name: String = q.name.chars().filter(|c| !c.is_control()).take(200).collect();
     let bid = id.clone();
     let b = s.db(move |c| {
@@ -310,7 +333,7 @@ pub async fn put_file(State(s): State<App>, u: User, Path(id): Path<String>, Que
 pub async fn get_file(State(s): State<App>, u: User, Path(id): Path<String>) -> Res<Response> {
     let bid = id.clone();
     s.db(move |c| mine(c, &bid, &u.id).map(|_| ())).await?;
-    let f = tokio::fs::File::open(file_path(&s, &id)).await.map_err(|_| Error::not_found("Este libro no tiene archivo"))?;
+    let f = open(&s, "files", &id, "Este libro no tiene archivo").await?;
     let len = f.metadata().await?.len();
     Ok(([(header::CONTENT_TYPE, "application/octet-stream".to_string()), (header::CONTENT_LENGTH, len.to_string()), (header::CACHE_CONTROL, "private, no-store".into())],
         Body::from_stream(tokio_util::io::ReaderStream::with_capacity(f, 64 * 1024))).into_response())
@@ -320,6 +343,7 @@ pub async fn del_file(State(s): State<App>, u: User, Path(id): Path<String>) -> 
     let uid = u.id.clone();
     let b = s.db(move |c| { mine(c, &bid, &uid)?; c.execute("UPDATE books SET file_name=NULL,file_size=NULL,location='',updated=? WHERE id=?", params![now(), bid])?; get(c, &bid) }).await?;
     let _ = tokio::fs::remove_file(file_path(&s, &id)).await;
+    if let Some(c) = &s.0.cloud { c.remove(&format!("files/{id}")).await }
     s.notify(vec![u.id], "books", &u.client, json!({ "id": id }));
     Ok(Json(b))
 }
@@ -335,13 +359,17 @@ fn image_type(b: &[u8]) -> Option<&'static str> {
 pub async fn put_cover(State(s): State<App>, u: User, Path(id): Path<String>, h: HeaderMap, body: Body) -> J {
     let _ = h;
     let (uid, bid) = (u.id.clone(), id.clone());
-    s.db(move |c| mine(c, &bid, &uid).map(|_| ())).await?;
+    let t = s.clone();
+    let left = s.db(move |c| { mine(c, &bid, &uid)?; room(&t, c, &uid, &bid, "cover_size") }).await?;
     let data = axum::body::to_bytes(body, 5 * 1_048_576).await.map_err(|_| Error::bad("La imagen supera los 5 MB"))?;
     if image_type(&data).is_none() { return Err(Error::bad("Usa una imagen JPG, PNG o WebP")) }
+    let size = data.len() as i64;
+    if size as u64 > left { return Err(Error(StatusCode::PAYLOAD_TOO_LARGE, "No queda espacio para la portada".into())) }
     tokio::fs::write(cover_path(&s, &id), &data).await?;
+    keep(&s, "covers", &id, &cover_path(&s, &id)).await?;
     let bid = id.clone();
     let (b, to) = s.db(move |c| {
-        c.execute("UPDATE books SET cover=?,updated=? WHERE id=?", params![format!("/api/covers/{bid}?v={}", now()), now(), bid])?;
+        c.execute("UPDATE books SET cover=?,cover_size=?,updated=? WHERE id=?", params![format!("/api/covers/{bid}?v={}", now()), size, now(), bid])?;
         Ok((get(c, &bid)?, audience(c, &u.id)?))
     }).await?;
     s.notify(to, "books", &u.client, json!({ "id": id }));
@@ -350,7 +378,8 @@ pub async fn put_cover(State(s): State<App>, u: User, Path(id): Path<String>, h:
 /// Pública a propósito: las etiquetas <img> no envían sesión y el id no se puede adivinar.
 pub async fn get_cover(State(s): State<App>, Path(id): Path<String>) -> Res<Response> {
     check_id(&id)?;
-    let data = tokio::fs::read(cover_path(&s, &id)).await.map_err(|_| Error::not_found("Sin portada"))?;
+    let mut data = vec![];
+    open(&s, "covers", &id, "Sin portada").await?.read_to_end(&mut data).await?;
     let t = image_type(&data).unwrap_or("application/octet-stream");
     Ok(([(header::CONTENT_TYPE, t), (header::CACHE_CONTROL, "public, max-age=31536000, immutable"), (header::X_CONTENT_TYPE_OPTIONS, "nosniff")], data).into_response())
 }

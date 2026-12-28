@@ -74,5 +74,7 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
     // Columnas añadidas después de la primera versión: las bases existentes se actualizan solas.
     let has = c.query_row("SELECT EXISTS(SELECT 1 FROM pragma_table_info('books') WHERE name='shelves')", [], |r| r.get::<_, bool>(0))?;
     if !has { c.execute_batch("ALTER TABLE books ADD COLUMN shelves TEXT NOT NULL DEFAULT '[]'")? }
+    let has = c.query_row("SELECT EXISTS(SELECT 1 FROM pragma_table_info('books') WHERE name='cover_size')", [], |r| r.get::<_, bool>(0))?;
+    if !has { c.execute_batch("ALTER TABLE books ADD COLUMN cover_size INTEGER NOT NULL DEFAULT 0")? }
     Ok(c)
 }

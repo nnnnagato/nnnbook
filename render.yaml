@@ -1,0 +1,19 @@
+# Versión web gratis en Render. El disco se borra al dormirse: los datos viven en Backblaze B2 (ver README).
+services:
+  - type: web
+    name: nnnbook
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /api/health
+    envVars:
+      # Se piden al crear el servicio; nunca se escriben aquí.
+      - { key: NNNBOOK_S3_ENDPOINT, sync: false }
+      - { key: NNNBOOK_S3_BUCKET, sync: false }
+      - { key: NNNBOOK_S3_KEY_ID, sync: false }
+      - { key: NNNBOOK_S3_KEY, sync: false }
+      # Backblaze regala 10 GB: 200 MB por persona y 8,5 GB entre todos.
+      - { key: NNNBOOK_MAX_FILE_MB, value: "50" }
+      - { key: NNNBOOK_QUOTA_MB, value: "200" }
+      - { key: NNNBOOK_TOTAL_MB, value: "8500" }
+      - { key: NNNBOOK_SIGNUPS_PER_HOUR, value: "5" }

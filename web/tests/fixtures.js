@@ -12,7 +12,7 @@ export const epub = script => zipSync({
 })
 /** Un libro largo, para probar páginas, búsqueda y progreso sin depender de archivos externos. */
 export const novel = () => {
-  const ch = Array.from({ length: 10 }, (_, i) => i + 1), body = Array.from({ length: 30 }, (_, i) => `<p>${i % 7 ? '' : 'Dulcinea miraba la ventana. '}${P.repeat(4)}</p>`).join('')
+  const ch = Array.from({ length: 10 }, (_, i) => i + 1), body = Array.from({ length: 30 }, (_, i) => `<p>${i % 7 ? '' : 'Dulcinea miraba la ventana. '}Era el día ${i + 1}. ${P.repeat(4)}</p>`).join('')
   return zipSync({
     mimetype: [x('application/epub+zip'), { level: 0 }],
     'META-INF/container.xml': x('<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'),

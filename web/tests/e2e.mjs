@@ -145,12 +145,12 @@ await step('lectura en voz alta', async () => {
   // El navegador de pruebas no tiene voces: se sustituye el motor y se comprueba qué texto recibe.
   await pc.goto(`${S.base}/#/leer/${bid}`); await text(pc); await pc.waitForTimeout(600)
   await pc.evaluate(() => { globalThis.SAID = []; speechSynthesis.speak = u => { SAID.push(u.text); if (SAID.length < 6) setTimeout(() => u.onend?.(), 60) }; speechSynthesis.cancel = () => {} })
-  await pc.getByRole('button', { name: 'Escuchar' }).click(); const said = await until(async () => { const s = await pc.evaluate(() => SAID); return s.length >= 6 && s }, 'seis fragmentos'); assert.ok(new Set(said).size > 3 && said.every(t => !/[<>]/.test(t))); await pc.getByRole('button', { name: 'Terminar' }).click()
+  await pc.getByRole('button', { name: 'Escuchar' }).click(); const said = await until(async () => { const s = await pc.evaluate(() => SAID); return s.length >= 6 && s }, 'seis fragmentos'); assert.ok(new Set(said).size > 3 && said.every(t => !/[<>]/.test(t)), JSON.stringify(said).slice(0, 700)); await pc.getByRole('button', { name: 'Terminar' }).click()
 })
 await step('abre sin conexión desde cero', async () => { await cel.evaluate(() => navigator.serviceWorker.ready); await cel.waitForTimeout(500); await cel.context().setOffline(true); await cel.reload(); await cel.getByRole('navigation', { name: 'Principal' }).waitFor(); await cel.getByRole('heading', { level: 1 }).waitFor() })
 await Promise.all([front, formats])
 await step('dos pestañas sin conexión no se pisan los cambios', async () => {
-  const c = eva.context(), a = eva; if (!await a.evaluate(() => localStorage.token)) await signup(a, 'eva')
+  const c = eva.context(), a = eva; if (a.url() === 'about:blank') await a.goto(S.base); if (!await a.evaluate(() => localStorage.token)) await signup(a, 'eva')
   await a.evaluate(() => navigator.serviceWorker.ready); const mk = t => api(a, '/books', 'POST', { title: t }); const [x, y] = [await mk('Uno'), await mk('Dos')]
   const b = watch(await c.newPage(), 'eva2'); await Promise.all([[a, x], [b, y]].map(async ([p, k]) => { await p.goto(`${S.base}/#/libro/${k.id}`); await p.getByLabel('Favorito').waitFor() })); await a.waitForTimeout(400)
   await c.setOffline(true); await a.getByLabel('Favorito').click(); await b.getByLabel('Favorito').click(); await a.waitForTimeout(400)

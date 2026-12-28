@@ -1,0 +1,22 @@
+name: Pruebas
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci && npm run build
+        working-directory: web
+      - run: cargo test --locked -p nnnbook-server && cargo build --locked -p nnnbook-server
+      - run: npm test
+        working-directory: web
+        env: { OFFLINE: 1 }
+      - run: node tests/e2e.mjs
+        working-directory: web
+        env: { BROWSER_CHANNEL: chrome }

@@ -1,0 +1,28 @@
+# fly launch --copy-config --no-deploy  &&  fly volumes create nnnbook --size 1  &&  fly deploy
+app = "nnnbook"
+primary_region = "scl"
+
+[env]
+  PORT = "8080"
+  NNNBOOK_DATA = "/data"
+
+[mounts]
+  source = "nnnbook"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  path = "/api/health"
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

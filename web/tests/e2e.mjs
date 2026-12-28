@@ -1,0 +1,138 @@
+// Prueba la app real en Edge/Chrome: dos dispositivos a la vez, sin conexión y todos los formatos.
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { serve } from './server.js'
+import { files, novel } from './fixtures.js'
+
+const OUT = process.env.SHOTS ?? join(import.meta.dirname, '../../target/shots')
+mkdirSync(OUT, { recursive: true })
+const S = await serve(4392)
+const br = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'msedge' })
+const errors = []
+const watch = (p, n) => { p.setDefaultTimeout(12000); p.on('pageerror', e => errors.push(`${n}: ${e.stack?.slice(0, 500)}`)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_INTERNET|WebSocket|Content Security Policy|violates/.test(m.text())) errors.push(`${n}: ${m.text().slice(0, 400)}`) }); return p }
+const device = async (name, phone) => { const c = await br.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'es' } : { viewport: { width: 1360, height: 850 }, locale: 'es' }); return watch(await c.newPage(), name) }
+const shot = (p, n) => p.screenshot({ path: join(OUT, n + '.png') })
+const until = async (f, what, ms = 10000) => { const t = Date.now(); let v; while (Date.now() - t < ms) { v = await f().catch(() => null); if (v) return v; await new Promise(r => setTimeout(r, 80)) } throw new Error('No ocurrió: ' + what) }
+const step = async (n, f) => { const t = Date.now(); try { await f(); console.log(`✔ ${n} (${Date.now() - t} ms)`) } catch (e) { console.log(`✖ ${n}\n  ${e.stack?.slice(0, 900)}`); process.exitCode = 1 } }
+const signup = async (p, u) => { await p.goto(S.base + '/#/crear'); await p.getByLabel('Nombre').fill(u[0].toUpperCase() + u.slice(1)); await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill('clave-larga'); await p.getByRole('button', { name: 'Crear cuenta' }).click(); await p.getByRole('heading', { name: /Hoy/ }).waitFor() }
+const signin = async (p, u) => { await p.goto(S.base + '/#/entrar'); await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill('clave-larga'); await p.getByRole('button', { name: 'Entrar', exact: true }).click(); await p.getByRole('navigation', { name: 'Principal' }).waitFor() }
+const api = (p, path, m = 'GET', body) => p.evaluate(async ([path, m, body]) => (await fetch('/api' + path, { method: m, headers: { authorization: 'Bearer ' + localStorage.token, 'content-type': 'application/json' }, body: body && JSON.stringify(body) })).json(), [path, m, body])
+const upload = async (p, f) => { await p.goto(S.base + '/#/biblioteca'); await p.getByRole('button', { name: /^Añadir/ }).first().click(); await p.locator('dialog input[type=file]').setInputFiles(f) }
+/** Al pasar página el marco se reemplaza y su consulta puede no volver nunca. */
+const soon = p => Promise.race([p.catch(() => ''), new Promise(r => setTimeout(r, 800, ''))])
+const text = p => until(async () => { for (const f of p.frames().slice(1)) { const t = await soon(f.evaluate(() => document.body?.innerText.trim() || document.querySelector('img, svg') && 'IMG')); if (t) return t } }, 'texto en el lector', 15000)
+const percent = async p => parseFloat((await p.locator('.status > span').last().innerText()))
+/** Coordenadas en pantalla de una palabra visible en el lector. */
+const findWord = p => until(async () => { for (const f of p.frames().slice(1)) { const el = await f.frameElement(), b = await el.boundingBox(); if (!b) continue; const vw = p.viewportSize(); const h = await f.evaluate(([bx, by, W, H]) => { const w = document.createTreeWalker(document.body, 4); let n; while (n = w.nextNode()) for (const m of n.data.matchAll(/\p{L}{5,}/gu)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const q = r.getBoundingClientRect(), x = bx + q.left + q.width / 2, y = by + q.top + q.height / 2; if (q.width && x > W * .2 && x < W * .8 && y > 90 && y < H * .4) return { w: m[0], x, y } } }, [b.x, b.y, vw.width, vw.height]); if (h) return h } }, 'palabra visible')
+const press = async (p, h) => { await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.waitForTimeout(560); await p.mouse.up() }
+
+const pc = await device('pc'), cel = await device('cel', true), ben = await device('ben', true), eva = await device('eva', true), pub = await device('web'), pubm = await device('webm', true)
+const quijote = process.env.EPUB ?? { name: 'novela.epub', mimeType: '', buffer: Buffer.from(novel()) }
+const front = step('portada pública y muestra de palabra', async () => {
+    await Promise.all([pub, pubm].map(p => p.goto(S.base)))
+    await pub.getByRole('heading', { name: 'Lee un poco. Todos los días.' }).waitFor(); await pub.waitForTimeout(1300); await shot(pub, 'landing-0')
+    await pub.evaluate(() => scrollTo(0, innerHeight * .75)); await pub.waitForTimeout(1300); await shot(pub, 'landing-1')
+    await pub.locator('.quijote').scrollIntoViewIfNeeded(); const b = await pub.getByRole('button', { name: 'astillero' }).boundingBox(); await press(pub, { x: b.x + b.width / 2, y: b.y + b.height / 2 }); await pub.getByText('Percha donde').waitFor(); await pub.waitForTimeout(600); await shot(pub, 'landing-2'); await pub.getByLabel('Cerrar').click()
+    for (const [i, s] of ['.lib', '.pals', '.end'].entries()) { await pub.locator(s).evaluate(e => e.scrollIntoView({ block: 'center' })); await pub.waitForTimeout(500); await shot(pub, 'landing-' + (i + 3)) }
+    await pubm.evaluate(() => scrollTo(0, innerHeight * .6)); await pubm.waitForTimeout(1300); await shot(pubm, 'm-landing')
+    assert.equal(await pubm.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'desborda a lo ancho')
+})
+await step('crear cuentas', () => Promise.all([signup(pc, 'ana'), signup(ben, 'ben')]))
+await signin(cel, 'ana')
+let bid
+await step('subir EPUB y leer en el PC', async () => {
+  await upload(pc, quijote); await pc.getByRole('button', { name: 'Leer', exact: true }).click(); await text(pc); await pc.waitForTimeout(500)
+  bid = (await api(pc, '/books'))[0].id
+  for (let i = 0; i < 14; i++) { await pc.keyboard.press('ArrowRight'); await pc.waitForTimeout(330) }
+  await pc.waitForTimeout(1600)
+  await until(async () => (await api(pc, '/books'))[0].progress > 0, 'progreso guardado'); await shot(pc, 'reader-pc')
+})
+await step('el celular lo ve al momento y abre en el mismo punto', async () => {
+  const b = (await api(pc, '/books'))[0]
+  await cel.getByRole('button', { name: 'Seguir leyendo' }).waitFor({ timeout: 6000 }); await cel.waitForTimeout(900); await shot(cel, 'm-hoy')
+  await cel.getByRole('button', { name: 'Seguir leyendo' }).click(); await text(cel); await cel.waitForTimeout(800)
+  assert.ok(Math.abs(await percent(cel) - Math.min(99, Math.round(b.progress * 100))) <= 1)
+  assert.ok(await findWord(cel))
+})
+await step('mantener pulsada una palabra muestra su definición', async () => {
+  const h = await findWord(cel); console.log('  palabra:', h.w); await press(cel, h); await cel.locator('.card').waitFor(); await cel.locator('.card ol li, .card .body p:has-text("No encontramos")').first().waitFor(); await cel.waitForTimeout(600); await shot(cel, 'm-palabra')
+  await cel.locator('.card').getByLabel('Cerrar').click()
+})
+await step('avanzar en el celular avisa en el PC', async () => {
+  for (let i = 0; i < 12; i++) { await cel.touchscreen.tap(365, 400); await cel.waitForTimeout(330) }
+  await pc.getByText(/En otro dispositivo vas por/).waitFor({ timeout: 8000 }); await pc.getByRole('button', { name: 'Ir ahí' }).click(); await pc.waitForTimeout(900)
+  assert.ok(Math.abs(await percent(pc) - await percent(cel)) <= 1)
+})
+await step('sin conexión se sigue leyendo y al volver se sincroniza', async () => {
+  const before = (await api(pc, '/books'))[0].progress
+  await cel.context().setOffline(true); for (let i = 0; i < 8; i++) { await cel.touchscreen.tap(365, 400); await cel.waitForTimeout(330) }
+  await cel.waitForTimeout(1500); assert.equal((await api(pc, '/books'))[0].progress, before)
+  await cel.context().setOffline(false); await until(async () => (await api(pc, '/books'))[0].progress > before, 'cambio enviado al reconectar', 14000)
+})
+await step('aspecto del lector, subrayado y búsqueda', async () => {
+  await pc.mouse.click(680, 420); await pc.getByLabel('Aspecto').click(); await pc.getByRole('button', { name: 'Azul noche' }).click(); await pc.getByRole('button', { name: 'Bitter' }).click(); await pc.waitForTimeout(700); await shot(pc, 'reader-aspecto')
+  await until(async () => (await api(cel, '/me')).settings.reader?.page === 'azul', 'ajustes sincronizados')
+  await pc.getByLabel('Buscar en el libro').first().click(); await pc.getByPlaceholder('Palabra o frase').fill('Dulcinea'); await pc.keyboard.press('Enter'); await pc.locator('.toc mark').first().waitFor(); await pc.keyboard.press('Escape'); await pc.locator('.panel').getByLabel('Cerrar').click()
+  const h = await findWord(pc); await pc.mouse.move(h.x - 20, h.y); await pc.mouse.down(); await pc.mouse.move(h.x + 130, h.y + 34, { steps: 6 }); await pc.mouse.up(); await pc.getByRole('button', { name: 'Subrayar' }).click(); await until(async () => (await api(pc, `/books/${bid}/notes`)).length === 1, 'subrayado'); await pc.waitForTimeout(400); await shot(pc, 'reader-subrayado')
+})
+await step('amigos: solicitud, muro, porcentaje y respuesta', async () => {
+  await ben.goto(S.base + '/#/amigos'); await ben.getByLabel('Buscar personas').fill('ana'); await ben.getByRole('button', { name: 'Agregar' }).click()
+  await pc.goto(S.base + '/#/amigos'); await pc.getByRole('button', { name: 'Aceptar' }).click()
+  await ben.getByText('%').first().waitFor()
+  await pc.goto(`${S.base}/#/libro/${bid}`); await pc.getByRole('button', { name: 'Comentar', exact: true }).click(); await pc.getByLabel(/Tu comentario/).fill('Los molinos llegan antes de lo que recordaba.'); await pc.getByRole('button', { name: 'Guardar comentario' }).click()
+  await ben.getByText('Los molinos llegan').waitFor(); await ben.getByLabel('Buscar personas').fill(''); await ben.getByLabel('Me gusta').first().click(); await ben.getByRole('button', { name: 'Responder' }).first().click(); await ben.getByLabel('Respuesta').fill('Capítulo ocho, creo.'); await ben.locator('form .btn').click()
+  await until(async () => (await api(pc, '/notifications')).length >= 2, 'avisos'); await ben.waitForTimeout(600); await shot(ben, 'm-amigos')
+  assert.equal(await ben.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'desborda a lo ancho')
+})
+const formats = step('todos los formatos abren y ningún libro ejecuta código', async () => {
+  const gen = await br.newContext(), g = await gen.newPage(); await g.setContent('<title>PDF</title><h1>Hola murciélago</h1><p style="page-break-before:always">Segunda página con cigüeña</p><p style="page-break-before:always">Tercera</p>'); const pdf = await g.pdf(); await gen.close()
+  const all = Object.entries(files).map(([name, b]) => ({ name, mimeType: '', buffer: Buffer.from(b) })); all.push({ name: 'pdf.pdf', mimeType: 'application/pdf', buffer: pdf })
+  const real = k => process.env[k] && existsSync(process.env[k]) ? [{ name: `gutenberg.${k.toLowerCase()}`, mimeType: '', buffer: readFileSync(process.env[k]) }] : []
+  all.push(...real('AZW3'))
+  await upload(ben, all); await until(async () => (await api(ben, '/books')).filter(b => b.file_name).length === all.length, 'subida de ' + all.length, 25000).catch(async e => { throw new Error(e.message + '. Llegaron: ' + (await api(ben, '/books')).map(b => b.file_name) + ' / ' + await ben.locator('.toasts').innerText()) })
+  // Mismo título que el AZW3: en otra cuenta, porque la app no duplica libros.
+  if (real('MOBI').length) { await signup(eva, 'eva'); await upload(eva, real('MOBI')); await until(async () => (await api(eva, '/books'))[0]?.file_size, 'subida MOBI', 20000) }
+  const books = [...await api(ben, '/books'), ...(real('MOBI').length ? await api(eva, '/books') : [])]
+  const check = async b => {
+    const p = watch(await (b.file_name.endsWith('mobi') ? eva : ben).context().newPage(), b.file_name); await p.goto(`${S.base}/#/leer/${b.id}`)
+    try {
+      let t = b.file_name.endsWith('pdf') ? await p.locator('.textLayer').first().innerText({ timeout: 15000 }) : await text(p)
+      if (t === 'IMG' && !b.file_name.endsWith('cbz')) for (let i = 0; i < 4 && t === 'IMG'; i++) { await p.locator('.load').waitFor({ state: 'detached' }); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(500); t = await text(p) }
+      if (b.file_name.endsWith('cbz')) assert.equal(t, 'IMG'); else assert.match(t, /murciélago|Quijote|Uno/i)
+      if (b.file_name.startsWith('gutenberg')) assert.match(b.title, /Quijote/i)
+      await p.waitForTimeout(1200); assert.equal(await p.evaluate(() => globalThis.HACKED), undefined, 'ejecutó código')
+      if (/pdf|txt/.test(b.file_name)) await shot(p, 'm-' + b.file_name.split('.')[0])
+      console.log(`  ${b.file_name}: ${b.title} / ${b.author}`)
+    } catch (e) { throw new Error(`${b.file_name}: ${e.message}`) } finally { await p.close() }
+  }
+  for (let i = 0; i < books.length; i += 4) await Promise.all(books.slice(i, i + 4).map(check))
+})
+await step('meta, temas y todas las pantallas', async () => {
+  const seed = [['La casa de los espíritus', 'Isabel Allende', 'read', 9, 433], ['Rayuela', 'Julio Cortázar', 'reading', null, 600], ['Pedro Páramo', 'Juan Rulfo', 'read', 10, 124], ['Ficciones', 'Jorge Luis Borges', 'read', 8, 218], ['Distancia de rescate', 'Samanta Schweblin', 'want', null, 124], ['2666', 'Roberto Bolaño', 'reading', null, 1125], ['El túnel', 'Ernesto Sabato', 'read', 7, 158], ['Los detectives salvajes', 'Roberto Bolaño', 'dropped', null, 609]]
+  for (const [title, author, status, rating, pages] of seed) await api(pc, '/books', 'POST', { title, author, status, rating, pages, ...(status === 'reading' ? { progress: .3 + pages / 3000 } : {}), day: new Date().toLocaleDateString('sv') })
+  for (let i = 0; i < 40; i++) if (i % 6 !== 5) await api(pc, `/reading/${'seed0000000000000' + i}`, 'PUT', { day: new Date(Date.now() - i * 864e5).toLocaleDateString('sv'), seconds: i ? 500 + (i * 397) % 1300 : 700 })
+  await pc.goto(S.base + '/#/'); await pc.reload(); await pc.getByRole('button', { name: 'Cambiar meta' }).click(); await pc.getByLabel('Otra').fill('25'); await pc.waitForTimeout(500); await shot(pc, 'meta'); await pc.getByRole('button', { name: 'Guardar meta' }).click(); await until(async () => (await api(cel, '/me')).goal_minutes === 25, 'meta')
+  await pc.waitForTimeout(1500); await shot(pc, 'hoy')
+  for (const [r, n] of [['biblioteca', 'estante'], [`libro/${bid}`, 'libro'], ['u/ana', 'perfil'], ['ajustes', 'ajustes'], ['amigos', 'amigos'], ['palabras', 'palabras'], ['avisos', 'avisos']]) for (const [p, m] of [[pc, ''], [cel, 'm-']]) { await p.goto(`${S.base}/#/${r}`); await p.waitForTimeout(m ? 900 : 1100); await shot(p, m + n); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${m}${n} desborda a lo ancho`) }
+  await cel.goto(S.base + '/#/ajustes'); await cel.getByRole('button', { name: 'Noche', exact: true }).click(); await pc.goto(S.base + '/#/biblioteca'); await pc.getByLabel('Portadas').click(); await until(() => pc.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#0f1746'), 'tema sincronizado'); await pc.waitForTimeout(700); await shot(pc, 'portadas-noche')
+  await cel.goto(S.base + '/#/'); await cel.waitForTimeout(1500); await shot(cel, 'm-hoy-noche')
+})
+await step('abre sin conexión desde cero', async () => { await cel.evaluate(() => navigator.serviceWorker.ready); await cel.waitForTimeout(500); await cel.context().setOffline(true); await cel.reload(); await cel.getByRole('navigation', { name: 'Principal' }).waitFor(); await cel.getByRole('heading', { level: 1 }).waitFor() })
+await Promise.all([front, formats])
+await step('dos pestañas sin conexión no se pisan los cambios', async () => {
+  const c = eva.context(), a = eva; if (!await a.evaluate(() => localStorage.token)) await signup(a, 'eva')
+  await a.evaluate(() => navigator.serviceWorker.ready); const mk = t => api(a, '/books', 'POST', { title: t }); const [x, y] = [await mk('Uno'), await mk('Dos')]
+  const b = watch(await c.newPage(), 'eva2'); await Promise.all([[a, x], [b, y]].map(async ([p, k]) => { await p.goto(`${S.base}/#/libro/${k.id}`); await p.getByLabel('Favorito').waitFor() })); await a.waitForTimeout(400)
+  await c.setOffline(true); await a.getByLabel('Favorito').click(); await b.getByLabel('Favorito').click(); await a.waitForTimeout(400)
+  // Una se cierra sin haber enviado nada; al volver la red, la otra y la próxima que abra lo recuperan todo.
+  await b.close(); await c.setOffline(false); await a.reload(); await until(async () => (await api(a, '/books')).filter(k => k.fav).length === 2, 'los dos favoritos')
+})
+await step('abre un libro que la copia guardada aún no conoce', async () => {
+  await eva.context().newPage().then(async p => { watch(p, 'eva3'); await p.goto(S.base + '/#/'); await p.getByRole('navigation', { name: 'Principal' }).waitFor()
+    const k = await api(eva, '/books', 'POST', { title: 'Reciente' }); await p.close(); await eva.evaluate(async id => { await fetch(`/api/books/${id}/file?name=r.txt`, { method: 'PUT', headers: { authorization: 'Bearer ' + localStorage.token }, body: 'El murciélago veloz' }); await new Promise(r => { const o = indexedDB.open('nnnbook'); o.onsuccess = () => { const t = o.result.transaction('kv', 'readwrite'); t.objectStore('kv').put([], 'books'); t.oncomplete = r } }) }, k.id)
+    const q = watch(await eva.context().newPage(), 'eva4'); await q.goto(`${S.base}/#/leer/${k.id}`); assert.match(await text(q), /murciélago/); await q.close() })
+})
+await step('sin errores en consola', async () => assert.deepEqual([...new Set(errors)], []))
+await br.close(); await S.stop()

@@ -1,0 +1,11 @@
+services:
+  nnnbook:
+    build: .
+    restart: unless-stopped
+    ports: ["4317:4317"]
+    volumes: ["nnnbook:/data"]
+    environment:
+      # Con un valor, solo se registra quien conozca el código.
+      NNNBOOK_INVITE: ${NNNBOOK_INVITE:-}
+volumes:
+  nnnbook:

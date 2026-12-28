@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["server", "app"]
+default-members = ["server"]
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Argon2 sin optimizar tarda segundos por contraseña.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"

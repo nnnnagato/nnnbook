@@ -1,5 +1,5 @@
 // Movimiento ligado a la persona: por dónde va la página y dónde está el puntero.
-export const calm = () => document.documentElement.dataset.motion === 'soft' || matchMedia('(prefers-reduced-motion: reduce)').matches
+export const calm = () => document.documentElement.dataset.motion === 'soft'
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 
 // ---------- la altura de los ojos ----------

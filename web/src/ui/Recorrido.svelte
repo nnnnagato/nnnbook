@@ -5,7 +5,7 @@
   import { tick } from 'svelte'
   import { calm, clamp } from '../lib/motion.js'
   import Escalera from './Escalera.svelte'
-  let { path, children } = $props()
+  let { path, moving = true, children } = $props()
   let track, stage, world, cam = $state(false), at = $state(0)
   // En alturas de pantalla: cuánto se descansa en cada repisa y cuánto dura cada traslado.
   const REST = .5, MOVE = 1.05, STEP = REST + MOVE, n = $derived(path.length)
@@ -16,6 +16,7 @@
   export const go = i => { if (!cam) return cells()[i]?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); scrollTo({ top: track.getBoundingClientRect().top + scrollY - head() + i * STEP * stage.clientHeight, behavior: 'smooth' }) }
   const cells = () => [...world.children].filter(c => c.dataset.celda)
   $effect(() => {
+    moving
     let raf = 0, last = 0, now, rooms = [], alive = true
     const draw = () => {
       const [x, y, i] = spot(now), W = stage.clientWidth, H = stage.clientHeight

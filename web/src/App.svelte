@@ -4,6 +4,7 @@
   import { S, boot, settings, setTimer, bookById } from './lib/state.svelte.js'
   import { appTheme, faces, FONTS, isDark, themeVars } from './lib/themes.js'
   import { isNative, session } from './lib/api.js'
+  import { moves } from './lib/moving.svelte.js'
   import Nav from './ui/Nav.svelte'
   import Toasts from './ui/Toasts.svelte'
   import Mark from './ui/Mark.svelte'
@@ -21,7 +22,7 @@
   boot()
   let dark = $state(0)
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => dark++)
-  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+
 
   $effect(() => {
     dark
@@ -30,7 +31,7 @@
     root.style.colorScheme = night ? 'dark' : 'light'
     root.style.setProperty('--scale', s.scale / 100)
     root.style.setProperty('--body', FONTS[s.font]?.css ?? FONTS.sans.css)
-    root.dataset.motion = s.motion && !calm.matches ? 'full' : 'soft'
+    root.dataset.motion = moves(s.motion) ? 'full' : 'soft'
     document.querySelector('meta[name=theme-color]').content = t.bg
     let el = document.getElementById('app-font')
     if (!el) document.head.append(el = Object.assign(document.createElement('style'), { id: 'app-font' }))

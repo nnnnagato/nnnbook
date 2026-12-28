@@ -13,6 +13,7 @@
   import { addDays, hash, today } from '../lib/format.js'
   import { booksInYear } from '../lib/shelf.js'
   import { calm } from '../lib/motion.js'
+  import { M, chooseMotion, moves } from '../lib/moving.svelte.js'
   import { APP_THEMES, themeVars } from '../lib/themes.js'
   let lamp = $state(true), mins = $state(20), card = $state(null), sent = $state(1), landed = $state([1, 1, 1]), unveiled = $state(false)
   const vars = $derived(Object.entries(themeVars(APP_THEMES[lamp ? 'noche' : 'roble'])).map(([k, v]) => `--${k}:${v}`).join(';'))
@@ -42,11 +43,11 @@
 <div class="tint land mueble" style={vars}>
   <header class="top"><a href="#/" aria-label="nnnbook, inicio"><Logo h={27} /></a><a class="btn" href="#/entrar">Entrar</a></header>
 
-  <Recorrido path={PATH} bind:this={tour}>
+  <Recorrido path={PATH} moving={moves()} bind:this={tour}>
   <div data-celda="0" style="--x:{PATH[0][0]};--y:{PATH[0][1]}"><Balda h="calc(100svh - 6.4rem)" id="arriba" name="Bienvenida" glow={{ x: 86, on: lamp }}>
     {#snippet wall()}<div class="hero"><h1>Lee un poco. Todos los días.</h1><p>Un mueble para todos tus libros, con un lector dentro y sitio para tus amigos. En la web, en tu PC y en el celular.</p><div class="row wrap"><a class="btn main" href="#/crear">Armar mi biblioteca</a><a class="link" href="#/entrar">Ya tengo cuenta</a></div></div>{/snippet}
     <div class="stand"><span class="hide">{#each row(0, 9) as b, i}<Lomo book={b} tag="span" last={i === 8} />{/each}</span><span class="nnn"><Objeto name="tomos" /></span><span class="lamp"><Objeto name="lampara" lit={lamp} onclick={() => lamp = !lamp} label={lamp ? 'Apagar la lámpara' : 'Encender la lámpara'} /></span></div>
-    {#snippet plate()}<button class="lip link" onclick={() => tour.go(1)}>Baja para recorrer el estante</button>{/snippet}
+    {#snippet plate()}<button class="lip link" onclick={() => tour.go(1)}>Baja para recorrer el estante</button>{#if M.os || M.choice === 'off'}<button class="activar" onclick={() => chooseMotion(!moves())}>{moves() ? 'Quitar animaciones' : 'Activar animaciones'}</button>{/if}{/snippet}
   </Balda></div>
 
   <div data-celda="1" style="--x:{PATH[1][0]};--y:{PATH[1][1]}"><Balda h="clamp(33rem, 78svh, 39rem)" id="dispositivos" name="En todas partes">
@@ -84,6 +85,7 @@
 <style>
   .land { background: var(--w3); color: var(--ink); transition: --bg .8s var(--out), --ink .8s var(--out), --w1 .8s var(--out), --w2 .8s var(--out), --w3 .8s var(--out); }
   .land { --cabeza: calc(4rem + env(safe-area-inset-top)); } .fondos { display: flex; align-items: flex-end; gap: 3px; height: min(20rem, 46svh); width: 100%; } .fondos :global(svg:last-child) { margin-left: auto; }
+  .activar { margin-left: auto; min-height: 2.1rem; padding: .2rem 1rem; border-radius: .3rem; background: var(--cream); color: #38260b; font-weight: 650; font-size: .95rem; }
   .top { position: sticky; top: 0; height: var(--cabeza); z-index: 4; display: flex; justify-content: space-between; align-items: center; min-height: 4rem; padding: calc(.5rem + env(safe-area-inset-top)) calc(var(--post) + clamp(.9rem, 3.2vw, 3rem)) .5rem; color: var(--cream); background: linear-gradient(rgb(255 240 210 / .28), transparent 4px calc(100% - 5px), rgb(20 8 2 / .45)), var(--grain), var(--w2); --v1: #f4dc9c; --v2: #f4dc9c; --v3: #f4dc9c; } .top .btn { background: var(--cream); color: #38260b; min-height: 2.5rem; }
   .hero { padding-top: clamp(2.4rem, 9svh, 6.5rem); display: grid; gap: 1.3rem; max-width: 46rem; } .hero h1 { font-size: clamp(2.7rem, 1.2rem + 4.9vw, 5.6rem); line-height: 1; } .hero p { font-size: 1.2rem; max-width: 40ch; }
   .stand { display: flex; align-items: flex-end; justify-content: flex-end; gap: clamp(1rem, 4vw, 3.6rem); width: 100%; } .stand > .hide { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 14rem; margin-right: auto; } .nnn :global(svg) { width: clamp(11.5rem, 25vw, 23rem) !important; } .lamp :global(svg) { width: clamp(7rem, 17vw, 15.5rem) !important; }

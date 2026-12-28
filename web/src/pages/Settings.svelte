@@ -1,5 +1,6 @@
 <script>
   import { S, fail, logout, saveMe, set, settings, setDisplay, toast } from '../lib/state.svelte.js'
+  import { chooseMotion, moves } from '../lib/moving.svelte.js'
   import { APP_THEMES, appTheme, contrast, FONTS, pageTheme } from '../lib/themes.js'
   import { get, isNative, request, session } from '../lib/api.js'
   import { files } from '../lib/idb.js'
@@ -39,7 +40,7 @@
       {#if s.theme === 'custom'}<div class="row wrap">{#each [['bg', 'Fondo'], ['ink', 'Texto'], ['ribbon', 'Cinta']] as [k, l]}<label class="row"><input type="color" value={c[k]} oninput={e => custom({ [k]: e.currentTarget.value })} /> {l}</label>{/each}</div>{#if low}<p class="err">El texto se distingue poco del fondo. Prueba con más contraste.</p>{/if}{/if}
       <label class="field">Letra de la app<select value={s.font} onchange={e => set({ font: e.currentTarget.value })}>{#each Object.entries(FONTS) as [k, f]}<option value={k}>{f.name}</option>{/each}</select></label>
       <label class="field"><span class="num">Tamaño {s.scale} %</span><Range value={s.scale} min={85} max={140} step={5} onchange={scale => set({ scale })} /></label>
-      <label class="row"><input type="checkbox" checked={s.motion} onchange={e => set({ motion: e.currentTarget.checked })} /> Animaciones</label></section>
+      <label class="row"><input type="checkbox" checked={moves(s.motion)} onchange={e => { chooseMotion(e.currentTarget.checked); set({ motion: e.currentTarget.checked }) }} /> Animaciones</label></section>
 
     <section class="stack"><h2>Lector</h2><div class="sample" style:background={pg.bg} style:color={pg.fg} style:font-family={(FONTS[s.reader.font] ?? FONTS.literata).css} style:font-size="{s.reader.size}px" style:line-height={s.reader.line} style:letter-spacing="{s.reader.spacing / 100}em" style:text-align={s.reader.justify ? 'justify' : 'start'}>En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero.</div><ReaderSettings /></section>
 

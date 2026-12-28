@@ -49,6 +49,8 @@ const front = step('portada pública y muestra de palabra', async () => {
     for (const [i, s] of [['Tu año', 'actividad'], ['Tus amigos', 'amigos'], ['La última repisa', 'abajo']].entries()) { await ir(...s); await pub.waitForTimeout(200); await shot(pub, 'landing-' + (i + 3)) }
     // Quien pide menos movimiento ve las repisas una debajo de otra.
     await pub.emulateMedia({ reducedMotion: 'reduce' }); await pub.reload(); await pub.getByRole('heading', { name: 'Aquí abajo hay sitio para tus libros' }).waitFor(); assert.equal(await pub.locator('[data-cam]').count(), 0); assert.ok(await pub.evaluate(() => document.getElementById('meta').getBoundingClientRect().top > document.getElementById('dispositivos').getBoundingClientRect().bottom - 2))
+    // …salvo que en nnnbook elija verlas: manda la persona, y se recuerda.
+    await pub.evaluate(() => scrollTo(0, 0)); await pub.getByRole('button', { name: 'Activar animaciones' }).click(); await pub.locator('[data-cam]').waitFor(); await pub.reload(); await pub.locator('[data-cam]').waitFor(); await ir('En todas partes', 'dispositivos'); assert.deepEqual((await donde()).map(Math.round), [-1, 0])
     await pubm.evaluate(() => scrollTo(0, innerHeight * .6)); await pubm.waitForTimeout(1300); await shot(pubm, 'm-landing')
     assert.equal(await pubm.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'desborda a lo ancho')
 })
@@ -168,12 +170,12 @@ await step('estantes propios, importar de Goodreads, diario y año', async () =>
   await pc.goto(S.base + '/#/biblioteca'); await pc.getByRole('button', { name: /^Añadir/ }).first().click(); await pc.locator('.more input').setInputFiles({ name: 'goodreads.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) }); await pc.getByText('1 libro importado. 1 ya estaban').waitFor()
   const t = await until(async () => (await api(cel, '/books')).find(b => b.title.startsWith('La tregua')), 'importación'); assert.deepEqual([t.rating, t.finished_on, t.shelves, t.status], [8, '2024-03-09', ['favoritos', 'uruguay'], 'read'])
   assert.ok(!(await api(ben, '/feed?')).some(e => e.book?.title.startsWith('La tregua')), 'lo importado no debe llenar el muro')
-  await pc.goto(S.base + '/#/diario'); await pc.getByRole('button', { name: 'Anotar lectura' }).waitFor(); assert.ok(await pc.locator('.days .has').count() > 5)
+  await pc.goto(S.base + '/#/diario'); await pc.getByRole('button', { name: 'Anotar lectura' }).waitFor(); await until(async () => await pc.locator('.days .has').count() > 5, 'días con lectura')
   await pc.goto(S.base + '/#/anio'); const [d] = await Promise.all([pc.waitForEvent('download'), pc.getByRole('button', { name: 'Compartir como imagen' }).click()]); await d.saveAs(join(OUT, 'img-anio.png'))
   await pc.goto(S.base + '/#/citas'); const [c] = await Promise.all([pc.waitForEvent('download'), pc.getByRole('button', { name: 'Compartir como imagen' }).first().click()]); await c.saveAs(join(OUT, 'img-cita.png'))
 })
 await step('actividad: el año por días, como en GitHub', async () => {
-  await pc.goto(S.base + '/#/'); const now = pc.locator('.act .now'); await now.scrollIntoViewIfNeeded(); await pc.waitForTimeout(1400)
+  await pc.goto(S.base + '/#/'); const now = pc.locator('.act .now'); await until(async () => await pc.locator('.act .grid .l1, .act .grid .l2, .act .grid .l3').count() > 20, 'actividad cargada'); await until(() => now.scrollIntoViewIfNeeded({ timeout: 2000 }).then(() => true), 'ver el día de hoy'); await pc.waitForTimeout(1400)
   assert.ok(await pc.locator('.act .grid button:not(:disabled)').count() >= 365); assert.ok(await pc.locator('.act .grid button.l1, .act .grid button.l2, .act .grid button.l3').count() > 20)
   await now.hover(); await pc.locator('.tip').waitFor(); await now.click(); await pc.locator('.act .day li').first().waitFor(); await pc.waitForTimeout(500); await shot(pc, 'actividad')
   await pc.keyboard.press('ArrowLeft'); await pc.keyboard.press('Enter'); assert.equal(await pc.locator('.act .grid [aria-pressed=true]').count(), 1)

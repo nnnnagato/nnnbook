@@ -113,7 +113,7 @@ const formats = step('todos los formatos abren y ningún libro ejecuta código',
   const check = async b => {
     const p = watch(await (b.file_name.endsWith('mobi') ? eva : ben).context().newPage(), b.file_name); await p.goto(`${S.base}/#/leer/${b.id}`)
     try {
-      let t = b.file_name.endsWith('pdf') ? await p.locator('.textLayer').first().innerText({ timeout: 15000 }) : await text(p)
+      let t = b.file_name.endsWith('pdf') ? await until(() => p.locator('.textLayer').first().innerText({ timeout: 2000 }), 'texto del PDF', 15000) : await text(p)
       if (t === 'IMG' && !b.file_name.endsWith('cbz')) for (let i = 0; i < 4 && t === 'IMG'; i++) { await p.locator('.load').waitFor({ state: 'detached' }); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(500); t = await text(p) }
       if (b.file_name.endsWith('cbz')) assert.equal(t, 'IMG'); else assert.match(t, /murciélago|Quijote|Uno/i)
       if (b.file_name.startsWith('gutenberg')) assert.match(b.title, /Quijote/i)

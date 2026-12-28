@@ -99,11 +99,12 @@
   .ultima { display: flex; align-items: flex-end; gap: clamp(1.2rem, 4vw, 3.6rem); width: 100%; justify-content: space-between; } .ultima > .hide { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 13rem; }
   .zocalo { height: 4.5rem; background: linear-gradient(rgb(20 8 2 / .5), transparent 40%), var(--grain), var(--w2); }
   /* Pantallas bajitas: todo más junto, para que cada repisa siga cabiendo entera */
-  @media (max-height: 760px) {
+  @media (max-height: 840px) {
     .hero { padding-top: 1.5rem; gap: .9rem; } .hero h1 { font-size: clamp(2.3rem, 1rem + 3.6vw, 4rem); } .hero p { font-size: 1.05rem; } .say { padding-top: 1.4rem; gap: .7rem; font-size: 1rem; } .say h2, .xl { font-size: clamp(1.7rem, 1rem + 1.9vw, 2.5rem); }
     .stand > .hide, .ultima > .hide { height: 11rem; } .nnn :global(svg) { width: clamp(9rem, 20vw, 16rem) !important; } .lamp :global(svg) { width: clamp(5.5rem, 12vw, 10.5rem) !important; } .ano { height: 11rem; } .arena :global(svg) { width: clamp(3.6rem, 6vw, 5.4rem) !important; }
     .pc { width: clamp(9rem, 27vw, 21rem); } .cel { width: clamp(4.4rem, 8vw, 6.4rem); } .tab { width: clamp(5rem, 11vw, 9rem); } .abierto { padding-block: 1.1rem; } .quijote { font-size: clamp(.95rem, .8rem + .5vw, 1.2rem); line-height: 1.5; } .nota { padding: .8rem 1.1rem; } .mid { margin-bottom: 1.2rem !important; font-size: 1rem; }
   }
+  @media (min-width: 860px) and (max-height: 640px) { .hero { padding-top: .7rem; } .stand > .hide { height: 9rem; } .lamp :global(svg) { width: 7rem !important; } .say { padding-top: .8rem; } .pc { width: 17rem; } .cel { width: 5rem; } .tab { width: 7rem; } }
   @media (max-width: 859px) and (max-height: 680px) { .nota { padding: .6rem .9rem; gap: .25rem; } .pals { row-gap: .6rem; } .pal :global(.m) { --s: min(19vw, 70px) !important; } .say h2, .xl { font-size: 1.55rem; } .say { font-size: .95rem; padding-top: 1rem; } .q { font-size: 1rem; } }
   @media (max-width: 859px) {
     .hide { display: none !important; } .stand { justify-content: space-between; gap: .5rem; } .hero { padding-top: 2.2rem; } .hero p { font-size: 1.08rem; }

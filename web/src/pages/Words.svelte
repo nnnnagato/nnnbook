@@ -17,6 +17,6 @@
   {:else if list}<div class="empty"><h2>Todavía no guardas palabras</h2><p>Mientras lees, mantén pulsada una palabra que no conozcas. En la ficha que aparece, toca el signo más para guardarla aquí.</p></div>{/if}</div>
 <style>
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.500rem, 1fr)); gap: 1.200rem; } input { max-width: 24rem; }
-  .flip { position: relative; height: 13rem; perspective: 900px; } .face { position: absolute; inset: 0; padding: 1rem 1.200rem; display: flex; flex-direction: column; gap: .5rem; background: #fffdf4; color: #1d2445; border-radius: 4px 2rem 4px 4px; border-top: 6px solid #e8637f; backface-visibility: hidden; transition: transform .7s var(--out); overflow: hidden; width: 100%; }
+  .flip { position: relative; height: 13rem; perspective: 900px; } .face { position: absolute; inset: 0; padding: 1rem 1.200rem; display: flex; flex-direction: column; gap: .5rem; background: #fffdf4; color: #1d2445; border-radius: 3px; border-top: 6px solid #e8637f; backface-visibility: hidden; transition: transform .7s var(--out); overflow: hidden; width: 100%; }
   .face p { flex: 1; overflow: hidden; line-height: 1.450; color: #4c557e; } .face .d { overflow: auto; color: inherit; } .backf { transform: rotateY(180deg); } .on .face { transform: rotateY(-180deg); } .on .backf { transform: none; } h2 { font-size: 1.700rem; }
 </style>

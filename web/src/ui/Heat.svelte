@@ -15,6 +15,6 @@
 <style>
   .wrap { overflow-x: auto; scrollbar-width: none; }
   .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); grid-template-columns: repeat(var(--weeks), minmax(.85rem, 1fr)); gap: 4px; max-width: calc(var(--weeks) * 1.700rem); }
-  i { aspect-ratio: 1; border-radius: 2px 45% 2px 2px; background: color-mix(in oklab, var(--ink) calc(var(--v) * 100%), var(--sunk)); }
+  i { aspect-ratio: 1; border-radius: 1px; background: color-mix(in oklab, var(--ink) calc(var(--v) * 100%), var(--sunk)); }
   .future { visibility: hidden; }
 </style>

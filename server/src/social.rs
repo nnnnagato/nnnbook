@@ -115,7 +115,9 @@ pub async fn del_reply(State(s): State<App>, u: User, Path(id): Path<String>) ->
     }).await
 }
 
-pub async fn friends(State(s): State<App>, u: User) -> J {
+#[derive(Deserialize)]
+pub struct Since { since: Option<String> }
+pub async fn friends(State(s): State<App>, u: User, Query(q): Query<Since>) -> J {
     s.db(move |c| {
         let rows: Vec<(String, String, bool)> = c.prepare("SELECT a,b,accepted FROM friends WHERE a=?1 OR b=?1 ORDER BY created DESC")?
             .query_map([&u.id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<Result<_, _>>()?;
@@ -128,6 +130,9 @@ pub async fn friends(State(s): State<App>, u: User) -> J {
                 p["reading"] = json!(c.prepare_cached("SELECT id,title,author,cover,progress FROM books WHERE user_id=? AND status='reading' ORDER BY progress_at DESC LIMIT 3")?
                     .query_map([&fid], |r| Ok(json!({ "id": r.get::<_, String>(0)?, "title": r.get::<_, String>(1)?, "author": r.get::<_, String>(2)?, "cover": r.get::<_, String>(3)?, "progress": r.get::<_, f64>(4)? })))?
                     .collect::<Result<Vec<_>, _>>()?);
+                if let Some(d) = &q.since {
+                    p["week"] = json!(c.prepare_cached("SELECT COALESCE(SUM(seconds),0) FROM days WHERE user_id=? AND day>=?")?.query_row([&fid, d], |r| r.get::<_, i64>(0))?);
+                }
             }
             ok.push(p);
         }

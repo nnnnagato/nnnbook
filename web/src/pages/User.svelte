@@ -8,6 +8,7 @@
   import Cover from '../ui/Cover.svelte'
   import Heat from '../ui/Heat.svelte'
   import Feed from '../ui/Feed.svelte'
+  import Icon from '../ui/Icon.svelte'
   import Sheet from '../ui/Sheet.svelte'
   import Stars from '../ui/Stars.svelte'
   let { args } = $props()
@@ -24,12 +25,13 @@
   {#if err}<div class="empty"><h1>{err}</h1><a class="btn main" href="#/amigos">Buscar amigos</a></div>
   {:else if u}
     <header class="row wrap"><Avatar user={u} size={92} /><div class="grow"><h1>{u.name}</h1><p class="soft">@{u.username}</p></div>
-      {#if me}<a class="btn" href="#/ajustes">Editar perfil</a>
+      {#if me}<a class="btn" href="#/ajustes"><Icon name="settings" /> Ajustes</a>
       {:else if u.relation === 'none'}<button class="btn main" onclick={() => act('POST', '/friends', { username: u.username }, 'Solicitud enviada')}>Agregar</button>
       {:else if u.relation === 'incoming'}<button class="btn main" onclick={() => act('POST', `/friends/${u.id}/accept`, undefined, 'Solicitud aceptada')}>Aceptar solicitud</button>
       {:else if u.relation === 'sent'}<button class="btn" onclick={() => act('DELETE', `/friends/${u.id}`, undefined, 'Solicitud cancelada')}>Cancelar solicitud</button>
       {:else}<button class="btn" onclick={() => bye = true}>Dejar de ser amigos</button>{/if}</header>
     {#if u.bio}<p class="bio">{u.bio}</p>{/if}
+    {#if me}<nav class="mine" aria-label="Lo tuyo">{#each [['anio', 'Tu año en libros'], ['diario', 'Diario'], ['citas', 'Citas'], ['palabras', 'Palabras']] as [p, l]}<a href="#/{p}">{l}</a>{/each}</nav>{/if}
     {#if u.stats}
       <p class="facts num"><span><b>{u.stats.read}</b> {u.stats.read === 1 ? 'libro leído' : 'libros leídos'}</span><span><b>{minutes(u.stats.total)}</b> de lectura</span><span><b>{u.stats.streak}</b> {u.stats.streak === 1 ? 'día seguido' : 'días seguidos'}</span><span><b>{u.stats.best}</b> mejor racha</span></p>
       <Heat days={u.stats.days} />
@@ -42,6 +44,7 @@
   {/if}
 </div>
 <style>
-  .stack { gap: 1.700rem; } .stack > :global(*) { min-width: 0; } .bio { max-width: 60ch; font-size: 1.100rem; } .facts { display: flex; flex-wrap: wrap; gap: .6rem 2.200rem; } .facts b { font: 700 1.700rem / 1 var(--display); margin-right: .2rem; }
-  .favs { display: grid; grid-template-columns: repeat(4, minmax(0, 9rem)); gap: 1rem; } .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.500rem, 1fr)); gap: 1.500rem 1.100rem; } .grid button { display: grid; gap: .5rem; align-content: start; } .feed { max-width: 46rem; } h2 { margin-bottom: -.7rem; }
+  .stack { gap: 1.700rem; } .stack > :global(*) { min-width: 0; } .bio { max-width: 60ch; font-size: 1.100rem; } .facts { display: flex; flex-wrap: wrap; gap: .6rem 2.200rem; } .facts b { font: 400 1.900rem / 1 var(--display); margin-right: .2rem; }
+  .mine { display: flex; flex-wrap: wrap; gap: .3rem 1.800rem; padding: .9rem 0; border-block: 1px solid var(--line); } .mine a { font: 400 1.250rem var(--display); text-decoration: none; background: linear-gradient(var(--brass), var(--brass)) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--out); padding: .2rem 0; } .mine a:hover { background-size: 100% 2px; }
+  .favs { display: grid; grid-template-columns: repeat(4, minmax(0, 9rem)); gap: 1rem; } .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.200rem, 8.500rem)); gap: 1.500rem 1.100rem; } .grid button { display: grid; gap: .5rem; align-content: start; } .feed { max-width: 46rem; } h2 { margin-bottom: -.7rem; }
 </style>

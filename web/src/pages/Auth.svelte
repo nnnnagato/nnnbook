@@ -3,7 +3,7 @@
   import { request, isNative, session } from '../lib/api.js'
   import { route } from '../lib/router.svelte.js'
   import Logo from '../ui/Logo.svelte'
-  import Mark from '../ui/Mark.svelte'
+  import Trio from '../ui/Trio.svelte'
   let make = $state(route.now.page === 'crear'), username = $state(''), password = $state(''), name = $state(''), invite = $state(''), needInvite = $state(false), err = $state(''), busy = $state(false), show = $state(false)
   let where = $state(session.server && !session.server.startsWith('http://127.0.0.1') ? 'other' : 'here'), server = $state(session.server.startsWith('http://127.0.0.1') ? '' : session.server), desktop = $state(false)
   $effect(() => { if (!isNative) make = route.now.page === 'crear' })
@@ -26,7 +26,7 @@
     busy = false
   }
 </script>
-<div class="auth"><div class="art" aria-hidden="true"><Mark size="100%" draw /></div>
+<div class="auth"><div class="art wall" aria-hidden="true"><div class="tr" inert><Trio items={[1, 1, 1].map(v => ({ value: v, label: '' }))} /></div><div class="board"></div><p>Lee un poco. Todos los días.</p></div>
   <div class="side"><a href="#/" class="home"><Logo h={30} /></a>
     <form class="stack" onsubmit={submit}><h1>{make ? 'Crea tu cuenta' : 'Entra a tu biblioteca'}</h1>
       {#if isNative}{#if desktop}<div class="tabs" role="group" aria-label="Dónde guardar"><button type="button" aria-pressed={where === 'here'} onclick={() => where = 'here'}>En este PC</button><button type="button" aria-pressed={where === 'other'} onclick={() => where = 'other'}>En un servidor</button></div>{/if}
@@ -41,5 +41,5 @@
 <style>
   .auth { min-height: 100dvh; display: grid; } .side { display: grid; grid-template-rows: auto 1fr; padding: calc(1.500rem + env(safe-area-inset-top)) clamp(1.300rem, 6vw, 5rem) 2rem; } .home { text-decoration: none; justify-self: start; } form { align-content: center; width: min(100%, 25rem); } h1 { margin-bottom: .6rem; }
   .pw { position: relative; display: block; } .pw input { padding-right: 5rem !important; } .pw button { position: absolute; right: .9rem; top: .7rem; }
-  .art { display: none; background: var(--ink); color: var(--bg); place-items: end center; overflow: hidden; } @media (min-width: 900px) { .auth { grid-template-columns: 1fr 1fr; } .art { display: grid; padding: 0 14% 22vh; } }
+  .art { display: none; overflow: hidden; } .tr { padding: 0 14% 0 10%; align-self: end; } .art p { font: 400 1.700rem var(--display); padding: 2rem 10% 0; } @media (min-width: 900px) { .auth { grid-template-columns: 1fr 1fr; } .art { display: grid; grid-template-rows: 1fr auto 24vh; } }
 </style>

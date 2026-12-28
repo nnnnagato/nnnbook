@@ -1,6 +1,6 @@
 <script>
   import { S, addBook, attachFile, bookById, fail, openFile, removeBook, saveBook, setCover, toast } from '../lib/state.svelte.js'
-  import { get, request, url } from '../lib/api.js'
+  import { get, request } from '../lib/api.js'
   import { ACCEPT, shrink } from '../lib/convert.js'
   import { kv } from '../lib/idb.js'
   import { pct, shortDay, size, STATUS, fold, ago } from '../lib/format.js'
@@ -23,6 +23,9 @@
   $effect(() => { S.tick.feed; get(`/books/${id}/readers`).then(v => readers = v).catch(() => {}) })
   let log = $state(false), note = $state(false), editing = $state(null), edit = $state(null), editOpen = $state(false), rev = $state(false), text = $state(''), spoil = $state(false), del = $state(false), shown = $state({}), p = $state(0)
   $effect(() => { p = Math.round((b?.progress ?? 0) * 100) })
+  let shelf = $state('')
+  const names = $derived([...new Set(S.books.flatMap(x => x.shelves ?? []))].filter(n => !b?.shelves?.includes(n)).sort((x, y) => x.localeCompare(y, 'es')))
+  const putOn = l => saveBook(id, { shelves: [...new Set(l)] })
   const had = $derived(!mine && b && S.books.find(x => fold(x.title) === fold(b.title) && fold(x.author) === fold(b.author)))
   const hidden = n => !mine && !shown[n.id] && (n.spoiler || had && had.progress < 1 && n.progress > had.progress + .01)
   const status = k => { if (k === b.status) return; saveBook(id, { status: k }); if (k === 'read') toast('Libro terminado. ¿Qué te pareció?', { label: 'Reseñar', action: openReview }) }
@@ -44,16 +47,15 @@
 </script>
 {#if gone}<div class="pagebox empty"><h1>{gone}</h1><button class="btn main" onclick={() => back('biblioteca')}>Volver</button></div>
 {:else if b}
-<div class="wash" aria-hidden="true">{#if b.cover}<img src={url(b.cover)} alt="" referrerpolicy="no-referrer" />{/if}</div>
-<div class="pagebox">
+<section class="wall head"><div class="in">
   <div class="row bar"><button class="icon" onclick={() => back('biblioteca')} aria-label="Volver"><Icon name="back" /></button><span class="grow"></span>
     {#if mine}<button class={['icon', { fav: b.fav }]} onclick={() => saveBook(id, { fav: !b.fav })} aria-pressed={b.fav} aria-label="Favorito"><Icon name="heart" fill={b.fav} /></button><button class="icon" onclick={openEdit} aria-label="Editar libro"><Icon name="edit" /></button><button class="icon" onclick={() => del = true} aria-label="Eliminar libro"><Icon name="trash" /></button>{/if}</div>
-  <div class="top">
-    <div class="cover" style:view-transition-name="cover"><Cover book={b} eager /></div>
-    <div class="stack">
+  <div class="top"><div class="cover" style:view-transition-name="cover"><Cover book={b} eager /></div>
+    <div class="stack ttl">
       {#if !mine && b.owner}<a class="row owner" href="#/u/{b.owner.username}"><Avatar user={b.owner} size={32} /> En la biblioteca de {b.owner.name}</a>{/if}
       <h1>{b.title}</h1>
-      <p class="soft">{b.author}{b.year ? `${b.author ? ', ' : ''}${b.year}` : ''}</p>
+      <p class="soft">{b.author}{b.year ? `${b.author ? ', ' : ''}${b.year}` : ''}</p></div></div></div><div class="board"></div></section>
+<div class="pagebox"><div class="ctl"><div class="stack">
       {#if mine}
         <div class="tabs" role="group" aria-label="Estado">{#each Object.entries(STATUS) as [k, v]}<button aria-pressed={b.status === k} onclick={() => status(k)}>{v}</button>{/each}</div>
         {#if b.status !== 'want'}<Stars value={b.rating} size={36} onchange={rating => saveBook(id, { rating })} />{/if}
@@ -68,6 +70,8 @@
       {/if}
       <p class="soft small">{[b.started_on && `Empezado el ${shortDay(b.started_on)}`, b.finished_on && `Terminado el ${shortDay(b.finished_on)}`].filter(Boolean).join('. ')}</p>
     </div>
+    {#if mine}<div class="stack shelves"><h3>Estantes</h3><div class="chips">{#each b.shelves ?? [] as n}<button onclick={() => putOn(b.shelves.filter(x => x !== n))} aria-label="Quitar de {n}">{n} <Icon name="close" size={14} /></button>{/each}
+      <form onsubmit={e => { e.preventDefault(); const n = shelf.trim(); if (n) putOn([...(b.shelves ?? []), n]); shelf = '' }}><input bind:value={shelf} list="shelves" maxlength="60" placeholder="Poner en un estante" aria-label="Poner en un estante" enterkeyhint="done" /><datalist id="shelves">{#each names as n}<option value={n}></option>{/each}</datalist>{#if shelf.trim()}<button class="btn">Poner</button>{/if}</form></div></div>{/if}
   </div>
 
   <div class="cols">
@@ -106,15 +110,15 @@
 {/if}
 {/if}
 <style>
-  .wash { position: absolute; inset: 0 0 auto; height: 24rem; overflow: hidden; z-index: -1; mask: linear-gradient(#000, transparent); opacity: .42; } .wash img { width: 100%; height: 100%; object-fit: cover; filter: blur(50px) saturate(1.300); transform: scale(1.300); }
-  @supports (animation-timeline: scroll()) { .wash { animation: away linear both; animation-timeline: scroll(); animation-range: 0 24rem; } @keyframes away { to { opacity: 0; transform: translateY(6rem); } } .cover { animation: tilt linear both; animation-timeline: scroll(); animation-range: 0 30rem; } @keyframes tilt { to { transform: translateY(2.500rem) scale(.93); } } }
+  .in { max-width: 82rem; margin: auto; padding: calc(.6rem + env(safe-area-inset-top)) var(--gutter) 0; }
   .bar { margin-bottom: 1rem; gap: .2rem; } .fav { color: var(--ribbon); }
-  .top { display: grid; gap: 1.600rem; } .cover { width: min(52vw, 13rem); } .top .stack { gap: .9rem; min-width: 0; } .owner { text-decoration: none; font-weight: 600; }
+  /* El libro está de pie en la tabla, con su título al lado */
+  .top { display: flex; gap: clamp(1.200rem, 4vw, 3.500rem); align-items: flex-end; } .cover { width: clamp(7.500rem, 34vw, 15rem); flex: none; } .ttl { gap: .5rem; min-width: 0; padding-bottom: 1.600rem; } .ttl h1 { font-size: clamp(1.700rem, 1rem + 3.400vw, 4.200rem); } .owner { text-decoration: none; font-weight: 500; }
+  .ctl { display: grid; gap: 2.500rem; } .ctl .stack { min-width: 0; } .chips { display: flex; flex-wrap: wrap; gap: .5rem; } .chips > button { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; box-shadow: inset 0 0 0 1px var(--line); font: 400 1rem var(--display); min-height: 2.500rem; } .chips form { display: flex; gap: .5rem; } .chips input { width: 13rem !important; min-height: 2.500rem !important; }
   .prog { display: grid; max-width: 28rem; } .btn { position: relative; }
   .cols { display: grid; gap: 3rem; margin-top: 3.500rem; } .cols > * { min-width: 0; }
   .pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; } .file { overflow-wrap: anywhere; } .desc { max-height: 22rem; overflow: auto; }
-  .note { display: flex; gap: 1rem; } .note .stack { gap: .5rem; } .at { flex: none; align-self: start; min-width: 2.700rem; padding: .35rem .2rem 1rem; text-align: center; font-weight: 700; font-size: .8rem; background: var(--ribbon); color: var(--on-ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .5rem), 0 100%); }
-  blockquote { background: var(--mark); color: #1d1d1d; padding: .6rem .9rem; border-radius: var(--page); font-family: 'Literata Variable', serif; overflow-wrap: anywhere; } .veil { background: var(--sunk); padding: .7rem 1rem; border-radius: var(--page); } .lock { gap: .25rem; } .reader { text-decoration: none; padding: .4rem; margin: -.4rem; border-radius: var(--page); } .reader:hover { background: var(--sunk); }
-  @media (min-width: 700px) { .top { grid-template-columns: 15rem 1fr; gap: 3rem; align-items: end; } .cover { width: 15rem; } }
-  @media (min-width: 1000px) { .cols { grid-template-columns: 1.700fr 1fr; gap: 5rem; } }
+  .note { display: flex; gap: 1rem; } .note .stack { gap: .5rem; } .at { flex: none; align-self: start; width: 2.700rem; padding: .35rem .2rem 1rem; text-align: center; font-weight: 700; font-size: .8rem; background: var(--v2); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .5rem), 0 100%); }
+  blockquote { background: var(--mark); color: #1d1d1d; padding: .6rem .9rem; border-radius: var(--page); font-family: var(--read); overflow-wrap: anywhere; } .veil { background: var(--sunk); padding: .7rem 1rem; border-radius: var(--page); } .lock { gap: .25rem; } .reader { text-decoration: none; padding: .4rem; margin: -.4rem; border-radius: var(--page); } .reader:hover { background: var(--sunk); }
+    @media (min-width: 1000px) { .ctl { grid-template-columns: 1.700fr 1fr; gap: 5rem; } .cols { grid-template-columns: 1.700fr 1fr; gap: 5rem; } }
 </style>

@@ -1,6 +1,6 @@
 import { ApiError, clientId, get, isNative, newId, onSessionLost, request, session } from './api.js'
 import { files, kv } from './idb.js'
-import { today } from './format.js'
+import { addDays, parseDay, today } from './format.js'
 import { DEFAULTS } from './themes.js'
 
 const local = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k)) } } catch { return d } }
@@ -110,11 +110,12 @@ const setBooks = v => {
   const gone = new Set(queue.filter(q => q.method === 'DELETE').map(q => q.path.split('/')[2]))
   S.books = [...pending, ...v.filter(b => !gone.has(b.id)).map(overlay)]
 }
+export const monday = () => addDays(today(), -((parseDay(today()).getDay() + 6) % 7))
 export const loadMe = () => soft(cached('me', '/me', v => { S.me = v }))
 export const loadBooks = () => soft(cached('books', '/books', setBooks))
 export const loadStats = () => soft(cached('stats', `/stats?day=${today()}`, v => { S.stats = v }))
 export const loadNotifs = () => soft(cached('notifs', '/notifications', v => { S.notifs = v }))
-export const loadFriends = () => soft(cached('friends', '/friends', v => { S.friends = v }))
+export const loadFriends = () => soft(cached('friends', `/friends?since=${monday()}`, v => { S.friends = v }))
 const loadAll = () => Promise.all([loadMe(), loadBooks(), loadStats(), loadNotifs(), loadFriends()])
 
 export async function boot() {
@@ -130,7 +131,7 @@ export async function boot() {
       S.stats = stats && (stats.day === today() ? stats : { ...stats, day: today(), seconds: 0, sessions: [] })
       S.ready = true
     }
-    const net = flush().then(loadAll)
+    const net = flush().then(loadAll).then(stock)
     if (!me) await net
     connect()
   }
@@ -143,6 +144,7 @@ export async function enter({ token, me }) {
   S.me = me
   await loadAll()
   connect()
+  stock()
 }
 const wipe = async () => { queue = []; S.pending = 0; await Promise.all([kv.clear(), files.clear()]) }
 const reset = () => {
@@ -176,7 +178,7 @@ export function connect() {
     const own = !m.d?.id || m.d.id === S.me?.id
     if (m.t === 'all') loadAll()
     if (m.t === 'me') { own ? loadMe() : loadFriends(); S.tick.friends++ }
-    if (m.t === 'books') { loadBooks(); loadFriends(); S.tick.feed++ }
+    if (m.t === 'books') { loadBooks().then(stock); loadFriends(); S.tick.feed++ }
     if (m.t === 'stats') { if (own) loadStats(); S.tick.feed++ }
     if (m.t === 'notes') { S.tick.notes++; S.tick.feed++ }
     if (m.t === 'friends') { loadFriends(); loadNotifs(); S.tick.friends++; S.tick.feed++ }
@@ -212,7 +214,7 @@ export async function addBook(data, file, cover) {
   const id = newId()
   const book = {
     id, user_id: S.me.id, title: '', author: '', cover: '', pages: null, year: null, lang: '', description: '', status: 'want', progress: 0, progress_at: 0,
-    location: '', rating: null, review: '', review_spoiler: false, fav: false, added: Date.now(), started_on: null, finished_on: null, file_name: null, file_size: null, ...data,
+    location: '', rating: null, review: '', review_spoiler: false, fav: false, added: Date.now(), started_on: null, finished_on: null, file_name: null, file_size: null, shelves: [], ...data,
   }
   if (book.status === 'read') Object.assign(book, { progress: 1, finished_on: data.finished_on === undefined ? today() : data.finished_on })
   S.books.unshift(book)
@@ -233,6 +235,18 @@ export async function setCover(id, blob) {
   const key = `cover:${id}:${newId()}`
   await files.set(key, blob)
   return enqueue({ method: 'PUT', path: `/books/${id}/cover`, upload: key, temp: true })
+}
+/** Descarga por adelantado lo que estás leyendo: añadido en un dispositivo, listo sin conexión en los demás. */
+let stocking = false
+async function stock() {
+  if (stocking || navigator.connection?.saveData) return
+  stocking = true
+  try {
+    for (const b of S.books.filter(b => b.file_name && ['reading', 'want'].includes(b.status) && b.file_size < 60e6).sort((a, b) => b.updated - a.updated).slice(0, 6)) {
+      if (!S.online || !session.token) break
+      if (!await files.get(fileKey(b))) await openFile(b).catch(() => {})
+    }
+  } finally { stocking = false }
 }
 export async function openFile(b) {
   const hit = await files.get(fileKey(b))

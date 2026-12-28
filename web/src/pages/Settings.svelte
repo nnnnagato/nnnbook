@@ -10,7 +10,9 @@
   import GoalSheet from '../ui/GoalSheet.svelte'
   import Sheet from '../ui/Sheet.svelte'
   import Install from '../ui/Install.svelte'
+  import Qr from '../ui/Qr.svelte'
   import Host from '../ui/Host.svelte'
+  const local = !isNative && /^(localhost|127\.)/.test(location.hostname), addr = isNative ? session.server : location.origin, site = /\/\/(localhost|127\.)/.test(addr) ? '' : addr
   const s = $derived(settings()), pg = $derived(pageTheme(s)), c = $derived(s.custom)
   let name = $state(S.me.name), bio = $state(S.me.bio), goal = $state(false), pass = $state(false), kill = $state(false), a = $state(''), b = $state(''), out = $state(false)
   const low = $derived(s.theme === 'custom' && contrast(c.bg, c.ink) < 4.5)
@@ -41,6 +43,7 @@
     <section class="stack"><h2>Lector</h2><div class="sample" style:background={pg.bg} style:color={pg.fg} style:font-family={(FONTS[s.reader.font] ?? FONTS.literata).css} style:font-size="{s.reader.size}px" style:line-height={s.reader.line} style:letter-spacing="{s.reader.spacing / 100}em" style:text-align={s.reader.justify ? 'justify' : 'start'}>En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero.</div><ReaderSettings /></section>
 
     <section class="stack"><h2>En tus dispositivos</h2><Install /><Host />
+      {#if site}<div class="qr"><Qr text={site} /><p>Escanea este código con tu celular, entra con <b>@{S.me.username}</b> y tendrás la misma biblioteca. Lo que añadas en uno aparece en el otro.</p></div>{:else if local}<p>Estás usando nnnbook desde <b>localhost</b>, una dirección que solo existe en este PC. Para sincronizar con tu celular, entra desde la dirección de red o de internet de tu servidor.</p>{/if}
       <p class="soft small">Los libros que abres se guardan en este dispositivo para leer sin conexión.</p><div><button class="btn" onclick={free}>Liberar espacio</button></div></section>
     <section class="stack"><h2>Cuenta</h2><p class="soft">@{S.me.username}{#if isNative && session.server}<br /><span class="small">{session.server}</span>{/if}</p>
       <div class="row wrap"><button class="btn" onclick={exportAll}>Descargar mis datos</button><button class="btn" onclick={() => pass = true}>Cambiar contraseña</button><button class="btn" onclick={() => S.pending ? out = true : logout()}>Cerrar sesión</button><button class="btn danger" onclick={() => kill = true}>Eliminar cuenta</button></div>
@@ -52,7 +55,8 @@
 <Sheet bind:open={kill} title="¿Eliminar tu cuenta?">{#snippet children(shut)}<p>Se borran tus libros, archivos, comentarios y amistades. No se puede deshacer.</p><form class="stack" onsubmit={e => { e.preventDefault(); remove() }}><label class="field">Escribe tu contraseña<input type="password" autocomplete="current-password" bind:value={a} required /></label><button class="btn main">Eliminar cuenta</button></form>{/snippet}</Sheet>
 <style>
   h1 { margin-bottom: 2rem; } .cols { columns: 1; } section { break-inside: avoid; margin-bottom: 3.500rem; } @media (min-width: 1000px) { .cols { columns: 2; column-gap: 5rem; } }
-  .tones { display: flex; flex-wrap: wrap; gap: .5rem; } .tones button { width: 2.200rem; height: 2.200rem; border-radius: 12% 45% 12% 12%; } .tones [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.400rem, 1fr)); gap: .9rem; } .th { display: grid; gap: .4rem; justify-items: center; font-size: .88rem; font-weight: 600; } .th span { width: 100%; aspect-ratio: 1.300; border-radius: 3px 1.300rem 3px 3px; border: 1.500px solid var(--line); display: flex; align-items: flex-end; justify-content: center; gap: .3rem; transition: transform .45s var(--spring); } .th i { width: 22%; height: 58%; border-radius: 2px 50% 0 0; } .th i + i { height: 42%; } .th:hover span { transform: translateY(-3px); } .th[aria-pressed=true] span { outline: 3px solid var(--ribbon); outline-offset: 2px; } .auto { background: linear-gradient(115deg, #f0f3fc 50%, #0f1746 50%); }
+  .tones { display: flex; flex-wrap: wrap; gap: .5rem; } .tones button { width: 2.200rem; height: 2.200rem; border-radius: 2px 46% 2px 2px; } .tones [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.400rem, 1fr)); gap: .9rem; } .th { display: grid; gap: .4rem; justify-items: center; font-size: .88rem; font-weight: 600; } .th span { width: 100%; aspect-ratio: 1.300; border-radius: 1px; border: 1.500px solid var(--line); display: flex; align-items: flex-end; justify-content: center; gap: .3rem; transition: transform .45s var(--spring); } .th i { width: 22%; height: 58%; border-radius: 0 60% 0 0; } .th i + i { height: 42%; } .th:hover span { transform: translateY(-3px); } .th[aria-pressed=true] span { outline: 3px solid var(--ribbon); outline-offset: 2px; } .auto { background: linear-gradient(115deg, #dde6df 50%, #0e2620 50%); }
+  .qr { display: flex; flex-wrap: wrap; gap: 1.200rem; align-items: center; } .qr p { flex: 1; min-width: 14rem; }
   .sample { padding: 1.300rem; border-radius: var(--page-lg); border: 1.500px solid var(--line); overflow: hidden; }
 </style>

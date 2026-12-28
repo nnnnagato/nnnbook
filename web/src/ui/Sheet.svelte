@@ -28,7 +28,7 @@
   .in { overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.4rem calc(1.6rem + env(safe-area-inset-bottom)); display: grid; gap: 1.1rem; }
   header { display: flex; align-items: center; gap: 1rem; touch-action: none; }
   @media (max-width: 699px) {
-    dialog { width: 100%; margin: auto 0 0; border-radius: 4px 2.4rem 0 0; animation: up .5s var(--out); transition: translate .05s; }
+    dialog { width: 100%; margin: auto 0 0; border-top: 5px solid var(--brass); animation: up .5s var(--out); transition: translate .05s; }
     .in { max-height: calc(92dvh - env(safe-area-inset-top)); }
     .closing { transform: translateY(100%); transition: transform .21s ease-in; }
     @keyframes up { from { transform: translateY(100%); } }
@@ -38,7 +38,7 @@
     dialog.wide { width: min(50rem, 94vw); }
     .in { max-height: 86dvh; padding: 1.6rem 2rem 2rem; }
     .closing { opacity: 0; transform: translateY(14px); transition: .2s ease-in; }
-    @keyframes pop { from { opacity: 0; transform: translateY(26px) rotate(-1deg); } }
+    @keyframes pop { from { opacity: 0; transform: translateY(18px); } }
   }
   @keyframes fade { from { opacity: 0; } }
 </style>

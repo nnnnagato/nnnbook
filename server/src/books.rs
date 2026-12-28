@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::io::AsyncWriteExt;
 
-const COLS: &str = "id,user_id,title,author,cover,pages,year,lang,description,status,progress,progress_at,location,rating,review,review_spoiler,fav,added,started_on,finished_on,file_name,file_size,updated";
+const COLS: &str = "id,user_id,title,author,cover,pages,year,lang,description,status,progress,progress_at,location,rating,review,review_spoiler,fav,added,started_on,finished_on,file_name,file_size,updated,shelves";
 const STATUS: [&str; 4] = ["want", "reading", "read", "dropped"];
 
 fn row(r: &Row) -> rusqlite::Result<Value> {
@@ -17,11 +17,12 @@ fn row(r: &Row) -> rusqlite::Result<Value> {
         "location": r.get::<_, String>(12)?, "rating": r.get::<_, Option<i64>>(13)?, "review": r.get::<_, String>(14)?, "review_spoiler": r.get::<_, bool>(15)?,
         "fav": r.get::<_, bool>(16)?, "added": r.get::<_, i64>(17)?, "started_on": r.get::<_, Option<String>>(18)?, "finished_on": r.get::<_, Option<String>>(19)?,
         "file_name": r.get::<_, Option<String>>(20)?, "file_size": r.get::<_, Option<i64>>(21)?, "updated": r.get::<_, i64>(22)?,
+        "shelves": serde_json::from_str::<Value>(&r.get::<_, String>(23)?).unwrap_or(json!([])),
     }))
 }
 /// Lo que ve otra persona: sin archivo ni posición exacta.
 pub fn public(mut b: Value) -> Value {
-    if let Some(o) = b.as_object_mut() { for k in ["location", "file_name", "file_size", "progress_at"] { o.remove(k); } }
+    if let Some(o) = b.as_object_mut() { for k in ["location", "file_name", "file_size", "progress_at", "shelves"] { o.remove(k); } }
     b
 }
 pub fn list_json(c: &Connection, uid: &str) -> Res<Vec<Value>> {
@@ -76,6 +77,15 @@ fn apply(c: &Connection, uid: &str, id: &str, v: &Value, fresh: bool) -> Res<Val
         }
     }
     for k in ["fav", "review_spoiler"] { if let Some(b) = v.get(k).and_then(Value::as_bool) { set(k, &b)? } }
+    if let Some(l) = v.get("shelves") {
+        let bad = || Error::bad("Los estantes no son válidos");
+        let mut names: Vec<String> = vec![];
+        for n in l.as_array().filter(|l| l.len() <= 50).ok_or_else(bad)? {
+            let n = n.as_str().map(str::trim).filter(|n| !n.is_empty() && n.chars().count() <= 60).ok_or_else(bad)?;
+            if !names.iter().any(|x| x == n) { names.push(n.into()) }
+        }
+        set("shelves", &json!(names).to_string())?;
+    }
     for k in ["started_on", "finished_on"] {
         match v.get(k) { None => {}, Some(Value::Null) => set(k, &None::<String>)?,
             Some(d) => { let d = d.as_str().filter(|d| day_number(d).is_some()).ok_or_else(|| Error::bad("Fecha no válida"))?; set(k, &d)? } }
@@ -140,7 +150,10 @@ pub async fn create(State(s): State<App>, u: User, Json(v): Json<Value>) -> J {
             return if owner == u.id { Ok((get(c, &id)?, vec![])) } else { Err(Error::bad("Identificador no válido")) };
         }
         c.execute("INSERT INTO books(id,user_id,title,work_key,added,updated) VALUES(?1,?2,?3,'',?4,?4)", params![id, u.id, title, now()])?;
-        Ok((apply(c, &u.id, &id, &v, true)?, audience(c, &u.id)?))
+        let b = apply(c, &u.id, &id, &v, true)?;
+        // Un historial importado no inunda el muro de los amigos.
+        if v.get("quiet").and_then(Value::as_bool) == Some(true) { c.execute("DELETE FROM events WHERE book_id=?", [&id])?; }
+        Ok((b, audience(c, &u.id)?))
     }).await?;
     s.notify(to, "books", &client, json!({ "id": bid }));
     Ok(Json(b))
@@ -216,6 +229,13 @@ pub async fn add_note(State(s): State<App>, u: User, Path(book): Path<String>, J
     }).await?;
     s.notify(to, "notes", &client, json!({ "book": bid }));
     Ok(Json(json!({})))
+}
+/// Todo lo que la persona ha subrayado o comentado, en todos sus libros.
+pub async fn quotes(State(s): State<App>, u: User) -> J {
+    s.db(move |c| Ok(Json(json!(c.prepare_cached("SELECT id,book_id,body,quote,cfi,progress,private,created FROM notes WHERE user_id=? ORDER BY created DESC")?
+        .query_map([&u.id], |r| Ok(json!({ "id": r.get::<_, String>(0)?, "book_id": r.get::<_, String>(1)?, "body": r.get::<_, String>(2)?, "quote": r.get::<_, String>(3)?,
+            "cfi": r.get::<_, String>(4)?, "progress": r.get::<_, f64>(5)?, "private": r.get::<_, bool>(6)?, "created": r.get::<_, i64>(7)? })))?
+        .collect::<Result<Vec<_>, _>>()?)))).await
 }
 fn note_book(c: &Connection, id: &str, uid: &str) -> Res<String> {
     c.query_row("SELECT book_id FROM notes WHERE id=? AND user_id=?", [id, uid], |r| r.get(0)).optional()?.ok_or_else(|| Error::not_found("Ese comentario ya no está"))

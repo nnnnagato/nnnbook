@@ -10,18 +10,21 @@
     "test": "node --test tests/unit.test.js"
   },
   "dependencies": {
+    "@fontsource-variable/alegreya": "^6.0.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource-variable/bitter": "^6.0.1",
     "@fontsource-variable/literata": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.1",
     "@fontsource/opendyslexic": "^6.0.0",
-    "@fontsource/young-serif": "^6.0.1",
+    "@fontsource/rosarivo": "^6.0.0",
     "@tauri-apps/api": "^2.13.0",
     "dompurify": "^3.5.2",
     "fflate": "^0.8.4",
     "foliate-js": "^1.0.1",
     "mammoth": "^1.13.1",
     "marked": "^18.4.4",
-    "pdfjs-dist": "^6.5.438"
+    "pdfjs-dist": "^6.5.438",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",

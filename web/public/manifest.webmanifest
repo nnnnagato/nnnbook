@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#17256b",
-  "theme_color": "#17256b",
+  "background_color": "#17382f",
+  "theme_color": "#17382f",
   "categories": ["books", "lifestyle", "social"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

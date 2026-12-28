@@ -1,31 +1,36 @@
-/* Young Serif trae cifras antiguas («11» parece «II»): los números salen de Literata. */
-@font-face { font-family: 'Cifras'; src: url('@fontsource-variable/literata/files/literata-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+30-39; }
+/* Taller de encuadernación: tela, filete de latón, hojas y un estante donde todo se apoya. */
 :root {
-  --bg: #f0f3fc; --ink: #17256b; --ribbon: #e02d5b; --mark: #ffdd4a; --lift: white;
-  --surface: color-mix(in oklab, var(--bg), var(--lift) var(--lift-by, 75%));
-  --sunk: color-mix(in oklab, var(--bg), var(--ink) 8%);
-  --line: color-mix(in oklab, var(--bg), var(--ink) 17%);
-  --soft: color-mix(in oklab, var(--ink), var(--bg) 27%);
-  --on-ink: var(--bg);
-  --display: 'Cifras', 'Young Serif', Georgia, serif;
-  --body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
-  /* La esquina de página: el mismo perfil que la «n» del logo */
-  --page: 3px 1.1rem 3px 3px;
-  --page-lg: 4px 2.4rem 4px 4px;
+  --bg: #dde6df; --ink: #17382f; --ribbon: #8f2234; --mark: #f0d27a; --brass: #b98d35; --lift: white;
+  --wall: #17382f; --on-wall: #dde6df; --v1: #a7bbb0; --v2: #8f2234; --v3: #b98d35;
+  --display: 'Rosarivo', 'Alegreya Variable', Georgia, serif;
+  --read: 'Alegreya Variable', Georgia, serif;
+  --body: 'Alegreya Sans', system-ui, sans-serif;
+  --page: 2px; --page-lg: 3px;
   --out: cubic-bezier(.16, 1, .3, 1);
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
-  --nav: 0px;
+  --gutter: clamp(1.1rem, 4.5vw, 4rem);
   color-scheme: light;
 }
+:root, .wall {
+  --surface: color-mix(in oklab, var(--bg), var(--lift) var(--lift-by, 62%));
+  --sunk: color-mix(in oklab, var(--bg), var(--ink) 8%);
+  --line: color-mix(in oklab, var(--bg), var(--ink) 20%);
+  --soft: color-mix(in oklab, var(--ink), var(--bg) 24%);
+  --on-ink: var(--bg);
+}
+/* La pared: lo que está sobre ella hereda los colores invertidos. */
+.wall { --bg: var(--wall); --ink: var(--on-wall); --lift-by: 10%; background: var(--bg); color: var(--ink); }
+/* La tabla del estante, siempre donde algo se apoya. */
+.board { height: 12px; background: linear-gradient(var(--v3) 0 2px, color-mix(in oklab, var(--v3), #000 58%) 2px); }
 *, *::before, *::after { box-sizing: border-box; font-synthesis-weight: none; }
-html { background: var(--bg); color: var(--ink); font: 400 calc(1rem * var(--scale, 1)) / 1.5 var(--body); -webkit-text-size-adjust: 100%; scrollbar-color: var(--line) transparent; transition: background .4s, color .4s; }
+html { background: var(--bg); color: var(--ink); font: 400 calc(1.09rem * var(--scale, 1)) / 1.45 var(--body); -webkit-text-size-adjust: 100%; scrollbar-color: var(--line) transparent; transition: background .4s, color .4s; }
 body { margin: 0; min-height: 100dvh; overflow-x: clip; overscroll-behavior-y: none; }
 h1, h2, h3, p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3 { font-variant-numeric: lining-nums; font-family: var(--display); font-weight: 700; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; }
-h1 { font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.3rem); }
-h2 { font-size: 1.55rem; }
-h3 { font-size: 1.15rem; }
+h1, h2, h3 { font-variant-numeric: lining-nums; font-family: var(--display); font-weight: 400; line-height: 1.14; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2.1rem, 1.5rem + 2.8vw, 3.6rem); }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.25rem; }
 p { text-wrap: pretty; }
 a { color: inherit; }
 img, svg { display: block; max-width: 100%; }
@@ -35,7 +40,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-h
 ::selection { background: var(--mark); color: #1a1a1a; }
 .soft { color: var(--soft); }
 .small { font-size: .9rem; }
-.num { font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
 .row { display: flex; align-items: center; gap: .75rem; }
 .wrap { flex-wrap: wrap; }
 h1.grow { flex: 1 0 auto; max-width: 100%; }
@@ -45,11 +50,12 @@ h1.grow { flex: 1 0 auto; max-width: 100%; }
 .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .55rem 1.25rem; border-radius: var(--page); background: var(--sunk); font-weight: 600; text-decoration: none; transition: transform .35s var(--out), background .2s, border-radius .35s var(--out); }
-.btn:hover { background: var(--line); border-radius: 3px 1.6rem 3px 3px; }
-.btn:active { transform: scale(.96); }
-.btn.main { background: var(--ink); color: var(--on-ink); }
-.btn.main:hover { background: color-mix(in oklab, var(--ink), var(--bg) 14%); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .55rem 1.35rem; border-radius: var(--page); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; text-decoration: none; transition: box-shadow .25s, background .25s, color .25s; }
+.btn:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn:active { translate: 0 1px; }
+/* El botón principal es una tapa: tela con filete de latón, que se cierra al pasar por encima. */
+.btn.main { background: var(--ink); color: var(--on-ink); box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 5px color-mix(in oklab, var(--brass), var(--ink) 15%); }
+.btn.main:hover { box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 2.5px var(--brass); }
 .btn.danger { color: var(--ribbon); }
 .btn:disabled { opacity: .5; cursor: default; }
 .icon { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; transition: background .2s, transform .3s var(--out); flex: none; }
@@ -60,39 +66,35 @@ h1.grow { flex: 1 0 auto; max-width: 100%; }
 
 .field { display: grid; gap: .35rem; font-weight: 600; }
 .field > small { font-weight: 400; color: var(--soft); }
-input:not([type=range], [type=checkbox], [type=radio], [type=color]), textarea, select { width: 100%; min-height: 2.9rem; padding: .6rem .85rem; background: var(--surface); border: 1.5px solid var(--line); border-radius: 3px; font-size: max(1rem, 16px); font-weight: 400; transition: border-color .2s; }
+input:not([type=range], [type=checkbox], [type=radio], [type=color]), textarea, select { width: 100%; min-height: 2.9rem; padding: .6rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; font-size: max(1rem, 16px); font-weight: 400; transition: border-color .2s; }
 input:focus, textarea:focus, select:focus { border-color: var(--ink); outline: none; }
 input::placeholder, textarea::placeholder { color: var(--soft); opacity: .85; }
 textarea { resize: vertical; min-height: 7rem; line-height: 1.5; }
-input[type=color] { width: 3rem; height: 2.75rem; padding: 0; border: 1.5px solid var(--line); border-radius: 3px; background: none; cursor: pointer; }
+input[type=color] { width: 3rem; height: 2.75rem; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: none; cursor: pointer; }
 input[type=checkbox] { appearance: none; width: 2.9rem; height: 1.7rem; border-radius: 1rem; background: var(--line); position: relative; cursor: pointer; transition: background .25s; flex: none; margin: 0; }
 input[type=checkbox]::after { content: ''; position: absolute; inset: .2rem auto .2rem .2rem; width: 1.3rem; border-radius: 50%; background: var(--surface); transition: transform .4s var(--spring); }
 input[type=checkbox]:checked { background: var(--ink); }
 input[type=checkbox]:checked::after { transform: translateX(1.2rem); }
 input[type=range] { --v: 50%; appearance: none; width: 100%; height: 2.4rem; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
-input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--ink) var(--v), var(--line) var(--v)); }
-input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--ink) var(--v), var(--line) var(--v)); }
-input[type=range]::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.7rem; margin-top: calc((6px - 1.7rem) / 2); border-radius: 3px .7rem 3px 3px; background: var(--ink); border: 0; transition: transform .2s; }
-input[type=range]::-moz-range-thumb { width: 1.5rem; height: 1.7rem; border-radius: 3px .7rem 3px 3px; background: var(--ink); border: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--ink) var(--v), var(--line) var(--v)); }
+input[type=range]::-moz-range-track { height: 4px; background: linear-gradient(to right, var(--ink) var(--v), var(--line) var(--v)); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: .8rem; height: 1.7rem; margin-top: calc((4px - 1.7rem) / 2); border-radius: 1px; background: var(--ink); border: 0; transition: transform .2s; }
+input[type=range]::-moz-range-thumb { width: .8rem; height: 1.7rem; border-radius: 1px; background: var(--ink); border: 0; }
 input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 
 .tabs { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin-inline: -.2rem; padding: .2rem; }
-.tabs button { padding: .5rem .95rem; border-radius: var(--page); font-weight: 600; color: var(--soft); white-space: nowrap; min-height: 2.75rem; transition: background .25s, color .25s; }
+.tabs button { padding: .4rem .1rem; margin-right: 1.1rem; font-weight: 500; color: var(--soft); white-space: nowrap; min-height: 2.75rem; background: linear-gradient(var(--brass), var(--brass)) 0 88% / 0 2px no-repeat; transition: background-size .4s var(--out), color .25s; }
 .tabs button:hover { color: var(--ink); }
-.tabs button[aria-pressed=true], .tabs button[aria-selected=true] { background: var(--ink); color: var(--on-ink); }
+.tabs button[aria-pressed=true], .tabs button[aria-selected=true] { color: var(--ink); background-size: 100% 2px; }
 
-.pagebox { max-width: 74rem; margin-inline: auto; padding: calc(1.5rem + env(safe-area-inset-top)) clamp(1.1rem, 4vw, 3rem) 4rem; }
+.pagebox { max-width: 82rem; margin-inline: auto; padding: calc(1.8rem + env(safe-area-inset-top)) var(--gutter) 5rem; }
 .err { color: var(--ribbon); font-weight: 600; }
 .empty { display: grid; justify-items: start; gap: .9rem; padding: 2rem 0; max-width: 32rem; }
 
 .day-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
 
 /* Navegación entre páginas */
-::view-transition-old(root) { animation: .18s ease-in both leave; }
-::view-transition-new(root) { animation: .42s var(--out) both enter; }
-::view-transition-group(cover) { animation-duration: .5s; animation-timing-function: var(--out); }
-@keyframes leave { to { opacity: 0; } }
-@keyframes enter { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+::view-transition-group(cover) { animation-duration: .55s; animation-timing-function: var(--out); }
 
-@media (min-width: 860px) { :root { --nav: 6.5rem; } }
 html[data-motion=soft] *, html[data-motion=soft] *::before, html[data-motion=soft] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; animation-timeline: auto !important; }

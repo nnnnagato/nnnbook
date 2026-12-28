@@ -89,6 +89,16 @@ pub fn stats(c: &Connection, uid: &str, day: &str) -> Res<Value> {
 pub struct Day { day: String }
 pub async fn mine(State(s): State<App>, u: User, Query(q): Query<Day>) -> J { s.db(move |c| Ok(Json(stats(c, &u.id, &q.day)?))).await }
 
+#[derive(Deserialize)]
+pub struct Span { from: String, to: String }
+/// Lecturas de un periodo, agrupadas por día y libro.
+pub async fn diary(State(s): State<App>, u: User, Query(q): Query<Span>) -> J {
+    match (day_number(&q.from), day_number(&q.to)) { (Some(a), Some(b)) if (0..=400).contains(&(b - a)) => {}, _ => return Err(Error::bad("Fecha no válida")) }
+    s.db(move |c| Ok(Json(json!(c.prepare_cached("SELECT day,book_id,SUM(seconds) FROM reading WHERE user_id=? AND day>=? AND day<=? GROUP BY day,book_id ORDER BY day DESC, MAX(created) DESC")?
+        .query_map([&u.id, &q.from, &q.to], |r| Ok(json!({ "day": r.get::<_, String>(0)?, "book_id": r.get::<_, Option<String>>(1)?, "seconds": r.get::<_, i64>(2)? })))?
+        .collect::<Result<Vec<_>, _>>()?)))).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

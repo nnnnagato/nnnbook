@@ -89,6 +89,8 @@ impl App {
             .route("/notes/{id}", patch(books::patch_note).delete(books::del_note))
             .route("/reading/{id}", put(stats::put_reading).delete(stats::del_reading))
             .route("/stats", get(stats::mine))
+            .route("/diary", get(stats::diary))
+            .route("/quotes", get(books::quotes))
             .route("/feed", get(social::feed))
             .route("/events/{id}/like", post(social::like).delete(social::unlike))
             .route("/events/{id}/replies", get(social::replies).post(social::reply))

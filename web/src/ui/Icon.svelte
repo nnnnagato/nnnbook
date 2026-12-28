@@ -1,6 +1,8 @@
 <script module>
   const P = {
-    today: 'M4 20V9h6a4 4 0 0 1 4 4v7M14 20v-7a4 4 0 0 0-1-2.6M18 4v3M21 8h-3M15 8h1',
+    today: 'M5 20V4h7a7 7 0 0 1 7 7v9h-4.500v-9a2.500 2.500 0 0 0-2.500-2.500H9.500V20z',
+    diary: 'M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01',
+    ear: 'M4 15v-2a8 8 0 0 1 16 0v2M4 14h3.500v6H5.500A1.500 1.500 0 0 1 4 18.500zM20 14h-3.500v6h2a1.500 1.500 0 0 0 1.500-1.500z', share: 'M12 15V3.500M7.500 7.500L12 3.500l4.500 4M5 12v8h14v-8', dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01', stop: 'M7 7h10v10H7z', up: 'M12 19V6M6.500 11L12 5.500l5.500 5.500',
     library: 'M4 20V4h4v16zM8 20V7h4v13zM13.5 7.5l3.8-1 3.7 13-3.8 1zM2.5 20h19',
     friends: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c0-4 2.6-6 6.5-6s6.5 2 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.8 3.5 2.7 3.5 5.6',
     settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
@@ -14,5 +16,5 @@
   }
 </script>
 <script>let { name, size = 22, fill = false } = $props()</script>
-<svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={P[name]} /></svg>
+<svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={P[name]} /></svg>
 <style>svg { flex: none; }</style>

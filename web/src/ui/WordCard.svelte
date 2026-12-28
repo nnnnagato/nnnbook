@@ -44,7 +44,7 @@
   <span class="hole"></span>
 </section>
 <style>
-  .card { --paper: #fffdf4; --rule: #bcd3ee; position: fixed; z-index: 60; inset: auto 0 0; margin: auto; width: min(34rem, 100%); max-height: 56dvh; display: flex; flex-direction: column; background: var(--paper); color: #1d2445; border-radius: var(--page-lg) var(--page-lg) 0 0; border-radius: 4px 2.400rem 0 0; box-shadow: 0 -2px 0 rgb(0 0 0 / .08), 0 -18px 50px -10px rgb(0 0 20 / .35); animation: pull .55s var(--out); padding-bottom: env(safe-area-inset-bottom); }
+  .card { --paper: #fffdf4; --rule: #bcd3ee; position: fixed; z-index: 60; inset: auto 0 0; margin: auto; width: min(34rem, 100%); max-height: 56dvh; display: flex; flex-direction: column; background: var(--paper); color: #1d2445; border-radius: var(--page-lg) var(--page-lg) 0 0; border-radius: 3px 3px 0 0; box-shadow: 0 -2px 0 rgb(0 0 0 / .08), 0 -18px 50px -10px rgb(0 0 20 / .35); animation: pull .55s var(--out); padding-bottom: env(safe-area-inset-bottom); }
   @keyframes pull { from { transform: translateY(105%) rotate(3deg); } }
   header { display: flex; align-items: center; padding: .9rem 1rem .5rem 1.400rem; border-bottom: 2.500px solid #e8637f; }
   h2 { flex: 1; font-size: 1.900rem; }

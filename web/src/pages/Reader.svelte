@@ -10,6 +10,7 @@
   import { minutes, pct, today } from '../lib/format.js'
   import { back, go } from '../lib/router.svelte.js'
   import Icon from '../ui/Icon.svelte'
+  import Trio from '../ui/Trio.svelte'
   import Mark from '../ui/Mark.svelte'
   import Range from '../ui/Range.svelte'
   import WordCard from '../ui/WordCard.svelte'
@@ -72,6 +73,45 @@
     if (run.secs % 20 === 0) flushTime()
   }
 
+  // ---------- lectura en voz alta ----------
+  let voice = $state(''), rate = $state(+localStorage.getItem('rate') || 1), turn = 0
+  const synth = globalThis.speechSynthesis
+  const plain = x => x ? new DOMParser().parseFromString(x, 'application/xml').documentElement.textContent.replace(/\s+/g, ' ').trim() : ''
+  function quiet() { turn++; synth?.cancel(); voice = '' }
+  function say(t, me) {
+    const u = new SpeechSynthesisUtterance(t)
+    u.lang = typeof lang === 'string' ? lang : 'es'; u.rate = rate
+    const v = synth.getVoices().find(v => v.lang.slice(0, 2).toLowerCase() === u.lang.slice(0, 2).toLowerCase()); if (v) u.voice = v
+    u.onend = () => { if (me === turn) more(me) }
+    u.onerror = e => { if (me === turn && !['interrupted', 'canceled'].includes(e.error)) { quiet(); toast('Este dispositivo no pudo leer en voz alta', { error: true }) } }
+    acted = true; alive(); synth.speak(u)
+  }
+  async function more(me, first) {
+    try {
+      for (let i = 0; i < 400 && me === turn; i++) {
+        let x = first ? (view.lastLocation?.range && view.tts.from(view.lastLocation.range)) || view.tts.start() : view.tts.next(true)
+        first = false
+        if (x === undefined) { // fin del capítulo
+          const at = view.renderer.getContents()[0]?.index
+          await view.renderer.nextSection(); if (me !== turn) return
+          if (view.renderer.getContents()[0]?.index === at) return quiet()
+          await view.initTTS('sentence'); x = view.tts.start()
+        }
+        const t = plain(x)
+        if (t) return say(t, me)
+      }
+    } catch (e) { console.warn(e) }
+    if (me === turn) quiet()
+  }
+  async function aloud() {
+    if (voice) return quiet()
+    chrome = false; panel = ''; closeWord()
+    const me = ++turn; voice = 'on'
+    await view.initTTS('sentence'); more(me, true)
+  }
+  const pause = () => { if (voice === 'on') { synth.pause(); voice = 'pausa' } else { synth.resume(); voice = 'on' } }
+  const faster = () => { rate = { 1: 1.25, 1.25: 1.5, 1.5: .8, .8: 1 }[rate] ?? 1; localStorage.setItem('rate', rate); if (voice) { const me = ++turn; synth.cancel(); voice = 'on'; const x = plain(view.tts.resume()); x ? say(x, me) : more(me) } }
+
   // ---------- documento ----------
   const css = $derived.by(() => {
     const own = r.original ? '' : `body, body *:not(code, pre, kbd, svg, svg *) { font-family: ${FONTS[r.font]?.css ?? FONTS.literata.css} !important; }`
@@ -118,6 +158,7 @@
   }
   const closeWord = () => { if (word) { markWord(word.doc); word = null } }
   function selection(doc, index) {
+    if (voice) return
     const g = doc.getSelection(), t = g?.toString().trim() ?? ''
     if (!t || g.isCollapsed) { sel = null; return }
     if (word && !/\s/.test(t)) return
@@ -228,7 +269,7 @@
     const t = setInterval(tick, 1000)
     document.addEventListener('visibilitychange', awake)
     addEventListener('pagehide', save)
-    return () => { dead = true; clearInterval(t); save(); flushTime(); lock?.release?.(); document.removeEventListener('visibilitychange', awake); removeEventListener('pagehide', save); view?.close?.(); view?.remove(); bookObj?.destroy?.() }
+    return () => { dead = true; quiet(); clearInterval(t); save(); flushTime(); lock?.release?.(); document.removeEventListener('visibilitychange', awake); removeEventListener('pagehide', save); view?.close?.(); view?.remove(); bookObj?.destroy?.() }
   })
   const chapterMarks = $derived(eng && view ? view.getSectionFractions() : [])
 </script>
@@ -247,7 +288,7 @@
     {#if pos.fraction >= .975 && book?.status === 'reading'}<button class="fin" onclick={() => { acted = false; clearTimeout(saveT); saveBook(id, { status: 'read' }); go(`libro/${id}`); toast('Libro terminado. ¿Qué te pareció?') }}>Terminé el libro</button>{/if}<span>{pct(pos.fraction)} %</span></footer>
 
   {#if chrome && book}
-    <header class="bar" transition:fly={{ y: -70, duration: 260 }}><button class="icon" onclick={leave} aria-label="Cerrar libro"><Icon name="back" /></button><b class="grow clip">{book.title}</b>
+    <header class="bar" transition:fly={{ y: -70, duration: 260 }}><button class="icon" onclick={leave} aria-label="Cerrar libro"><Icon name="back" /></button><b class="grow clip">{book.title}</b>{#if eng && !isPdf && synth}<button class="icon" onclick={aloud} aria-pressed={!!voice} aria-label="Escuchar" title="Escuchar"><Icon name="ear" /></button>{/if}
       {#each [['toc', 'list', 'Índice'], ['search', 'search', 'Buscar en el libro'], ['notes', 'quote', 'Subrayados y comentarios'], ['look', 'type', 'Aspecto']] as [k, i, l]}<button class="icon" aria-pressed={panel === k} aria-label={l} title={l} onclick={() => panel = panel === k ? '' : k}><Icon name={i} /></button>{/each}</header>
     <div class="bar bottom" transition:fly={{ y: 90, duration: 260 }}>
       <div class="row small num"><span class="grow">{minutes(S.stats?.seconds ?? 0)} de {minutes(goalSeconds())} hoy</span>{#if pos.left >= 1}<span>Quedan unos {minutes(pos.left * 60)}</span>{/if}</div>
@@ -264,21 +305,23 @@
   {#if sel}<div class="selbar" transition:fly={{ y: 40, duration: 200 }}><button onclick={underline}><Icon name="edit" size={19} /> Subrayar</button><button onclick={comment}><Icon name="reply" size={19} /> Comentar</button>{#if sel.single}<button onclick={() => { const w = sel; clearSel(); word = { word: w.text.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''), context: '', doc: w.doc } }}><Icon name="word" size={19} /> Definir</button>{/if}<button onclick={() => { navigator.clipboard?.writeText(sel.text).then(() => toast('Copiado')).catch(() => toast('No se pudo copiar', { error: true })); clearSel() }}><Icon name="copy" size={19} /> Copiar</button></div>{/if}
   {#if shownNote}<div class="selbar note" transition:fly={{ y: 40, duration: 200 }}><p>{shownNote.body || shownNote.quote.slice(0, 200)}</p><div class="row"><button onclick={() => { const n = shownNote; shownNote = null; notes = notes.filter(x => x !== n); view.deleteAnnotation({ value: n.cfi }); request('DELETE', `/notes/${n.id}`).catch(fail) }}>Quitar</button><button onclick={() => shownNote = null}>Cerrar</button></div></div>{/if}
   {#if word}{#key word}<WordCard word={word.word} context={word.context} lang={wordLang} title={book?.title} onclose={closeWord} />{/key}{/if}
-  {#if cheer}<div class="cheer" transition:fade><Mark size={260} value={1} draw /><h2>Meta de hoy cumplida</h2></div>{/if}
+  {#if voice}<div class="selbar" role="group" aria-label="Lectura en voz alta" transition:fly={{ y: 40, duration: 200 }}><button onclick={pause}><Icon name={voice === 'on' ? 'pause' : 'play'} size={19} /> {voice === 'on' ? 'Pausar' : 'Seguir'}</button><button class="num" onclick={faster} aria-label="Velocidad">{rate.toLocaleString('es')}×</button><button onclick={quiet}><Icon name="stop" size={19} /> Terminar</button></div>{/if}
+  {#if cheer}<div class="cheer wall" transition:fade><div class="ch"><Trio items={[1, 1, 1].map(v => ({ value: v, label: '' }))} /></div><h2>Meta de hoy cumplida</h2></div>{/if}
 </div>
 {#if book}<NoteSheet bind:open={noteOpen} {book} {...draft} />{/if}
 <style>
   .reader { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; padding-top: env(safe-area-inset-top); transition: background .3s, color .3s; z-index: 30; }
   .host { min-height: 0; min-width: 0; position: relative; overflow: hidden; } .host :global(foliate-view) { display: block; width: 100%; height: 100%; }
   .load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.400rem; padding: 2rem; text-align: center; background: var(--rbg); z-index: 2; }
-  .status { display: flex; align-items: center; gap: .9rem; padding: .3rem 1.100rem calc(.4rem + env(safe-area-inset-bottom)); font-size: .82rem; min-height: 2rem; --track: color-mix(in srgb, var(--rfg), var(--rbg) 80%); } .fin { background: var(--ribbon); color: var(--on-ribbon); font-weight: 700; padding: .35rem .9rem; border-radius: 3px .8rem 3px 3px; }
+  .status { display: flex; align-items: center; gap: .9rem; padding: .3rem 1.100rem calc(.4rem + env(safe-area-inset-bottom)); font-size: .82rem; min-height: 2rem; --track: color-mix(in srgb, var(--rfg), var(--rbg) 80%); } .fin { background: var(--v2); color: #fff; font-weight: 700; padding: .35rem .9rem;  }
   .bar { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: .2rem; padding: calc(.4rem + env(safe-area-inset-top)) .6rem .4rem; background: var(--bg); color: var(--ink); border-bottom: 1.500px solid var(--line); } .bar [aria-pressed=true] { background: var(--sunk); }
   .bottom { inset: auto 0 0; display: grid; border: 0; border-top: 1.500px solid var(--line); padding: .7rem .8rem calc(.5rem + env(safe-area-inset-bottom)); justify-content: stretch; } .bottom > .small { padding: 0 .7rem; } .sl { position: relative; } .sl i { position: absolute; top: calc(50% - 8px); width: 1.500px; height: 16px; background: var(--ink); opacity: .4; pointer-events: none; }
-  .panel { position: absolute; z-index: 6; background: var(--bg); color: var(--ink); inset: auto 0 0; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.300rem calc(1.500rem + env(safe-area-inset-bottom)); border-radius: 4px 2.400rem 0 0; display: grid; gap: 1rem; align-content: start; box-shadow: 0 -10px 50px rgb(0 0 20 / .25); }
+  .panel { position: absolute; z-index: 6; background: var(--bg); color: var(--ink); inset: auto 0 0; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.300rem calc(1.500rem + env(safe-area-inset-bottom)); border-radius: 0; display: grid; gap: 1rem; align-content: start; box-shadow: 0 -10px 50px rgb(0 0 20 / .25); }
   .panel > .row { position: sticky; top: -1rem; background: var(--bg); z-index: 1; padding: .3rem 0; }
   .toc button { width: 100%; padding: .7rem .6rem; border-radius: var(--page); overflow-wrap: anywhere; } .toc button:hover:enabled { background: var(--sunk); } .here { font-weight: 700; color: var(--ribbon); } mark { background: var(--mark); color: #1a1a1a; }
   .selbar { position: absolute; z-index: 7; bottom: calc(2.800rem + env(safe-area-inset-bottom)); left: 0; right: 0; margin: auto; width: max-content; max-width: 96vw; display: flex; flex-wrap: wrap; justify-content: center; background: var(--ink); color: var(--on-ink); border-radius: var(--page); padding: .25rem; } .selbar button { display: inline-flex; align-items: center; gap: .4rem; padding: .6rem .8rem; font-weight: 600; font-size: .92rem; border-radius: var(--page); } .selbar button:hover { background: rgb(128 128 128 / .3); }
   .note { display: grid; padding: .8rem 1rem; max-width: min(28rem, 92vw); }
+  .ch { width: min(24rem, 74vw); }
   .cheer { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 1.500rem; background: var(--bg); color: var(--ink); pointer-events: none; } .cheer h2 { font-size: 2rem; }
   @media (min-width: 860px) { .panel { inset: 4rem 1rem auto auto; width: 25rem; max-height: calc(100dvh - 11rem); border-radius: var(--page-lg); } }
 </style>

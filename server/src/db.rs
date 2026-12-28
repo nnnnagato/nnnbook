@@ -71,5 +71,8 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
     c.busy_timeout(std::time::Duration::from_secs(5))?;
     c.set_prepared_statement_cache_capacity(128);
     c.execute_batch(SCHEMA)?;
+    // Columnas añadidas después de la primera versión: las bases existentes se actualizan solas.
+    let has = c.query_row("SELECT EXISTS(SELECT 1 FROM pragma_table_info('books') WHERE name='shelves')", [], |r| r.get::<_, bool>(0))?;
+    if !has { c.execute_batch("ALTER TABLE books ADD COLUMN shelves TEXT NOT NULL DEFAULT '[]'")? }
     Ok(c)
 }

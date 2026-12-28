@@ -4,7 +4,9 @@
 
 Tu biblioteca, un lector para tus archivos y lo que están leyendo tus amigos. Funciona en la web, en el PC y en el celular, y se mantiene igual en todos.
 
-![Pantalla de hoy: la meta diaria se escribe como «nnn»](docs/hoy.png)
+![Portada: tres tomos con forma de n y la palabra book sobre un estante](docs/portada.png)
+
+![Pantalla de hoy: los tres tomos engordan con tu día, tu semana y tu año](docs/hoy.png)
 
 | Biblioteca | Diccionario |
 | --- | --- |
@@ -12,12 +14,14 @@ Tu biblioteca, un lector para tus archivos y lo que están leyendo tus amigos. F
 
 ## Qué hace
 
-- **Meta diaria** (20 minutos de inicio, la cambias cuando quieras). El tiempo se cuenta solo al leer dentro de la app; para libros en papel hay cronómetro o anotación a mano. Rachas, semana y calendario.
+- **Meta diaria** (20 minutos de inicio, la cambias cuando quieras). El tiempo se cuenta solo al leer dentro de la app; para libros en papel hay cronómetro o anotación a mano. Rachas y recordatorio para tu calendario.
 - **Biblioteca** en estante, portadas o lista: por leer, leyendo, leídos y abandonados, con porcentaje, valoración, reseña, comentarios y citas.
-- **Lector** de EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX, ODT, RTF, TXT, Markdown y HTML. Índice, búsqueda, subrayados, dos columnas o desplazamiento continuo.
+- **Diario** con el calendario de lo que leíste cada día, **citas** de todos tus libros y **tu año en libros**, que se comparte como imagen.
+- **Estantes propios** e importación del historial de Goodreads o StoryGraph (CSV).
+- **Lector** de EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX, ODT, RTF, TXT, Markdown y HTML. Índice, búsqueda, subrayados, dos columnas o desplazamiento continuo, y lectura en voz alta con las voces de tu dispositivo (excepto en PDF).
 - **Diccionario**: mantén pulsada una palabra y aparece su ficha. Reconoce formas conjugadas («corriendo» lleva a «correr»). Puedes guardarlas para repasar.
-- **Sincronización en vivo** entre dispositivos. Sin conexión se sigue leyendo y anotando; se envía al volver.
-- **Amigos**: qué leen, por dónde van, reseñas, comentarios, respuestas y me gusta. Lo que habla de una parte a la que no has llegado se tapa. Los archivos nunca se comparten.
+- **Sincronización en vivo** entre dispositivos. Sin conexión se sigue leyendo y anotando; se envía al volver. Lo último que añades se descarga solo en tus otros dispositivos.
+- **Amigos**: qué leen, por dónde van, reseñas, comentarios, respuestas, me gusta y los minutos de la semana. Lo que habla de una parte a la que no has llegado se tapa. Los archivos nunca se comparten.
 - **A tu gusto**: temas y colores propios, tipografías (incluida OpenDyslexic), tamaño, interlineado, márgenes, brillo, luz cálida y animaciones.
 
 No abre libros con DRM (compras de Kindle o Adobe), CBR ni DjVu.

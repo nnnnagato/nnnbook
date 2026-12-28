@@ -9,11 +9,18 @@ const rooms = new Set()
 let raf = 0, last = 0
 function look(t) {
   raf = 0
-  const k = 1 - Math.exp(-Math.min(.05, (t - last) / 1000 || .016) * 13), mid = innerHeight * .5; last = t
+  const k = 1 - Math.exp(-clamp((t - last) / 1000, .004, .05) * 13), mid = innerHeight * .5; last = t
   // Primero se mide todo y después se escribe, para no forzar cálculos de más.
-  const near = [...rooms].filter(r => r.near).map(r => { const b = r.el.getBoundingClientRect(); return [r, clamp(mid - b.top, -700, b.height + 700)] })
+  const rest = document.documentElement.scrollHeight - scrollY - innerHeight
+  const near = [...rooms].filter(r => r.near && !r.el.closest('[data-cam]')).map(r => { const b = r.el.getBoundingClientRect(); return [r, clamp(mid - b.top, -700, b.height + 700), slide(b.top, rest)] })
   let busy = false
-  for (const [r, want] of near) {
+  for (const [r, want, far] of near) {
+    // Lo que hay en la repisa llega deslizándose por la tabla: una desde la derecha, la siguiente desde la izquierda.
+    if (r.things) {
+      const e = far - (r.x ?? far); r.x = Math.abs(e) < .002 ? far : (r.x ?? far) + e * Math.min(1, k * .6)
+      if (r.x !== r.put) { r.things.style.translate = r.x ? `${(r.x * r.dir * Math.min(150, innerWidth * .16)).toFixed(1)}px` : ''; r.put = r.x }
+      if (r.x !== far) busy = true
+    }
     const d = want - (r.y ?? want)
     if (r.y !== undefined && Math.abs(d) < .3) continue
     r.y = r.y === undefined || Math.abs(d) > 600 ? want : r.y + d * k
@@ -21,10 +28,13 @@ function look(t) {
   }
   if (busy) raf = requestAnimationFrame(look)
 }
+/** 0 cuando la repisa ya subió a la vista (o la página se acaba); 1 cuando asoma por abajo. */
+const slide = (top, rest) => { const t = clamp((top / innerHeight - .64) / .36) * clamp(rest / (innerHeight * .35)); return t * t * (3 - 2 * t) }
+let turn = 0
 const ask = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(look) } }
 export const eye = el => {
   if (calm()) return
-  const r = { el, near: false, y: undefined }, o = new IntersectionObserver(([e]) => { r.near = e.isIntersecting; if (r.near) ask(); else r.y = undefined }, { rootMargin: '30% 0px' })
+  const r = { el, near: false, y: undefined, things: el.querySelector('.cosas'), dir: turn++ % 2 ? -1 : 1 }, o = new IntersectionObserver(([e]) => { r.near = e.isIntersecting; if (r.near) ask(); else r.y = undefined }, { rootMargin: '30% 0px' })
   if (!rooms.size) { addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask) }
   rooms.add(r); o.observe(el)
   return () => { o.disconnect(); rooms.delete(r); if (!rooms.size) { removeEventListener('scroll', ask); removeEventListener('resize', ask) } }

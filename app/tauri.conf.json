@@ -10,7 +10,7 @@
     "beforeBuildCommand": { "script": "npm run build", "cwd": "../web" }
   },
   "app": {
-    "windows": [{ "title": "nnnbook", "width": 1240, "height": 820, "minWidth": 360, "minHeight": 560, "backgroundColor": "#dde6df", "dragDropEnabled": false }],
+    "windows": [{ "title": "nnnbook", "width": 1240, "height": 820, "minWidth": 360, "minHeight": 560, "backgroundColor": "#f6e9e4", "dragDropEnabled": false }],
     "security": {
       "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' https: http: data: blob:; font-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https: http: wss: ws: ipc: http://ipc.localhost blob: data:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'",
       "dangerousDisableAssetCspModification": ["style-src"]

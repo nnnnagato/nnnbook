@@ -39,8 +39,8 @@
 </div>
 <style>
   .head { margin-bottom: 2rem; } .cols { display: grid; gap: 3rem; } .cols > * { min-width: 0; } section h2 { margin-bottom: 1rem; }
-  .race { display: grid; gap: .8rem; margin-bottom: 1.200rem; } .race li { display: flex; gap: .8rem; align-items: center; } .race .bar i { background: var(--brass); }
-  .p { text-decoration: none; } .ask { background: var(--sunk); padding: 1.100rem; border-radius: var(--page-lg); } .friend { display: grid; gap: .5rem; padding-bottom: .6rem; }
-  .rd { padding: .4rem; border-radius: var(--page); width: 100%; } .rd:hover { background: var(--sunk); } .mini { width: 2.200rem; flex: none; } .t { display: block; } .bar { display: block; height: 4px; margin-top: .3rem; background: var(--line);  } .bar i { display: block; height: 100%; background: var(--ribbon); border-radius: inherit; transition: width 1s var(--out); } .ind { padding-left: .4rem; }
-  @media (min-width: 1000px) { .cols { grid-template-columns: 1.600fr 1fr; gap: 4.500rem; } aside { order: 2; } }
+  .race { display: grid; gap: .8rem; margin-bottom: 1.20rem; } .race li { display: flex; gap: .8rem; align-items: center; } .race .bar i { background: var(--honey); }
+  .p { text-decoration: none; } .ask { background: var(--sunk); padding: 1.10rem; border-radius: var(--page-lg); } .friend { display: grid; gap: .5rem; padding-bottom: .6rem; }
+  .rd { padding: .4rem; border-radius: var(--page); width: 100%; } .rd:hover { background: var(--sunk); } .mini { width: 2.20rem; flex: none; } .t { display: block; } .bar { display: block; height: .5rem; border-radius: 1rem; overflow: hidden; margin-top: .3rem; background: var(--line);  } .bar i { display: block; height: 100%; background: var(--ribbon); border-radius: inherit; transition: width 1s var(--out); } .ind { padding-left: .4rem; }
+  @media (min-width: 1000px) { .cols { grid-template-columns: 1.60fr 1fr; gap: 4.50rem; } aside { order: 2; } }
 </style>

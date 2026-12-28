@@ -10,8 +10,7 @@
   import { minutes, pct, today } from '../lib/format.js'
   import { back, go } from '../lib/router.svelte.js'
   import Icon from '../ui/Icon.svelte'
-  import Trio from '../ui/Trio.svelte'
-  import Mark from '../ui/Mark.svelte'
+    import Mark from '../ui/Mark.svelte'
   import Range from '../ui/Range.svelte'
   import WordCard from '../ui/WordCard.svelte'
   import NoteSheet from '../ui/NoteSheet.svelte'
@@ -306,22 +305,24 @@
   {#if shownNote}<div class="selbar note" transition:fly={{ y: 40, duration: 200 }}><p>{shownNote.body || shownNote.quote.slice(0, 200)}</p><div class="row"><button onclick={() => { const n = shownNote; shownNote = null; notes = notes.filter(x => x !== n); view.deleteAnnotation({ value: n.cfi }); request('DELETE', `/notes/${n.id}`).catch(fail) }}>Quitar</button><button onclick={() => shownNote = null}>Cerrar</button></div></div>{/if}
   {#if word}{#key word}<WordCard word={word.word} context={word.context} lang={wordLang} title={book?.title} onclose={closeWord} />{/key}{/if}
   {#if voice}<div class="selbar" role="group" aria-label="Lectura en voz alta" transition:fly={{ y: 40, duration: 200 }}><button onclick={pause}><Icon name={voice === 'on' ? 'pause' : 'play'} size={19} /> {voice === 'on' ? 'Pausar' : 'Seguir'}</button><button class="num" onclick={faster} aria-label="Velocidad">{rate.toLocaleString('es')}×</button><button onclick={quiet}><Icon name="stop" size={19} /> Terminar</button></div>{/if}
-  {#if cheer}<div class="cheer wall" transition:fade><div class="ch"><Trio items={[1, 1, 1].map(v => ({ value: v, label: '' }))} /></div><h2>Meta de hoy cumplida</h2></div>{/if}
+  {#if cheer}<div class="cheer" transition:fade>{#each Array(16) as _, i}<i style:--i={i} style:--x="{(i * 37) % 100}%"></i>{/each}<div class="ch"><Mark size={300} draw value={1} /></div><h2>Meta de hoy cumplida</h2></div>{/if}
 </div>
 {#if book}<NoteSheet bind:open={noteOpen} {book} {...draft} />{/if}
 <style>
   .reader { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; padding-top: env(safe-area-inset-top); transition: background .3s, color .3s; z-index: 30; }
   .host { min-height: 0; min-width: 0; position: relative; overflow: hidden; } .host :global(foliate-view) { display: block; width: 100%; height: 100%; }
-  .load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.400rem; padding: 2rem; text-align: center; background: var(--rbg); z-index: 2; }
-  .status { display: flex; align-items: center; gap: .9rem; padding: .3rem 1.100rem calc(.4rem + env(safe-area-inset-bottom)); font-size: .82rem; min-height: 2rem; --track: color-mix(in srgb, var(--rfg), var(--rbg) 80%); } .fin { background: var(--v2); color: #fff; font-weight: 700; padding: .35rem .9rem;  }
-  .bar { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: .2rem; padding: calc(.4rem + env(safe-area-inset-top)) .6rem .4rem; background: var(--bg); color: var(--ink); border-bottom: 1.500px solid var(--line); } .bar [aria-pressed=true] { background: var(--sunk); }
-  .bottom { inset: auto 0 0; display: grid; border: 0; border-top: 1.500px solid var(--line); padding: .7rem .8rem calc(.5rem + env(safe-area-inset-bottom)); justify-content: stretch; } .bottom > .small { padding: 0 .7rem; } .sl { position: relative; } .sl i { position: absolute; top: calc(50% - 8px); width: 1.500px; height: 16px; background: var(--ink); opacity: .4; pointer-events: none; }
-  .panel { position: absolute; z-index: 6; background: var(--bg); color: var(--ink); inset: auto 0 0; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.300rem calc(1.500rem + env(safe-area-inset-bottom)); border-radius: 0; display: grid; gap: 1rem; align-content: start; box-shadow: 0 -10px 50px rgb(0 0 20 / .25); }
+  .load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.40rem; padding: 2rem; text-align: center; background: var(--rbg); z-index: 2; }
+  .status { display: flex; align-items: center; gap: .9rem; padding: .3rem 1.10rem calc(.4rem + env(safe-area-inset-bottom)); font-size: .82rem; min-height: 2rem; --track: color-mix(in srgb, var(--rfg), var(--rbg) 80%); } .fin { background: var(--v1); color: #fff; font-weight: 700; padding: .35rem 1rem; border-radius: 2rem;  }
+  .bar { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: .2rem; padding: calc(.4rem + env(safe-area-inset-top)) .6rem .4rem; background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line); } .bar [aria-pressed=true] { background: var(--sunk); }
+  .bottom { inset: auto 0 0; display: grid; border: 0; border-top: 1px solid var(--line); padding: .7rem .8rem calc(.5rem + env(safe-area-inset-bottom)); justify-content: stretch; } .bottom > .small { padding: 0 .7rem; } .sl { position: relative; } .sl i { position: absolute; top: calc(50% - 8px); width: 1.50px; height: 16px; background: var(--ink); opacity: .4; pointer-events: none; }
+  .panel { position: absolute; z-index: 6; background: var(--bg); color: var(--ink); inset: auto 0 0; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.30rem calc(1.50rem + env(safe-area-inset-bottom)); border-radius: 2rem 2rem 0 0; display: grid; gap: 1rem; align-content: start; box-shadow: 0 -10px 50px rgb(0 0 20 / .25); }
   .panel > .row { position: sticky; top: -1rem; background: var(--bg); z-index: 1; padding: .3rem 0; }
   .toc button { width: 100%; padding: .7rem .6rem; border-radius: var(--page); overflow-wrap: anywhere; } .toc button:hover:enabled { background: var(--sunk); } .here { font-weight: 700; color: var(--ribbon); } mark { background: var(--mark); color: #1a1a1a; }
-  .selbar { position: absolute; z-index: 7; bottom: calc(2.800rem + env(safe-area-inset-bottom)); left: 0; right: 0; margin: auto; width: max-content; max-width: 96vw; display: flex; flex-wrap: wrap; justify-content: center; background: var(--ink); color: var(--on-ink); border-radius: var(--page); padding: .25rem; } .selbar button { display: inline-flex; align-items: center; gap: .4rem; padding: .6rem .8rem; font-weight: 600; font-size: .92rem; border-radius: var(--page); } .selbar button:hover { background: rgb(128 128 128 / .3); }
+  .selbar { position: absolute; z-index: 7; bottom: calc(2.80rem + env(safe-area-inset-bottom)); left: 0; right: 0; margin: auto; width: max-content; max-width: 96vw; display: flex; flex-wrap: wrap; justify-content: center; background: var(--ink); color: var(--on-ink); border-radius: 2rem; padding: .3rem; box-shadow: 0 .8rem 2rem -.6rem rgb(30 12 30 / .5); } .selbar button { display: inline-flex; align-items: center; gap: .4rem; padding: .6rem .8rem; font-weight: 600; font-size: .92rem; border-radius: 2rem; } .selbar button:hover { background: rgb(128 128 128 / .3); }
   .note { display: grid; padding: .8rem 1rem; max-width: min(28rem, 92vw); }
   .ch { width: min(24rem, 74vw); }
-  .cheer { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 1.500rem; background: var(--bg); color: var(--ink); pointer-events: none; } .cheer h2 { font-size: 2rem; }
-  @media (min-width: 860px) { .panel { inset: 4rem 1rem auto auto; width: 25rem; max-height: calc(100dvh - 11rem); border-radius: var(--page-lg); } }
+  .cheer { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 2rem; background: linear-gradient(var(--sky-a), var(--sky-b) 60%, var(--bg)); color: var(--ink); pointer-events: none; overflow: hidden; }
+  /* Hojas que caen despacio al cumplir la meta */
+  .cheer i { position: absolute; top: -3rem; left: var(--x); width: 1.3rem; height: 1.8rem; border-radius: .15rem .7rem .15rem .15rem; background: #fff6ec; animation: leaf 3.6s linear both; animation-delay: calc(var(--i) * 90ms); } @keyframes leaf { 30% { transform: translate3d(2rem, 30vh, 0) rotate(60deg) rotateY(40deg); } 65% { transform: translate3d(-1.5rem, 70vh, 0) rotate(120deg) rotateY(160deg); } to { transform: translate3d(1rem, 112vh, 0) rotate(200deg) rotateY(300deg); } } .cheer h2 { font-size: 2rem; }
+  @media (min-width: 860px) { .panel { inset: 4rem 1rem auto auto; width: 25rem; max-height: calc(100dvh - 11rem); border-radius: var(--page-lg) !important; } }
 </style>

@@ -85,9 +85,9 @@
   {/if}
 </Sheet>
 <style>
-  .drop { display: flex; gap: 1rem; align-items: center; padding: 1.200rem 1.300rem; border: 2px dashed var(--line); border-radius: var(--page-lg); cursor: pointer; transition: .25s; } .drop:hover, .drop.over, .drop:focus-within { border-color: var(--ink); background: var(--sunk); }
-  .more { gap: .5rem 1.600rem; } .more label { position: relative; cursor: pointer; }
+  .drop { display: flex; gap: 1rem; align-items: center; padding: 1.20rem 1.30rem; border: 2px dashed var(--line); border-radius: var(--page-lg); cursor: pointer; transition: .25s; } .drop:hover, .drop.over, .drop:focus-within { border-color: var(--ink); background: var(--sunk); }
+  .more { gap: .5rem 1.60rem; } .more label { position: relative; cursor: pointer; }
   .res { display: grid; gap: .3rem; transition: opacity .2s; } .busy { opacity: .5; } .hit { display: flex; gap: 1rem; align-items: center; padding: .5rem; border-radius: var(--page); } .hit:hover { background: var(--sunk); } .mini { width: 3rem; flex: none; }
-  .form { display: flex; gap: 1.500rem; align-items: flex-start; } .c { width: 10rem; flex: none; } @media (max-width: 600px) { .form { flex-direction: column; } .c { width: 6.500rem; } .form .stack { width: 100%; } }
+  .form { display: flex; gap: 1.50rem; align-items: flex-start; } .c { width: 10rem; flex: none; } @media (max-width: 600px) { .form { flex-direction: column; } .c { width: 6.50rem; } .form .stack { width: 100%; } }
   .work { padding: 2rem 0; font-weight: 600; animation: b 1s infinite alternate; } @keyframes b { to { opacity: .5; } }
 </style>

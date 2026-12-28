@@ -10,15 +10,15 @@ import dys from '@fontsource/opendyslexic/files/opendyslexic-latin-400-normal.wo
 import dysB from '@fontsource/opendyslexic/files/opendyslexic-latin-700-normal.woff2?url'
 import dysI from '@fontsource/opendyslexic/files/opendyslexic-latin-400-italic.woff2?url'
 
-// bg: fondo, ink: texto y acciones, ribbon: progreso (la cinta), mark: subrayado, brass: filetes,
-// wall: la pared del estante, cloth: la tela de los tres tomos
+// bg: fondo, ink: texto y acciones, ribbon: acento y actividad, mark: subrayado, honey: luz,
+// sky: el cielo sobre los tomos (de arriba abajo; termina en bg), cloth: la tela de los tres tomos
 export const APP_THEMES = {
-  celadon: { name: 'Celadón', bg: '#dde6df', ink: '#17382f', ribbon: '#8f2234', mark: '#f0d27a', brass: '#b98d35' },
-  lampara: { name: 'Lámpara', bg: '#0e2620', ink: '#e4ecdf', ribbon: '#ee8796', mark: '#d3ad4d', brass: '#d0a74e', wall: '#17382f', cloth: ['#a3bfae', '#9c2a3e', '#b98d35'] },
-  burdeos: { name: 'Burdeos', bg: '#3b0f1b', ink: '#f7e4dd', ribbon: '#efb85a', mark: '#d9a441', brass: '#d9ab55', wall: '#551829', cloth: ['#d9b3a8', '#24544a', '#c2953f'] },
-  tinta: { name: 'Tinta', bg: '#e4e8f3', ink: '#1b2a5c', ribbon: '#b3264a', mark: '#f7d766', brass: '#a88438' },
-  noche: { name: 'Noche', bg: '#0f1746', ink: '#dfe5ff', ribbon: '#ff8aa6', mark: '#e8b931', brass: '#d9b35a', wall: '#1b2560', cloth: ['#a5b3e6', '#b3264a', '#c2953f'] },
-  carbon: { name: 'Carbón', bg: '#000000', ink: '#ededed', ribbon: '#ff8aa0', mark: '#d9a520', brass: '#c9a24d', wall: '#1d1d1d', cloth: ['#a9a9a9', '#8f2234', '#b98d35'] },
+  atardecer: { name: 'Atardecer', bg: '#f6e9e4', ink: '#3b2138', ribbon: '#a3305c', mark: '#ffd694', honey: '#e8964a', sky: ['#aebfe2', '#f3c6b4'], cloth: ['#a93a62', '#eb9a52', '#5c79b5'] },
+  alba: { name: 'Alba', bg: '#e9eef6', ink: '#25304f', ribbon: '#3d5aa6', mark: '#ffe08a', honey: '#e59a62', sky: ['#b7cbea', '#f4dcd8'], cloth: ['#3d5aa6', '#e59a8a', '#8fb0c9'] },
+  siesta: { name: 'Siesta', bg: '#edeeda', ink: '#2c3a28', ribbon: '#4d6f35', mark: '#f7dc7c', honey: '#d99a2b', sky: ['#b5d3cf', '#f1e6b2'], cloth: ['#4d6f35', '#dca63f', '#c96f4e'] },
+  noche: { name: 'Noche', bg: '#1f1629', ink: '#f6e6dd', ribbon: '#f391a6', mark: '#d9a13f', honey: '#f4b26a', sky: ['#120f2b', '#4b2b52'], cloth: ['#b9486f', '#e79a55', '#6f8bc9'] },
+  marea: { name: 'Marea', bg: '#0f232f', ink: '#e0eef0', ribbon: '#7fd0c7', mark: '#cfa640', honey: '#f0bb74', sky: ['#081722', '#23505f'], cloth: ['#2f8f8a', '#e9a765', '#c65f6a'] },
+  carbon: { name: 'Carbón', bg: '#000000', ink: '#ededed', ribbon: '#f391a6', mark: '#d9a520', honey: '#f0b36b', sky: ['#000000', '#1c1620'], cloth: ['#a93a62', '#d98e4a', '#5c79b5'] },
 }
 export const PAGES = {
   auto: { name: 'Como la app' },
@@ -32,7 +32,7 @@ export const PAGES = {
 }
 export const FONTS = {
   alegreya: { name: 'Alegreya', css: '"Alegreya Variable", Georgia, serif', files: [[alegreya, 'normal', '400 900'], [alegreyaI, 'italic', '400 900']], family: 'Alegreya Variable' },
-  sans: { name: 'Alegreya Sans', css: '"Alegreya Sans", system-ui, sans-serif', files: [], app: true },
+  sans: { name: 'Figtree', css: '"Figtree Variable", system-ui, sans-serif', files: [], app: true },
   literata: { name: 'Literata', css: '"Literata Variable", Georgia, serif', files: [[literata, 'normal', '200 900'], [literataI, 'italic', '200 900']], family: 'Literata Variable' },
   atkinson: { name: 'Atkinson', css: '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif', files: [[atkinson, 'normal', '200 800'], [atkinsonI, 'italic', '200 800']], family: 'Atkinson Hyperlegible Next Variable' },
   bitter: { name: 'Bitter', css: '"Bitter Variable", serif', files: [[bitter, 'normal', '100 900'], [bitterI, 'italic', '100 900']], family: 'Bitter Variable' },
@@ -44,8 +44,8 @@ export const faces = key => (FONTS[key]?.files ?? []).map(([f, style, weight]) =
   `@font-face{font-family:"${FONTS[key].family}";font-style:${style};font-weight:${weight};font-display:swap;src:url("${new URL(f, location.href).href}") format("woff2")}`).join('')
 
 export const DEFAULTS = {
-  theme: 'auto', custom: { bg: '#e6e2ef', ink: '#33254f', ribbon: '#a8324a' }, font: 'sans', scale: 100, motion: true, libView: 'shelf',
-  reader: { page: 'auto', bg: '#fffaf0', fg: '#2a2a2a', font: 'alegreya', size: 21, line: 1.5, width: 680, spacing: 0, justify: true, flow: 'paged', columns: 2, original: false, awake: true },
+  theme: 'auto', custom: { bg: '#f1e6ef', ink: '#33254f', ribbon: '#a8324a' }, font: 'sans', scale: 100, motion: true, libView: 'shelf',
+  reader: { page: 'auto', bg: '#fffaf0', fg: '#2a2a2a', font: 'literata', size: 20, line: 1.5, width: 680, spacing: 0, justify: true, flow: 'paged', columns: 2, original: false, awake: true },
 }
 export const luminance = hex => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
@@ -53,10 +53,10 @@ export const luminance = hex => {
 }
 export const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
 export const isDark = hex => luminance(hex) < .25
-const custom = s => ({ ...s.custom, mark: isDark(s.custom.bg) ? '#c9a227' : '#f0d27a', brass: isDark(s.custom.bg) ? '#d0a74e' : '#a67c28' })
+const custom = s => { const c = s.custom, night = isDark(c.bg), mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join(''); return { ...c, mark: night ? '#c9a227' : '#ffd694', honey: night ? '#f0b36b' : '#d98a3f', sky: [mix(c.bg, night ? '#000000' : c.ink, night ? .4 : .22), mix(c.bg, c.ribbon, .22)], cloth: [c.ribbon, mix(c.ribbon, '#ffc070', .6), mix(c.ink, c.bg, .4)] } }
 export const appTheme = s => {
   if (s.theme === 'custom') return custom(s)
-  if (s.theme === 'auto' || !APP_THEMES[s.theme]) return APP_THEMES[matchMedia('(prefers-color-scheme: dark)').matches ? 'lampara' : 'celadon']
+  if (s.theme === 'auto' || !APP_THEMES[s.theme]) return APP_THEMES[matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'atardecer']
   return APP_THEMES[s.theme]
 }
 export const pageTheme = s => {
@@ -66,8 +66,3 @@ export const pageTheme = s => {
   return PAGES[r.page]
 }
 
-/** La pared del estante y las telas, deducidas del tema cuando no las trae. */
-export const roomOf = t => {
-  const night = isDark(t.bg)
-  return { wall: t.wall ?? (night ? `color-mix(in oklab, ${t.bg}, white 9%)` : t.ink), onWall: night ? t.ink : t.bg, cloth: t.cloth ?? [`color-mix(in oklab, ${night ? t.ink : t.bg}, ${night ? t.bg : t.ink} 24%)`, t.ribbon, t.brass] }
-}

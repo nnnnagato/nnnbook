@@ -28,6 +28,6 @@
 </div>
 <style>
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .7rem; } legend { font-weight: 600; padding: 0 0 .5rem; }
-  .sw { display: flex; flex-wrap: wrap; gap: .6rem; } .sw button { width: 3rem; height: 3.400rem; border-radius: var(--page); border: 1.500px solid var(--line); text-align: center; font-family: var(--display); transition: transform .4s var(--spring); } .sw [aria-pressed=true] { outline: 3px solid var(--ribbon); outline-offset: 2px; transform: translateY(-4px); }
-  .fonts { display: flex; flex-wrap: wrap; gap: .4rem; } .fonts button { padding: .5rem .95rem; min-height: 2.750rem; border-radius: var(--page); background: var(--sunk); } .fonts [aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+  .sw { display: flex; flex-wrap: wrap; gap: .6rem; } .sw button { width: 3rem; height: 3.40rem; border-radius: .6rem 1.2rem .6rem .6rem; border: 1.5px solid var(--line); text-align: center; font-family: var(--display); transition: transform .4s var(--spring); } .sw [aria-pressed=true] { outline: 3px solid var(--ribbon); outline-offset: 2px; transform: translateY(-4px); }
+  .fonts { display: flex; flex-wrap: wrap; gap: .4rem; } .fonts button { padding: .5rem .95rem; min-height: 2.75rem; border-radius: 3rem; background: var(--sunk); } .fonts [aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 </style>

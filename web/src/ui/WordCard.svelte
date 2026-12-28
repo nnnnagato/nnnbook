@@ -41,19 +41,15 @@
       {#if data.source}<p class="src">Fuente: {data.source}, CC BY-SA</p>{/if}
     {/if}
   </div>
-  <span class="hole"></span>
 </section>
 <style>
-  .card { --paper: #fffdf4; --rule: #bcd3ee; position: fixed; z-index: 60; inset: auto 0 0; margin: auto; width: min(34rem, 100%); max-height: 56dvh; display: flex; flex-direction: column; background: var(--paper); color: #1d2445; border-radius: var(--page-lg) var(--page-lg) 0 0; border-radius: 3px 3px 0 0; box-shadow: 0 -2px 0 rgb(0 0 0 / .08), 0 -18px 50px -10px rgb(0 0 20 / .35); animation: pull .55s var(--out); padding-bottom: env(safe-area-inset-bottom); }
-  @keyframes pull { from { transform: translateY(105%) rotate(3deg); } }
-  header { display: flex; align-items: center; padding: .9rem 1rem .5rem 1.400rem; border-bottom: 2.500px solid #e8637f; }
-  h2 { flex: 1; font-size: 1.900rem; }
-  .icon:hover { background: rgb(29 36 69 / .08); }
-  .body { overflow-y: auto; padding: 0 1.400rem 2.900rem; line-height: 1.75rem; background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), var(--rule) calc(1.75rem - 1px) 1.75rem) local; }
-  ol { display: grid; } li { display: flex; gap: .8rem; } .n { color: #b3264a; font-weight: 700; }
-  em { font-style: normal; font-weight: 700; font-size: .92rem; } .ex { color: #4c557e; font-size: .95rem; } .form { font-weight: 600; } .src { font-size: .82rem; color: #5b6386; }
-  .hole { position: absolute; bottom: calc(.7rem + env(safe-area-inset-bottom)); left: 50%; width: 1.300rem; height: 1.300rem; translate: -50%; border-radius: 50%; background: #1d2445; opacity: .82; box-shadow: inset 0 2px 3px #000; }
-  .wait { width: 45%; animation: beat 1.100s infinite alternate; } .wait.b { width: 80%; }
+  .card { position: fixed; z-index: 60; inset: auto 0 0; margin: auto; width: min(34rem, 100%); max-height: 56dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border-radius: var(--page-lg) var(--page-lg) 0 0; box-shadow: 0 -1rem 4rem -1rem rgb(20 8 24 / .45); animation: rise .5s var(--drawer); padding-bottom: env(safe-area-inset-bottom); }
+  @keyframes rise { from { transform: translateY(105%); } }
+  header { display: flex; align-items: center; padding: 1.1rem 1.1rem .5rem 1.7rem; } h2 { flex: 1; font-size: 2.2rem; }
+  .body { overflow-y: auto; padding: .2rem 1.7rem 1.8rem; display: grid; gap: .7rem; line-height: 1.6; }
+  ol { display: grid; gap: .9rem; } li { display: flex; gap: .9rem; } .n { flex: none; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 26% 50% 26% 26%; background: var(--sunk); font-weight: 600; font-size: .85rem; }
+  em { font-style: normal; font-weight: 600; font-size: .9rem; color: var(--ribbon); } .ex, .src { color: var(--soft); font-size: .95rem; } .form { font-weight: 600; } .src { font-size: .82rem; }
+  .wait { width: 55%; height: 1.1rem; border-radius: 1rem; background: var(--sunk); color: transparent; animation: beat 1s infinite alternate; } .wait.b { width: 82%; }
   @keyframes beat { to { opacity: .4; } }
-  @media (min-width: 860px) { .card { bottom: 1.500rem; border-radius: 4px 2.400rem 4px 4px; } }
+  @media (min-width: 860px) { .card { bottom: 1.6rem; border-radius: var(--page-lg); } }
 </style>

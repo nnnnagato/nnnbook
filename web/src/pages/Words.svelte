@@ -16,7 +16,7 @@
       <div class="face backf" inert={!flipped[w.id]}><h3>{w.word}</h3><p class="d">{w.definition}</p><div class="row"><button class="link small" onclick={() => flipped[w.id] = false}>Volver</button><button class="link small" onclick={() => del(w)}>Quitar</button></div></div></div>{/each}</div>
   {:else if list}<div class="empty"><h2>Todavía no guardas palabras</h2><p>Mientras lees, mantén pulsada una palabra que no conozcas. En la ficha que aparece, toca el signo más para guardarla aquí.</p></div>{/if}</div>
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.500rem, 1fr)); gap: 1.200rem; } input { max-width: 24rem; }
-  .flip { position: relative; height: 13rem; perspective: 900px; } .face { position: absolute; inset: 0; padding: 1rem 1.200rem; display: flex; flex-direction: column; gap: .5rem; background: #fffdf4; color: #1d2445; border-radius: 3px; border-top: 6px solid #e8637f; backface-visibility: hidden; transition: transform .7s var(--out); overflow: hidden; width: 100%; }
-  .face p { flex: 1; overflow: hidden; line-height: 1.450; color: #4c557e; } .face .d { overflow: auto; color: inherit; } .backf { transform: rotateY(180deg); } .on .face { transform: rotateY(-180deg); } .on .backf { transform: none; } h2 { font-size: 1.700rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.2rem; } input { max-width: 24rem; }
+  .flip { position: relative; height: 13.5rem; perspective: 1000px; } .face { position: absolute; inset: 0; padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .5rem; background: var(--sunk); border-radius: .9rem 2.8rem .9rem .9rem; backface-visibility: hidden; transition: transform .6s var(--move); overflow: hidden; width: 100%; }
+  .face p { flex: 1; overflow: hidden; color: var(--soft); } .face .d { overflow: auto; color: inherit; } .backf { transform: rotateY(180deg); background: var(--ink); color: var(--on-ink); border-radius: 2.8rem .9rem .9rem .9rem; } .on .face { transform: rotateY(-180deg); } .on .backf { transform: none; } h2 { font-size: 1.8rem; }
 </style>

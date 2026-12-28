@@ -16,6 +16,6 @@
       <div class="row wrap foot"><a class="link" href="#/libro/{n.book_id}">{n.book.title}</a><span class="soft num">{pct(n.progress)} %</span><span class="grow"></span>{#if n.cfi && n.book.file_name}<a class="link" href="#/leer/{n.book_id}/{encodeURIComponent(n.cfi)}">Ir al texto</a>{/if}<button class="link" onclick={() => shareQuote({ quote: n.quote, title: n.book.title, author: n.book.author })}>Compartir como imagen</button></div></article>{:else}<p class="soft">Ninguna cita coincide.</p>{/each}</div>
   {:else if quotes.list}<div class="empty"><h2>Todavía no hay citas</h2><p>Mientras lees, selecciona una frase y toca Subrayar. Se guardará aquí, y de vez en cuando volverá a aparecer en tu inicio.</p></div>{/if}</div>
 <style>
-  .tools { margin: 1.500rem 0 1rem; } select { width: auto; max-width: 100%; } .tools input { min-width: 12rem; } .list { max-width: 50rem; }
-  article { display: grid; gap: 1rem; padding: 2.200rem 0; border-bottom: 1px solid var(--line); } blockquote { font: italic 400 clamp(1.250rem, 1rem + 1vw, 1.700rem) / 1.450 var(--display); overflow-wrap: anywhere; } .foot { gap: .4rem 1.100rem; }
+  .tools { margin: 1.50rem 0 1rem; } select { width: auto; border-radius: 3rem; max-width: 100%; } .tools input { min-width: 12rem; } .list { max-width: 50rem; }
+  article { display: grid; gap: 1rem; padding: 2.20rem 0; border-bottom: 1px solid var(--line); } blockquote { font: italic 400 clamp(1.25rem, 1rem + 1vw, 1.70rem) / 1.450 var(--display); overflow-wrap: anywhere; } .foot { gap: .4rem 1.10rem; }
 </style>

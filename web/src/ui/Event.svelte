@@ -56,12 +56,12 @@
   {#if e.book}<button class="cov" onclick={ev => openBook(e.book.id, ev.currentTarget)} aria-label="Ver {e.book.title}"><Cover book={e.book} ribbon={false} /></button>{/if}
 </article>
 <style>
-  article { display: flex; gap: .9rem; padding: 1.300rem 0; border-top: 1.500px solid var(--line); }
+  article { display: flex; gap: .9rem; padding: 1.30rem 0; border-top: 1px solid var(--line); }
   .stack { gap: .55rem; } .name { font-weight: 700; text-decoration: none; display: inline; } .name:hover { text-decoration: underline; }
-  .cov { width: 4rem; flex: none; align-self: start; transition: transform .4s var(--out); } .cov:hover { transform: rotate(-3deg) scale(1.04); }
-  .body { white-space: pre-wrap; overflow-wrap: anywhere; } blockquote { background: linear-gradient(var(--mark), var(--mark)) no-repeat; color: #1d1d1d; padding: .5rem .8rem; border-radius: var(--page); font-family: var(--read); overflow-wrap: anywhere; }
+  .cov { width: 4rem; flex: none; align-self: start; transition: transform .4s var(--out); } .cov:hover { transform: translateY(-4px); }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; } blockquote { background: var(--mark); color: #2a1a28; padding: .7rem 1.1rem; border-radius: var(--page); font-family: var(--read); overflow-wrap: anywhere; }
   .veil { background: var(--sunk); padding: .7rem 1rem; border-radius: var(--page); }
-  .acts { gap: .4rem; margin-left: -.5rem; } .act { display: inline-flex; align-items: center; gap: .4rem; padding: 0 .6rem; min-height: 2.500rem; border-radius: 2rem; color: var(--soft); font-weight: 600; font-size: .9rem; } .act:hover { background: var(--sunk); }
+  .acts { gap: .4rem; margin-left: -.5rem; } .act { display: inline-flex; align-items: center; gap: .4rem; padding: 0 .6rem; min-height: 2.50rem; border-radius: 2rem; color: var(--soft); font-weight: 600; font-size: .9rem; } .act:hover { background: var(--sunk); }
   .liked { color: var(--ribbon); } .liked :global(svg) { animation: thump .5s var(--spring); } @keyframes thump { 0% { transform: scale(.5); } }
   .replies { gap: .8rem; padding-top: .3rem; } .top { align-items: flex-start; }
 </style>

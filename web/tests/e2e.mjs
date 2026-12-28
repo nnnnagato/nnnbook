@@ -16,7 +16,7 @@ const device = async (name, phone) => { const c = await br.newContext(phone ? { 
 const shot = (p, n) => p.screenshot({ path: join(OUT, n + '.png') })
 const until = async (f, what, ms = 10000) => { const t = Date.now(); let v; while (Date.now() - t < ms) { v = await f().catch(() => null); if (v) return v; await new Promise(r => setTimeout(r, 80)) } throw new Error('No ocurrió: ' + what) }
 const step = async (n, f) => { const t = Date.now(); try { await f(); console.log(`✔ ${n} (${Date.now() - t} ms)`) } catch (e) { console.log(`✖ ${n}\n  ${e.stack?.slice(0, 900)}`); process.exitCode = 1 } }
-const signup = async (p, u) => { await p.goto(S.base + '/#/crear'); await p.getByLabel('Nombre').fill(u[0].toUpperCase() + u.slice(1)); await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill('clave-larga'); await p.getByRole('button', { name: 'Crear cuenta' }).click(); await p.getByRole('heading', { name: /Hoy/ }).waitFor() }
+const signup = async (p, u) => { await p.goto(S.base + '/#/crear'); await p.getByLabel('Nombre').fill(u[0].toUpperCase() + u.slice(1)); await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill('clave-larga'); await p.getByRole('button', { name: 'Crear cuenta' }).click(); await p.getByRole('heading', { name: /Hoy/ }).first().waitFor() }
 const signin = async (p, u) => { await p.goto(S.base + '/#/entrar'); await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill('clave-larga'); await p.getByRole('button', { name: 'Entrar', exact: true }).click(); await p.getByRole('navigation', { name: 'Principal' }).waitFor() }
 const api = (p, path, m = 'GET', body) => p.evaluate(async ([path, m, body]) => (await fetch('/api' + path, { method: m, headers: { authorization: 'Bearer ' + localStorage.token, 'content-type': 'application/json' }, body: body && JSON.stringify(body) })).json(), [path, m, body])
 const upload = async (p, f) => { await p.goto(S.base + '/#/biblioteca'); await p.getByRole('button', { name: /^Añadir/ }).first().click(); await p.locator('dialog .drop input[type=file]').setInputFiles(f) }
@@ -116,7 +116,7 @@ await step('meta, temas y todas las pantallas', async () => {
   await pc.goto(S.base + '/#/'); await pc.reload(); await pc.getByRole('button', { name: 'Cambiar meta' }).click(); await pc.getByLabel('Otra').fill('25'); await pc.waitForTimeout(500); await shot(pc, 'meta'); await pc.getByRole('button', { name: 'Guardar meta' }).click(); await until(async () => (await api(cel, '/me')).goal_minutes === 25, 'meta')
   await pc.waitForTimeout(1500); await shot(pc, 'hoy')
   for (const [r, n] of [['biblioteca', 'estante'], [`libro/${bid}`, 'libro'], ['u/ana', 'perfil'], ['ajustes', 'ajustes'], ['amigos', 'amigos'], ['palabras', 'palabras'], ['avisos', 'avisos'], ['diario', 'diario'], ['citas', 'citas'], ['anio', 'anio'], ['biblioteca', 'estante2']]) for (const [p, m] of [[pc, ''], [cel, 'm-']]) { await p.goto(`${S.base}/#/${r}`); await p.waitForTimeout(m ? 900 : 1100); await shot(p, m + n); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${m}${n} desborda a lo ancho`) }
-  await cel.goto(S.base + '/#/ajustes'); await cel.getByRole('button', { name: 'Noche', exact: true }).click(); await pc.goto(S.base + '/#/biblioteca'); await pc.getByLabel('Portadas').click(); await until(() => pc.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#0f1746'), 'tema sincronizado'); await pc.waitForTimeout(700); await shot(pc, 'portadas-noche')
+  await cel.goto(S.base + '/#/ajustes'); await cel.getByRole('button', { name: 'Noche', exact: true }).click(); await pc.goto(S.base + '/#/biblioteca'); await pc.getByLabel('Portadas').click(); await until(() => pc.evaluate(() => document.documentElement.style.getPropertyValue('--bg') === '#1f1629'), 'tema sincronizado'); await pc.waitForTimeout(700); await shot(pc, 'portadas-noche')
   await cel.goto(S.base + '/#/'); await cel.waitForTimeout(1500); await shot(cel, 'm-hoy-noche')
 })
 await step('lo añadido en un dispositivo aparece en el otro, en los dos sentidos', async () => {
@@ -140,6 +140,17 @@ await step('estantes propios, importar de Goodreads, diario y año', async () =>
   await pc.goto(S.base + '/#/diario'); await pc.getByRole('button', { name: 'Anotar lectura' }).waitFor(); assert.ok(await pc.locator('.days .has').count() > 5)
   await pc.goto(S.base + '/#/anio'); const [d] = await Promise.all([pc.waitForEvent('download'), pc.getByRole('button', { name: 'Compartir como imagen' }).click()]); await d.saveAs(join(OUT, 'img-anio.png'))
   await pc.goto(S.base + '/#/citas'); const [c] = await Promise.all([pc.waitForEvent('download'), pc.getByRole('button', { name: 'Compartir como imagen' }).first().click()]); await c.saveAs(join(OUT, 'img-cita.png'))
+})
+await step('actividad: el año por días, como en GitHub', async () => {
+  await pc.goto(S.base + '/#/'); const now = pc.locator('.act .now'); await now.scrollIntoViewIfNeeded(); await pc.waitForTimeout(1400)
+  assert.ok(await pc.locator('.act .grid button:not(:disabled)').count() >= 365); assert.ok(await pc.locator('.act .grid button.l1, .act .grid button.l2, .act .grid button.l3').count() > 20)
+  await now.hover(); await pc.locator('.tip').waitFor(); await now.click(); await pc.locator('.act .day li').first().waitFor(); await pc.waitForTimeout(500); await shot(pc, 'actividad')
+  await pc.keyboard.press('ArrowLeft'); await pc.keyboard.press('Enter'); assert.equal(await pc.locator('.act .grid [aria-pressed=true]').count(), 1)
+  // Ben es amigo de Ana: ve su actividad, pero no puede abrir qué leyó cada día.
+  await ben.goto(S.base + '/#/u/ana'); await ben.locator('.act .grid .l2, .act .grid .l3').first().waitFor(); await ben.waitForTimeout(1200); await shot(ben, 'm-actividad')
+})
+await step('el estante gira y se recorre', async () => {
+  await pc.goto(S.base + '/#/biblioteca'); await pc.getByLabel('Estante', { exact: true }).click(); const cap = pc.locator('.cap h2'), one = await cap.innerText(); await pc.getByLabel('Libro siguiente').click(); await until(async () => await cap.innerText() !== one, 'cambia el libro del centro'); await pc.waitForTimeout(500); await shot(pc, 'estante')
 })
 await step('lectura en voz alta', async () => {
   // El navegador de pruebas no tiene voces: se sustituye el motor y se comprueba qué texto recibe.

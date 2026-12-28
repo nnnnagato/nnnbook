@@ -6,6 +6,7 @@
   import { pct, shortDay, size, STATUS, fold, ago } from '../lib/format.js'
   import { back, go } from '../lib/router.svelte.js'
   import Cover from '../ui/Cover.svelte'
+  import Volume from '../ui/Volume.svelte'
   import Stars from '../ui/Stars.svelte'
   import Icon from '../ui/Icon.svelte'
   import Range from '../ui/Range.svelte'
@@ -23,7 +24,7 @@
   $effect(() => { S.tick.feed; get(`/books/${id}/readers`).then(v => readers = v).catch(() => {}) })
   let log = $state(false), note = $state(false), editing = $state(null), edit = $state(null), editOpen = $state(false), rev = $state(false), text = $state(''), spoil = $state(false), del = $state(false), shown = $state({}), p = $state(0)
   $effect(() => { p = Math.round((b?.progress ?? 0) * 100) })
-  let shelf = $state('')
+  let shelf = $state(''), far = $state(false)
   const names = $derived([...new Set(S.books.flatMap(x => x.shelves ?? []))].filter(n => !b?.shelves?.includes(n)).sort((x, y) => x.localeCompare(y, 'es')))
   const putOn = l => saveBook(id, { shelves: [...new Set(l)] })
   const had = $derived(!mine && b && S.books.find(x => fold(x.title) === fold(b.title) && fold(x.author) === fold(b.author)))
@@ -45,16 +46,18 @@
   const like = n => { n.liked = !n.liked; n.likes += n.liked ? 1 : -1; request(n.liked ? 'POST' : 'DELETE', `/events/${encodeURIComponent(n.event_id)}/like`).catch(fail) }
   const copy = async () => { const nid = await addBook({ title: b.title, author: b.author, pages: b.pages, year: b.year, cover: b.cover.startsWith('https') ? b.cover : '', description: b.description, status: 'want' }); toast('Añadido a Por leer', { label: 'Ver', action: () => go(`libro/${nid}`) }) }
 </script>
+<svelte:window onscroll={() => far = scrollY > 420} />
 {#if gone}<div class="pagebox empty"><h1>{gone}</h1><button class="btn main" onclick={() => back('biblioteca')}>Volver</button></div>
 {:else if b}
-<section class="wall head"><div class="in">
+<div class={['stick', { on: far }]} aria-hidden="true" inert={!far}><span><Cover book={b} ribbon={false} /></span><b class="grow clip">{b.title}</b>{#if mine && b.file_name}<button class="btn main" tabindex="-1" onclick={() => go(`leer/${id}`)}>Leer ahora</button>{/if}</div>
+<section class="head"><div class="in">
   <div class="row bar"><button class="icon" onclick={() => back('biblioteca')} aria-label="Volver"><Icon name="back" /></button><span class="grow"></span>
     {#if mine}<button class={['icon', { fav: b.fav }]} onclick={() => saveBook(id, { fav: !b.fav })} aria-pressed={b.fav} aria-label="Favorito"><Icon name="heart" fill={b.fav} /></button><button class="icon" onclick={openEdit} aria-label="Editar libro"><Icon name="edit" /></button><button class="icon" onclick={() => del = true} aria-label="Eliminar libro"><Icon name="trash" /></button>{/if}</div>
-  <div class="top"><div class="cover" style:view-transition-name="cover"><Cover book={b} eager /></div>
+  <div class="top"><div class="cover" style:view-transition-name="cover"><Volume book={b} eager /></div>
     <div class="stack ttl">
       {#if !mine && b.owner}<a class="row owner" href="#/u/{b.owner.username}"><Avatar user={b.owner} size={32} /> En la biblioteca de {b.owner.name}</a>{/if}
       <h1>{b.title}</h1>
-      <p class="soft">{b.author}{b.year ? `${b.author ? ', ' : ''}${b.year}` : ''}</p></div></div></div><div class="board"></div></section>
+      <p class="soft">{b.author}{b.year ? `${b.author ? ', ' : ''}${b.year}` : ''}</p></div></div></div></section>
 <div class="pagebox"><div class="ctl"><div class="stack">
       {#if mine}
         <div class="tabs" role="group" aria-label="Estado">{#each Object.entries(STATUS) as [k, v]}<button aria-pressed={b.status === k} onclick={() => status(k)}>{v}</button>{/each}</div>
@@ -110,15 +113,16 @@
 {/if}
 {/if}
 <style>
-  .in { max-width: 82rem; margin: auto; padding: calc(.6rem + env(safe-area-inset-top)) var(--gutter) 0; }
-  .bar { margin-bottom: 1rem; gap: .2rem; } .fav { color: var(--ribbon); }
-  /* El libro está de pie en la tabla, con su título al lado */
-  .top { display: flex; gap: clamp(1.200rem, 4vw, 3.500rem); align-items: flex-end; } .cover { width: clamp(7.500rem, 34vw, 15rem); flex: none; } .ttl { gap: .5rem; min-width: 0; padding-bottom: 1.600rem; } .ttl h1 { font-size: clamp(1.700rem, 1rem + 3.400vw, 4.200rem); } .owner { text-decoration: none; font-weight: 500; }
-  .ctl { display: grid; gap: 2.500rem; } .ctl .stack { min-width: 0; } .chips { display: flex; flex-wrap: wrap; gap: .5rem; } .chips > button { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; box-shadow: inset 0 0 0 1px var(--line); font: 400 1rem var(--display); min-height: 2.500rem; } .chips form { display: flex; gap: .5rem; } .chips input { width: 13rem !important; min-height: 2.500rem !important; }
-  .prog { display: grid; max-width: 28rem; } .btn { position: relative; }
-  .cols { display: grid; gap: 3rem; margin-top: 3.500rem; } .cols > * { min-width: 0; }
+  .head { background: linear-gradient(var(--sky-a), var(--sky-b) 60%, var(--bg)); margin-left: calc(var(--side) * -1); padding-left: var(--side); } .in { max-width: 76rem; margin: auto; padding: calc(1.4rem + env(safe-area-inset-top)) var(--gutter) 1rem; }
+  .bar { margin-bottom: 1.4rem; gap: .2rem; } .fav { color: var(--ribbon); } .icon.fav :global(svg) { animation: beat .45s var(--spring); } @keyframes beat { from { transform: scale(.6); } }
+  .top { display: flex; gap: clamp(1.6rem, 5vw, 4.5rem); align-items: center; } .cover { width: clamp(7.5rem, 32vw, 15rem); flex: none; } .ttl { gap: .6rem; min-width: 0; } .ttl h1 { font-size: clamp(1.8rem, 1rem + 3.4vw, 4.2rem); line-height: 1.04; } .owner { text-decoration: none; font-weight: 600; }
+  /* Al bajar, el título se queda arriba, pequeño, para no perder de vista qué libro es */
+  .stick { position: fixed; z-index: 20; inset: 0 0 auto var(--side); display: flex; align-items: center; gap: .9rem; padding: calc(.6rem + env(safe-area-inset-top)) var(--gutter) .6rem; background: color-mix(in oklab, var(--bg), transparent 10%); backdrop-filter: blur(14px); transform: translateY(-110%); visibility: hidden; transition: transform .3s var(--out), visibility .3s; } .stick.on { transform: none; visibility: visible; } .stick > span { width: 2rem; flex: none; } .stick b { font: 400 1.2rem var(--display); } .stick .btn { min-height: 2.4rem; padding-block: .2rem; }
+  .ctl { display: grid; gap: 2.5rem; } .ctl .stack { min-width: 0; } .chips { display: flex; flex-wrap: wrap; gap: .5rem; } .chips > button { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem 1rem; background: var(--sunk); border-radius: .6rem 1.4rem .6rem .6rem; min-height: 2.5rem; } .chips form { display: flex; gap: .5rem; } .chips input { width: 13rem !important; min-height: 2.5rem !important; }
+  .prog { display: grid; max-width: 30rem; } .prog b { font: 400 1.9rem var(--display); }
+  .cols { display: grid; gap: 3rem; margin-top: 3.5rem; } .cols > * { min-width: 0; }
   .pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; } .file { overflow-wrap: anywhere; } .desc { max-height: 22rem; overflow: auto; }
-  .note { display: flex; gap: 1rem; } .note .stack { gap: .5rem; } .at { flex: none; align-self: start; width: 2.700rem; padding: .35rem .2rem 1rem; text-align: center; font-weight: 700; font-size: .8rem; background: var(--v2); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .5rem), 0 100%); }
-  blockquote { background: var(--mark); color: #1d1d1d; padding: .6rem .9rem; border-radius: var(--page); font-family: var(--read); overflow-wrap: anywhere; } .veil { background: var(--sunk); padding: .7rem 1rem; border-radius: var(--page); } .lock { gap: .25rem; } .reader { text-decoration: none; padding: .4rem; margin: -.4rem; border-radius: var(--page); } .reader:hover { background: var(--sunk); }
-    @media (min-width: 1000px) { .ctl { grid-template-columns: 1.700fr 1fr; gap: 5rem; } .cols { grid-template-columns: 1.700fr 1fr; gap: 5rem; } }
+  .note { display: flex; gap: 1rem; padding: 1.2rem 0; } .note + .note { border-top: 1px solid var(--line); } .note .stack { gap: .5rem; } .at { flex: none; align-self: start; min-width: 3.2rem; padding: .3rem .4rem; border-radius: .5rem 1rem .5rem .5rem; text-align: center; font-weight: 700; font-size: .85rem; background: var(--sunk); color: var(--ribbon); }
+  blockquote { background: var(--mark); color: #2a1a28; padding: .7rem 1.1rem; border-radius: var(--page); font-family: var(--read); overflow-wrap: anywhere; } .veil { background: var(--sunk); padding: .8rem 1.1rem; border-radius: var(--page); } .lock { gap: .25rem; } .reader { text-decoration: none; padding: .5rem; margin: -.5rem; border-radius: var(--page); transition: background-color .2s; } .reader:hover { background: var(--sunk); }
+  @media (max-width: 859px) { .head { margin: 0; padding: 0; } .stick { left: 0; } } @media (min-width: 1000px) { .ctl, .cols { grid-template-columns: 1.7fr 1fr; gap: 5rem; } }
 </style>

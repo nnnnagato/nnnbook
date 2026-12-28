@@ -1,7 +1,7 @@
 <script>
   import { route, go } from './lib/router.svelte.js'
   import { S, boot, settings, setTimer, bookById } from './lib/state.svelte.js'
-  import { appTheme, contrast, faces, FONTS, isDark, roomOf } from './lib/themes.js'
+  import { appTheme, contrast, faces, FONTS, isDark } from './lib/themes.js'
   import { isNative, session } from './lib/api.js'
   import Nav from './ui/Nav.svelte'
   import Toasts from './ui/Toasts.svelte'
@@ -24,10 +24,10 @@
 
   $effect(() => {
     dark
-    const s = settings(), t = appTheme(s), root = document.documentElement, night = isDark(t.bg), room = roomOf(t)
-    for (const [k, v] of Object.entries({ bg: t.bg, ink: t.ink, ribbon: t.ribbon, mark: t.mark, brass: t.brass, wall: room.wall, 'on-wall': room.onWall, v1: room.cloth[0], v2: room.cloth[1], v3: room.cloth[2] })) root.style.setProperty('--' + k, v)
+    const s = settings(), t = appTheme(s), root = document.documentElement, night = isDark(t.bg)
+    for (const [k, v] of Object.entries({ bg: t.bg, ink: t.ink, ribbon: t.ribbon, mark: t.mark, honey: t.honey, 'sky-a': t.sky[0], 'sky-b': t.sky[1], v1: t.cloth[0], v2: t.cloth[1], v3: t.cloth[2] })) root.style.setProperty('--' + k, v)
     root.style.setProperty('--lift', 'white')
-    root.style.setProperty('--lift-by', night ? '9%' : '75%')
+    root.style.setProperty('--lift-by', night ? '7%' : '60%')
     root.style.colorScheme = night ? 'dark' : 'light'
     root.style.setProperty('--scale', s.scale / 100)
     root.style.setProperty('--body', FONTS[s.font]?.css ?? FONTS.sans.css)
@@ -72,5 +72,6 @@
 <style>
   .splash { min-height: 100dvh; display: grid; place-items: center; }
   main { min-height: 100dvh; }
-  @media (max-width: 859px) { .nav { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom)); } }
+  @media (max-width: 859px) { .nav { padding-bottom: calc(6.4rem + env(safe-area-inset-bottom)); } }
+  @media (min-width: 860px) { .nav { margin-left: var(--side); } }
 </style>

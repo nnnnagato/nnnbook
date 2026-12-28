@@ -25,7 +25,7 @@
 </script>
 <Sheet bind:open title="Tu meta">
   {#snippet children(shut)}
-    <Mark value={(S.stats?.seconds ?? 0) / 60 / (m || 1)} size={190} />
+    <Mark value={(S.stats?.seconds ?? 0) / 60 / (m || 1)} size={210} />
     <p class="big num">{m} <span>{m === 1 ? 'minuto' : 'minutos'} al día</span></p>
     <Range bind:value={m} min={5} max={120} step={5} label="Minutos al día" />
     <div class="row wrap">{#each [10, 20, 30, 45, 60] as n}<button class={['btn', { main: m === n }]} onclick={() => m = n}>{n}</button>{/each}
@@ -36,4 +36,4 @@
     {#if S.stats?.sessions?.length}<div class="stack s"><h3>Lecturas de hoy</h3>{#each S.stats.sessions as s (s.id)}<div class="row"><span class="grow clip">{s.title ?? 'Sin libro'}</span><span class="num">{minutes(Math.max(60, s.seconds))}</span><button class="link small" onclick={() => drop(s)}>Quitar</button></div>{/each}</div>{/if}
   {/snippet}
 </Sheet>
-<style>.rem { align-items: flex-end; flex-wrap: wrap; } .big { font: 400 3.400rem / 1 var(--display); } .big span { font-size: 1.400rem; } .other input { width: 5.500rem !important; } .s { gap: .5rem; }</style>
+<style>.rem { align-items: flex-end; flex-wrap: wrap; } .big { font: 400 3.40rem / 1 var(--display); } .big span { font-size: 1.40rem; } .other input { width: 5.50rem !important; } .s { gap: .5rem; }</style>

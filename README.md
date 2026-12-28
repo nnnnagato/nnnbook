@@ -4,9 +4,11 @@
 
 Tu biblioteca, un lector para tus archivos y lo que están leyendo tus amigos. Funciona en la web, en el PC y en el celular, y se mantiene igual en todos.
 
-![Portada: tres tomos con forma de n y la palabra book sobre un estante](docs/portada.png)
+![Portada: tres libros con forma de n y la palabra book al atardecer, en tres dimensiones](docs/portada.png)
 
 ![Pantalla de hoy: los tres tomos engordan con tu día, tu semana y tu año](docs/hoy.png)
+
+![Actividad: un año de lectura día por día](docs/actividad.png)
 
 | Biblioteca | Diccionario |
 | --- | --- |
@@ -16,6 +18,7 @@ Tu biblioteca, un lector para tus archivos y lo que están leyendo tus amigos. F
 
 - **Meta diaria** (20 minutos de inicio, la cambias cuando quieras). El tiempo se cuenta solo al leer dentro de la app; para libros en papel hay cronómetro o anotación a mano. Rachas y recordatorio para tu calendario.
 - **Biblioteca** en estante, portadas o lista: por leer, leyendo, leídos y abandonados, con porcentaje, valoración, reseña, comentarios y citas.
+- **Actividad**: tu año de lectura día por día, como el calendario de contribuciones de GitHub. El color depende de cuánto de tu meta leíste; al tocar un día ves qué libros fueron.
 - **Diario** con el calendario de lo que leíste cada día, **citas** de todos tus libros y **tu año en libros**, que se comparte como imagen.
 - **Estantes propios** e importación del historial de Goodreads o StoryGraph (CSV).
 - **Lector** de EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX, ODT, RTF, TXT, Markdown y HTML. Índice, búsqueda, subrayados, dos columnas o desplazamiento continuo, y lectura en voz alta con las voces de tu dispositivo (excepto en PDF).

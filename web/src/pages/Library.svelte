@@ -3,7 +3,7 @@
   import { S, saveBook, set, settings, toast } from '../lib/state.svelte.js'
   import { fold, pct, plural, STATUS } from '../lib/format.js'
   import { openBook } from '../lib/router.svelte.js'
-  import Spine from '../ui/Spine.svelte'
+  import Shelf from '../ui/Shelf.svelte'
   import Cover from '../ui/Cover.svelte'
   import Stars from '../ui/Stars.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -37,20 +37,20 @@
     <div class="empty"><h2>Tu estante está vacío</h2><p>Añade los libros que ya leíste, el que tienes a medias o un archivo para leerlo aquí mismo. También puedes arrastrar archivos a esta página.</p><button class="btn main" onclick={() => add = true}>Añadir un libro</button></div>
   {/if}
 </div>
-{#if view === 'shelf' && list.length}<div class="wall case"><div class="shelf">{#each list as b, i (b.id)}<Spine book={b} {i} last={i === list.length - 1 && list.length > 2} />{/each}</div></div>{/if}
+{#if view === 'shelf' && list.length}<Shelf {list} />{/if}
 <AddBook bind:open={add} bind:drop={dropped} />
 <Sheet bind:open={luck} title="Tu próxima lectura">{#snippet children(shut)}{#if lot}{#key lot.id}<div class="lot"><div class="lc"><Cover book={lot} /></div><div class="stack"><h3>{lot.title}</h3><p class="soft">{lot.author}{lot.pages ? `. ${lot.pages} páginas` : ''}</p></div></div>{/key}
   <div class="row wrap"><button class="btn main" onclick={() => { saveBook(lot.id, { status: 'reading' }); shut(); toast(`Empezaste ${lot.title}`) }}>Empezar este</button><button class="btn" onclick={draw}>Sacar otro</button></div>{/if}{/snippet}</Sheet>
 <style>
-  .pagebox { display: grid; gap: 1.200rem; padding-bottom: 2rem; outline: 2px dashed transparent; outline-offset: -.8rem; transition: outline-color .2s; } .pagebox > :global(*) { min-width: 0; } .over { outline-color: var(--ribbon); }
-  .tools input { min-width: 12rem; } select { width: auto; } .views { gap: .1rem; } .views [aria-pressed=true] { background: var(--sunk); }
-  .chips { display: flex; flex-wrap: wrap; gap: .5rem; } .chips button { padding: .35rem .8rem; box-shadow: inset 0 0 0 1px var(--line); font: 400 1rem var(--display); min-height: 2.300rem; } .chips [aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
-  /* Un estante de verdad: pared, tablas y lomos de pared a pared */
-  .case { min-height: 552px; } .shelf { --row: 276px; max-width: 82rem; margin: auto; padding-inline: calc(var(--gutter) + .4rem); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 3px; } .case { background: repeating-linear-gradient(transparent 0 calc(var(--row) - 12px), var(--v3) calc(var(--row) - 12px) calc(var(--row) - 10px), color-mix(in oklab, var(--v3), #000 58%) calc(var(--row) - 10px) var(--row)) 0 0 / 100% 276px var(--wall); --row: 276px; }
-  .shelf :global(.spine) { margin-top: calc(var(--row) - var(--h) - 12px); margin-bottom: 12px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(6.500rem, 26vw, 9.500rem), 1fr)); gap: 2.200rem 1.500rem; padding-top: .6rem; }
-  .item { display: grid; align-content: start; gap: .1rem; min-width: 0; } .cv { display: block; margin-bottom: .6rem; transform-origin: 0 100%; transition: transform .45s var(--out); } .item:hover .cv { transform: rotate(-3deg); } .t { line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
-  .lines button { display: flex; width: 100%; gap: 1rem; align-items: center; padding: .7rem .3rem; border-top: 1px solid var(--line); } .lines button:hover { background: var(--sunk); } .mini { width: 2.700rem; flex: none; } .st { min-width: 5rem; text-align: right; font-weight: 500; }
-  .lot { display: flex; gap: 1.500rem; align-items: center; } .lc { width: 9rem; flex: none; animation: pull .7s var(--out); } @keyframes pull { from { transform: translateY(-40%) rotate(-14deg); opacity: 0; } } h3 { font-size: 1.600rem; }
+  .pagebox { display: grid; gap: 1.2rem; padding-bottom: 1.4rem; outline: 3px dashed transparent; outline-offset: -.8rem; border-radius: 2rem; transition: outline-color .2s; } .pagebox > :global(*) { min-width: 0; } .over { outline-color: var(--ribbon); }
+  .tools input { min-width: 12rem; } select { width: auto; border-radius: 3rem; } .views { gap: .1rem; } .views [aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; } .chips button { padding: .35rem 1rem; border-radius: .6rem 1.4rem .6rem .6rem; background: var(--sunk); min-height: 2.4rem; transition: background-color .2s, color .2s; } .chips [aria-pressed=true] { background: var(--ribbon); color: var(--bg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(6.5rem, 26vw, 9.5rem), 1fr)); gap: 2.2rem 1.5rem; padding-top: .6rem; }
+  .item { display: grid; align-content: start; gap: .1rem; min-width: 0; } .cv { display: block; margin-bottom: .6rem; transition: transform .3s var(--out); } @media (hover: hover) { .item:hover .cv { transform: translateY(-7px); } } .t { line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; }
+  /* Las portadas se asientan mientras bajas por la biblioteca */
+  @supports (animation-timeline: view()) { .item .cv { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; } @keyframes settle { from { translate: 0 2.6rem; scale: .9; opacity: .3; } } }
+  .lines button { display: flex; width: 100%; gap: 1rem; align-items: center; padding: .7rem .8rem; border-radius: var(--page); transition: background-color .2s; } .lines button:hover { background: var(--sunk); } .mini { width: 2.7rem; flex: none; } .st { min-width: 5rem; text-align: right; font-weight: 600; }
+  .lot { display: flex; gap: 1.5rem; align-items: center; } .lc { width: 9rem; flex: none; animation: pull .6s var(--out); } @keyframes pull { from { transform: translateY(-30%) rotate(-10deg); opacity: 0; } } h3 { font-size: 1.6rem; }
+  @media (max-width: 599px) { .tools input { flex-basis: 100%; } .views { margin-left: auto; } }
   @media (max-width: 480px) { .lines :global([role=img]) { display: none; } }
 </style>

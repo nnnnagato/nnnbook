@@ -22,4 +22,4 @@
     <button class="btn main" onclick={() => save(shut)}>Guardar comentario</button>
   {/snippet}
 </Sheet>
-<style>.q { background: var(--mark); color: #1d1d1d; padding: .7rem 1rem; border-radius: var(--page); font-family: 'Literata Variable', serif; max-height: 9rem; overflow: auto; }</style>
+<style>.q { background: var(--mark); color: #2a1a28; padding: .7rem 1rem; border-radius: var(--page); font-family: 'Literata Variable', serif; max-height: 9rem; overflow: auto; }</style>

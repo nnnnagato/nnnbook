@@ -22,6 +22,6 @@
 {/if}
 <style>
   .s { display: inline-flex; } .edit { cursor: pointer; touch-action: manipulation; }
-  .off { fill: var(--line); } .fill { fill: var(--ribbon); }
+  .off { fill: var(--line); } .fill { fill: var(--honey); }
   .edit svg { transition: transform .4s var(--spring); transition-delay: var(--d); } .edit svg.on { transform: scale(1.06); }
 </style>

@@ -4,11 +4,10 @@
   import { route } from '../lib/router.svelte.js'
   import { findServer } from '../lib/mudar.js'
   import Logo from '../ui/Logo.svelte'
-  import Balda from '../ui/Balda.svelte'
-  import Lomo from '../ui/Lomo.svelte'
-  import Objeto from '../ui/Objeto.svelte'
+  import { calm } from '../lib/motion.js'
   let make = $state(route.now.page === 'crear'), username = $state(''), password = $state(''), name = $state(''), invite = $state(''), needInvite = $state(false), err = $state(''), busy = $state(false), show = $state(false)
-  const T = [['Don Quijote', 863], ['Niebla', 280], ['La Regenta', 700], ['Marianela', 240], ['Emma', 470], ['Azul', 180], ['Jane Eyre', 530], ['María', 330], ['Drácula', 418], ['Walden', 330], ['La vorágine', 340], ['Tristana', 210], ['Mujercitas', 480], ['Persuasión', 250]].map(([title, pages]) => ({ title, pages }))
+  let cv, tower = $state(null)
+  $effect(() => { if (!matchMedia('(min-width: 900px)').matches) return; let gone = false, t; Promise.all([import('../lib/torre.js'), document.fonts.load('800 60px "Bricolage Grotesque Variable"')]).then(([m]) => { if (!gone) tower = t = m.torre(cv, { still: calm(), only: true }) }).catch(() => {}); return () => { gone = true; t?.dispose() } })
   // La cuenta compartida es lo normal; guardar solo en este PC se elige a propósito.
   const own = import.meta.env.VITE_NNNBOOK_SERVER ?? '', here = session.server.startsWith('http://127.0.0.1')
   let where = $state(here ? 'here' : 'other'), server = $state(here ? own : session.server || own), desktop = $state(false)
@@ -28,10 +27,7 @@
     busy = false
   }
 </script>
-<div class="auth"><div class="art mueble" inert aria-hidden="true">
-    <Balda h="calc((100dvh - 7.5rem) / 3)"><div class="f">{#each T.slice(0, 7) as b}<Lomo book={b} tag="span" />{/each}<span class="r"><Objeto name="planta" /></span></div></Balda>
-    <Balda h="calc((100dvh - 7.5rem) / 3)"><div class="f"><Objeto name="tomos" size={.62} /><span class="r"><Objeto name="taza" /></span><Objeto name="globo" /></div></Balda>
-    <Balda h="calc((100dvh - 7.5rem) / 3)"><div class="f">{#each T.slice(7) as b, i}<Lomo book={b} tag="span" last={i === 6} />{/each}<span class="r"><Objeto name="gato" /></span></div></Balda></div>  <div class="side"><a href="#/" class="home"><Logo h={30} /></a>
+<div class="auth"><canvas class="art" bind:this={cv} aria-hidden="true" onpointermove={e => tower?.move(e)} onpointerleave={() => tower?.leave()} onclick={e => tower?.click(e)}></canvas><div class="side"><a href="#/" class="home"><Logo h={30} /></a>
     <form class="stack" onsubmit={submit}><h1>{make ? 'Crea tu cuenta' : 'Entra a tu biblioteca'}</h1>
       {#if isNative}{#if desktop}<div class="tabs" role="group" aria-label="Dónde guardar"><button type="button" aria-pressed={where === 'other'} onclick={() => where = 'other'}>En todos mis dispositivos</button><button type="button" aria-pressed={where === 'here'} onclick={() => where = 'here'}>Solo en este PC</button></div>
           <p class="soft small">{where === 'other' ? 'Usa la misma dirección y la misma cuenta que en la web y en tu celular: lo que añadas en uno aparece en los demás.' : 'Los libros no llegarán a tu celular ni a la web. Más adelante puedes llevarlos a tu cuenta desde Ajustes.'}</p>{/if}
@@ -46,5 +42,5 @@
 <style>
   .auth { min-height: 100dvh; display: grid; } .side { display: grid; grid-template-rows: auto 1fr; padding: calc(1.5rem + env(safe-area-inset-top)) clamp(1.3rem, 6vw, 5rem) 2rem; } .home { text-decoration: none; justify-self: start; } form { align-content: center; width: min(100%, 25rem); } h1 { margin-bottom: .6rem; }
   .pw { position: relative; display: block; } .pw input { padding-right: 5rem !important; } .pw button { position: absolute; right: 1.1rem; top: .75rem; }
-  .art { display: none; position: sticky; top: 0; height: 100dvh; overflow: hidden; } .f { display: flex; align-items: flex-end; gap: 3px; width: 100%; height: min(13rem, 24dvh); } .r { margin: 0 1.4rem 0 auto; }  @media (min-width: 900px) { .auth { grid-template-columns: 1.15fr 1fr; } .art { display: block; } .side { padding-left: clamp(3rem, 7vw, 7rem); } }
+  .art { display: none; position: sticky; top: 0; width: 100%; height: 100dvh; background: #ffc6d3; cursor: pointer; } h1 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: .9; } @media (min-width: 900px) { .auth { grid-template-columns: 1.15fr 1fr; } .art { display: block; } .side { padding-left: clamp(3rem, 7vw, 7rem); } }
 </style>

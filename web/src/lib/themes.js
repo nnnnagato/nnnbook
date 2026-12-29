@@ -13,12 +13,12 @@ import dysI from '@fontsource/opendyslexic/files/opendyslexic-latin-400-italic.w
 // bg: el fondo pintado del mueble, ink: texto y acciones, ribbon: acento y actividad, mark: subrayado, honey: luz de lámpara,
 // wood: la madera (canto iluminado, frente, costado en sombra), cloth: la tela de los tres tomos del logo
 export const APP_THEMES = {
-  roble: { name: 'Roble', bg: '#e2e8d8', ink: '#24312b', ribbon: '#a8392b', mark: '#f3d98b', honey: '#dc922c', wood: ['#d9a874', '#b47c49', '#6a4226'], cloth: ['#b23f30', '#dd9a33', '#3f7f78'] },
-  noche: { name: 'Noche', bg: '#1e2b27', ink: '#f3e9d4', ribbon: '#f2a65f', mark: '#cda543', honey: '#f5bd66', wood: ['#94613e', '#6a432b', '#33201a'], cloth: ['#c9513f', '#e3a544', '#5a9c94'] },
-  cerezo: { name: 'Cerezo', bg: '#f1ddd4', ink: '#43211f', ribbon: '#97304a', mark: '#f6d58c', honey: '#d9853a', wood: ['#c27a56', '#96502f', '#542719'], cloth: ['#97304a', '#dd9a33', '#5d7f93'] },
-  nogal: { name: 'Nogal', bg: '#d8e2e8', ink: '#1f2e3d', ribbon: '#2d608c', mark: '#f3d98b', honey: '#d98e34', wood: ['#a17a58', '#74523a', '#3f2a1e'], cloth: ['#2d608c', '#d98e34', '#b4513f'] },
-  marea: { name: 'Marea', bg: '#10272f', ink: '#e2eeec', ribbon: '#7fd0c7', mark: '#cfa640', honey: '#f0bb74', wood: ['#7f7466', '#574f46', '#25221f'], cloth: ['#3a9a94', '#e9a765', '#c65f56'] },
-  carbon: { name: 'Carbón', bg: '#000000', ink: '#ededed', ribbon: '#f0a35c', mark: '#d9a520', honey: '#f0b36b', wood: ['#3d342d', '#28211c', '#120f0d'], cloth: ['#b23f30', '#d98e3a', '#4b8a83'] },
+  roble: { name: 'Fresa', bg: '#ffd3dc', ink: '#2b0b22', ribbon: '#c92f16', mark: '#ffd257', honey: '#ffc53d', wood: ['#ff7d60', '#ef4a2d', '#a82a18'], cloth: ['#ef4a2d', '#ffc53d', '#2f55e8'] },
+  noche: { name: 'Noche', bg: '#2d1130', ink: '#ffe9d2', ribbon: '#ffb13d', mark: '#d9a032', honey: '#ffc53d', wood: ['#ff6a48', '#cf3d24', '#5e141c'], cloth: ['#ff6a48', '#ffc53d', '#9fc4ff'] },
+  cerezo: { name: 'Limón', bg: '#ffe899', ink: '#2c1a05', ribbon: '#a8380f', mark: '#ffb3c4', honey: '#ef4a2d', wood: ['#ff9d52', '#ff7a2f', '#b5440d'], cloth: ['#ef4a2d', '#0f7a55', '#2f55e8'] },
+  nogal: { name: 'Cobalto', bg: '#cfe0ff', ink: '#0e1a4a', ribbon: '#2444cc', mark: '#ffd257', honey: '#ffc53d', wood: ['#6f8dff', '#2f55e8', '#17299a'], cloth: ['#2f55e8', '#ff6a48', '#ffc53d'] },
+  marea: { name: 'Bosque', bg: '#0c3b2e', ink: '#eaf7d9', ribbon: '#ffc53d', mark: '#b98a1d', honey: '#ffc53d', wood: ['#3fb585', '#1c8a61', '#07281f'], cloth: ['#ff8fa8', '#ffc53d', '#b7dd7a'] },
+  carbon: { name: 'Carbón', bg: '#000000', ink: '#ededed', ribbon: '#ffc53d', mark: '#d9a520', honey: '#ffc53d', wood: ['#4a4a4f', '#2b2b2f', '#121214'], cloth: ['#ff6a48', '#ffc53d', '#9fc4ff'] },
 }
 export const PAGES = {
   auto: { name: 'Como la app' },
@@ -32,7 +32,7 @@ export const PAGES = {
 }
 export const FONTS = {
   alegreya: { name: 'Alegreya', css: '"Alegreya Variable", Georgia, serif', files: [[alegreya, 'normal', '400 900'], [alegreyaI, 'italic', '400 900']], family: 'Alegreya Variable' },
-  sans: { name: 'Figtree', css: '"Figtree Variable", system-ui, sans-serif', files: [], app: true },
+  sans: { name: 'Bricolage', css: '"Bricolage Grotesque Variable", system-ui, sans-serif', files: [], app: true },
   literata: { name: 'Literata', css: '"Literata Variable", Georgia, serif', files: [[literata, 'normal', '200 900'], [literataI, 'italic', '200 900']], family: 'Literata Variable' },
   atkinson: { name: 'Atkinson', css: '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif', files: [[atkinson, 'normal', '200 800'], [atkinsonI, 'italic', '200 800']], family: 'Atkinson Hyperlegible Next Variable' },
   bitter: { name: 'Bitter', css: '"Bitter Variable", serif', files: [[bitter, 'normal', '100 900'], [bitterI, 'italic', '100 900']], family: 'Bitter Variable' },
@@ -60,7 +60,10 @@ export const appTheme = s => {
   return APP_THEMES[s.theme]
 }
 /** Las variables de CSS de un tema: las usan la app entera y la lámpara de la portada. */
+const TINTS = [['#ffc9a8', '#ffdf7a', '#b9d3ff', '#cdeb9b', '#ffb5c5'], ['#4d1d47', '#24306b', '#0f4a3a', '#6b2030', '#3a2a5c'], ['#17171a', '#1d1a20', '#141a20', '#1f1a16', '#161d19']]
+export const tints = t => TINTS[t.bg === '#000000' ? 2 : isDark(t.bg) ? 1 : 0]
 export const themeVars = t => ({
+  ...Object.fromEntries(tints(t).map((c, i) => ['t' + (i + 1), c])),
   bg: t.bg, ink: t.ink, ribbon: t.ribbon, mark: t.mark, honey: t.honey, w1: t.wood[0], w2: t.wood[1], w3: t.wood[2], v1: t.cloth[0], v2: t.cloth[1], v3: t.cloth[2],
   'lift-by': isDark(t.bg) ? '7%' : '60%', 'on-ribbon': contrast('#ffffff', t.ribbon) > contrast('#111111', t.ribbon) ? '#fff' : '#111',
 })

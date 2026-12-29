@@ -13,10 +13,9 @@
     "@fontsource-variable/alegreya": "^6.0.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource-variable/bitter": "^6.0.1",
-    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/literata": "^6.0.1",
     "@fontsource/opendyslexic": "^6.0.0",
-    "@fontsource/young-serif": "^6.0.1",
     "@tauri-apps/api": "^2.13.0",
     "dompurify": "^3.5.2",
     "fflate": "^0.8.4",
@@ -24,7 +23,8 @@
     "mammoth": "^1.13.1",
     "marked": "^18.4.4",
     "pdfjs-dist": "^6.5.438",
-    "qrcode-generator": "^2.0.4"
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",

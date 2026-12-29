@@ -1,16 +1,16 @@
 /* Un mueble de madera pintado por dentro. Todo lo que hay en la app está apoyado en alguna de sus repisas. */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #e2e8d8; }
-@property --w1 { syntax: '<color>'; inherits: true; initial-value: #d9a874; }
-@property --w2 { syntax: '<color>'; inherits: true; initial-value: #b47c49; }
-@property --w3 { syntax: '<color>'; inherits: true; initial-value: #6a4226; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #24312b; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #ffd3dc; }
+@property --w1 { syntax: '<color>'; inherits: true; initial-value: #ff7d60; }
+@property --w2 { syntax: '<color>'; inherits: true; initial-value: #ef4a2d; }
+@property --w3 { syntax: '<color>'; inherits: true; initial-value: #a82a18; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #2b0b22; }
 :root {
-  --bg: #e2e8d8; --ink: #24312b; --ribbon: #a8392b; --mark: #f3d98b; --honey: #dc922c; --lift: white; --cream: #fbf0dc;
-  --w1: #d9a874; --w2: #b47c49; --w3: #6a4226; --v1: #b23f30; --v2: #dd9a33; --v3: #3f7f78;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='120'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .16' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='900' height='120' filter='url(%23g)'/%3E%3C/svg%3E");  --display: 'Young Serif', Georgia, serif;
+  --bg: #ffd3dc; --ink: #2b0b22; --ribbon: #c92f16; --mark: #ffd257; --honey: #ffc53d; --lift: #fffaf5; --cream: #fff3e2;
+  --w1: #ff7d60; --w2: #ef4a2d; --w3: #a82a18; --v1: #ef4a2d; --v2: #ffc53d; --v3: #2f55e8;
+  --grain: linear-gradient(transparent, transparent);  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --read: 'Literata Variable', Georgia, serif;
-  --body: 'Figtree Variable', system-ui, sans-serif;
-  --page: .55rem; --page-lg: .9rem; --side: 14.5rem;
+  --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --page: 1rem; --page-lg: 1.6rem; --side: 0rem;
   --out: cubic-bezier(.23, 1, .32, 1); --move: cubic-bezier(.77, 0, .175, 1); --drawer: cubic-bezier(.32, .72, 0, 1);
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --gutter: clamp(1.15rem, 4vw, 3.4rem);
@@ -29,8 +29,8 @@ html { background: var(--bg); color: var(--ink); font: 400 calc(1.03rem * var(--
 body { margin: 0; min-height: 100dvh; overflow-x: clip; overscroll-behavior-y: none; }
 h1, h2, h3, p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; letter-spacing: -.018em; text-wrap: balance; overflow-wrap: anywhere; }
-h1 { font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem); }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: .98; letter-spacing: -.045em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); }
 h2 { font-size: 1.65rem; }
 h3 { font-size: 1.25rem; }
 p { text-wrap: pretty; }
@@ -52,7 +52,7 @@ h1.grow { flex: 1 0 auto; max-width: 100%; }
 .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.9rem; padding: .55rem 1.35rem; border-radius: .45rem; background: var(--sunk); font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s, transform .16s var(--out); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.9rem; padding: .55rem 1.5rem; border-radius: 5rem; background: var(--sunk); font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s, transform .35s var(--spring); }
 .btn:active { transform: scale(.97); }
 .btn.main { background: var(--ink); color: var(--on-ink); }
 .btn.danger { color: var(--ribbon); }
@@ -87,7 +87,7 @@ input[type=range]::-moz-range-thumb { width: .95rem; height: .95rem; border-radi
 input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 
 .tabs { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin-inline: -.3rem; padding: .3rem; }
-.tabs button { padding: .45rem 1.05rem; border-radius: .45rem; font-weight: 600; color: var(--soft); white-space: nowrap; min-height: 2.75rem; transition: background-color .2s, color .2s, transform .16s var(--out); }
+.tabs button { padding: .45rem 1.15rem; border-radius: 5rem; font-weight: 600; color: var(--soft); white-space: nowrap; min-height: 2.75rem; transition: background-color .2s, color .2s, transform .16s var(--out); }
 .tabs button:active { transform: scale(.97); }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-pressed=true], .tabs button[aria-selected=true] { color: var(--on-ink); background: var(--ink); }

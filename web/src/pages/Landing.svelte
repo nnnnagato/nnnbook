@@ -1,117 +1,88 @@
 <script>
-  // La portada es un solo mueble. Se baja repisa a repisa y en cada una hay algo que se puede tocar.
+  // La portada: se baja y la cámara vuela por la torre de libros. Cada parada tiene algo que se puede tocar.
+  import { onMount } from 'svelte'
   import Logo from '../ui/Logo.svelte'
-  import Balda from '../ui/Balda.svelte'
-  import Lomo from '../ui/Lomo.svelte'
-  import Objeto from '../ui/Objeto.svelte'
-  import Marco from '../ui/Marco.svelte'
-  import Cover from '../ui/Cover.svelte'
-  import Activity from '../ui/Activity.svelte'
   import WordCard from '../ui/WordCard.svelte'
-  import Recorrido from '../ui/Recorrido.svelte'
   import { longPress, wordAt } from '../lib/words.js'
-  import { addDays, hash, today } from '../lib/format.js'
   import { booksInYear } from '../lib/shelf.js'
-  import { calm } from '../lib/motion.js'
-  import { M, chooseMotion, moves } from '../lib/moving.svelte.js'
-  import { APP_THEMES, themeVars } from '../lib/themes.js'
-  let lamp = $state(true), mins = $state(20), card = $state(null), sent = $state(1), landed = $state([1, 1, 1]), unveiled = $state(false)
-  const vars = $derived(Object.entries(themeVars(APP_THEMES[lamp ? 'noche' : 'roble'])).map(([k, v]) => `--${k}:${v}`).join(';'))
-  const D = {
-    hidalgo: ['Persona de la nobleza más baja de Castilla, con linaje pero a menudo sin fortuna.', 'Sustantivo'], astillero: ['Percha donde se colgaban las lanzas en las casas nobles.', 'Sustantivo'], adarga: ['Escudo de cuero, de forma ovalada o de corazón.', 'Sustantivo'],
-    rocín: ['Caballo de mala raza, flaco y de poca altura.', 'Sustantivo'], galgo: ['Perro muy veloz, de cuerpo delgado y patas largas, usado para cazar liebres.', 'Sustantivo'], corredor: ['Que corre mucho.', 'Adjetivo'], flaco: ['De pocas carnes.', 'Adjetivo'], lanza: ['Arma formada por un asta larga con una punta de hierro.', 'Sustantivo'],
-  }
-  const show = w => { const k = w.toLowerCase(), d = D[k]; card = { word: k, entry: d ? { word: k, senses: [{ pos: d[1], text: d[0] }] } : { word: k, senses: [{ text: 'Dentro de la app verás aquí su definición. En esta muestra prueba con hidalgo, adarga o rocín.' }] } } }
-  const demo = el => { const lp = longPress(el, (x, y) => { const h = wordAt(document, x, y); if (!h) return false; getSelection()?.removeAllRanges(); show(h.word) }); return lp.destroy }
-  const text = 'En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor.'.split(' ')
-  const T = [['Don Quijote', 863], ['Niebla', 280], ['Emma', 470], ['Drácula', 418], ['Marianela', 240], ['Frankenstein', 280], ['Moby Dick', 640], ['Doña Bárbara', 350], ['Persuasión', 250], ['Azul', 180], ['María', 330], ['La Regenta', 800], ['Martín Rivas', 420], ['Cumbres Borrascosas', 400], ['Los pazos de Ulloa', 310], ['El matadero', 90], ['Jane Eyre', 530], ['Walden', 330], ['Fortunata y Jacinta', 900], ['Tristana', 210], ['La vorágine', 340], ['Mujercitas', 480], ['El jugador', 200], ['Ana Karenina', 860], ['Cándido', 150], ['Pepita Jiménez', 220], ['La isla del tesoro', 260], ['Orgullo y prejuicio', 390], ['Los miserables', 950], ['El Lazarillo', 110], ['Bola de sebo', 90], ['Ivanhoe', 520], ['Germinal', 510], ['Oliver Twist', 500], ['La Celestina', 300], ['El gato negro', 120]].map(([title, pages]) => ({ title, pages }))
-  const year = $derived(booksInYear(mins))
-  // Al elegir más minutos, los libros nuevos bajan a su sitio uno tras otro.
-  let from = 0
-  const choose = m => { from = booksInYear(mins); mins = m }
-  const settle = (_, { i }) => calm() ? { duration: 0 } : { duration: 420, delay: Math.max(0, i - from) * 24, easing: t => 1 - (1 - t) ** 4, css: t => `transform: translateY(${(1 - t) * -46}px); opacity: ${Math.min(1, t * 1.6)}` }
-  const NEW = [['Rayuela', 'Julio Cortázar'], ['Platero y yo', 'Juan Ramón Jiménez'], ['Ficciones', 'Jorge Luis Borges'], ['Los ríos profundos', 'José María Arguedas']].map(([title, author]) => ({ title, author, pages: 260 }))
-  // Se añade en el celular y aparece en los otros dos, como en la app de verdad.
-  function add() { if (sent >= NEW.length) { sent = 1; landed = [1, 1, 1]; return } const n = ++sent; landed[0] = n; setTimeout(() => landed[1] = n, 380); setTimeout(() => landed[2] = n, 620) }
-  const drop = () => calm() ? { duration: 0 } : { duration: 380, easing: t => 1 - (1 - t) ** 4, css: t => `transform: scale(${.86 + .14 * t}); opacity: ${t}` }
-  const sample = Array.from({ length: 365 }, (_, i) => { const d = addDays(today(), i - 364), h = hash('n' + i * 7), grow = i / 365; return h % 100 < 38 + grow * 50 ? [d, 300 + (h >> 7) % 1500 + grow * 900, 20] : null }).filter(Boolean)
-  const row = (a, b) => T.slice(a, b)
-  // Dónde está cada repisa en la pared: derecha, abajo, diagonal, izquierda, arriba y diagonal.
-  const PATH = [[0, 0], [1, 0], [1, 1], [0, 2], [-1, 2], [-1, 1], [-2, 2]], HUECOS = [[0, 1, 9, 24, 'globo'], [1, 2, 14, 30, 'cactus'], [-2, 1, 3, 18, 'reloj']]
-  let tour
+  import { chooseMotion, moves } from '../lib/moving.svelte.js'
+  const STOPS = [['arriba', 'Inicio'], ['dispositivos', 'En todas partes'], ['meta', 'Tu meta'], ['palabras', 'Diccionario'], ['amigos', 'Amigos'], ['actividad', 'Tu año'], ['abajo', 'Empezar']], STEP = 1.35
+  let cv, T3 = $state(null), at = $state(0), p = $state(0), dark = $state(false), mins = $state(20), sent = $state(1), card = $state(null), unveiled = $state(false), held = $state(null), over = $state(null), hint = $state(true), ready = $state(false), warm = $state(true), plain = $state(false), mouse = $state({ x: 0, y: 0 })
+  const year = $derived(booksInYear(mins)), moving = $derived(moves()), last = STOPS.length - 1
+  // Cerca de cada parada la cámara reposa; entre una y otra, vuela.
+  const place = () => { const v = Math.max(0, Math.min(last, scrollY / innerHeight / STEP)), i = Math.min(last - 1, Math.floor(v)), f = Math.max(0, Math.min(1, (v - i - .14) / .72)); p = i + f; at = Math.round(p); T3?.go(p) }
+  const go = i => scrollTo({ top: i * STEP * innerHeight, behavior: moving ? 'smooth' : 'auto' })
+  const SAY = { gato: 'Miau. Este estante es del gato.', planta: 'Regada. Gracias.', globo: 'Leer también es viajar.', nnn: 'nnn, de nnnbook.' }
+  let said = $state(''), timer
+  const pick = x => { if (x?.thing) { if (x.thing === 'lampara') dark = !dark; else { said = SAY[x.thing]; clearTimeout(timer); timer = setTimeout(() => said = '', 2200) } } else held = x; hint = false }
+  onMount(() => { document.title = 'nnnbook'; place(); return () => clearTimeout(timer) })
+  $effect(() => {
+    const still = !moving; let t, gone = false
+    Promise.all([import('../lib/torre.js'), document.fonts.load('800 60px "Bricolage Grotesque Variable"'), document.fonts.load('400 27px "Literata Variable"')]).then(([m]) => { if (gone) return; try { t = m.torre(cv, { still, small: innerWidth < 860, onpick: pick, onhover: n => over = n }) } catch (e) { console.warn('Sin 3D', e); plain = true; return } T3 = t; place(); ready = true; setTimeout(() => warm = false, 500) }).catch(() => { plain = true })
+    return () => { gone = true; t?.dispose(); T3 = null; held = null }
+  })
+  $effect(() => T3?.night(dark)); $effect(() => T3?.year(at === 2 ? year : 0))
+  let down = null
+  const press = e => { down = { x: e.clientX, y: e.clientY, d: 0, id: e.pointerId }; if (T3?.holding) cv.setPointerCapture(e.pointerId) }
+  const move = e => { mouse = { x: e.clientX, y: e.clientY }; if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; down.d += Math.abs(dx) + Math.abs(dy); down.x = e.clientX; down.y = e.clientY; T3?.turn(dx, dy) } T3?.move(e) }
+  const up = e => { if (down && down.d < 8) T3?.click(e); down = null }
+  const D = { hidalgo: ['Persona de la nobleza más baja de Castilla, con linaje pero a menudo sin fortuna.', 'Sustantivo'], astillero: ['Percha donde se colgaban las lanzas en las casas nobles.', 'Sustantivo'], adarga: ['Escudo de cuero, de forma ovalada o de corazón.', 'Sustantivo'], rocín: ['Caballo de mala raza, flaco y de poca altura.', 'Sustantivo'], galgo: ['Perro muy veloz, de cuerpo delgado y patas largas, usado para cazar liebres.', 'Sustantivo'] }
+  const show = w => { const k = w.toLowerCase(), d = D[k]; card = { word: k, entry: { word: k, senses: d ? [{ pos: d[1], text: d[0] }] : [{ text: 'Dentro de la app verás aquí su definición. En esta muestra prueba con hidalgo, adarga o rocín.' }] } } }
+  const demo = el => longPress(el, (x, y) => { const h = wordAt(document, x, y); if (!h) return false; getSelection()?.removeAllRanges(); show(h.word) }).destroy
+  const words = 'En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor.'.split(' ')
+  const near = i => { const d = Math.abs(p - i); return moving ? Math.max(0, 1 - d * 3.4) : +(at === i) }
 </script>
-<div class="tint land mueble" style={vars}>
-  <header class="top"><a href="#/" aria-label="nnnbook, inicio"><Logo h={27} /></a><a class="btn" href="#/entrar">Entrar</a></header>
+<svelte:window onscroll={place} onresize={place} onkeydown={e => { if (e.key === 'Escape' && held) T3.back() }} />
+<div class={['land', { dark, plain, ready, tibia: warm }]} style:height="{last * STEP * 100 + 100}vh" style:--p={p}>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <canvas bind:this={cv} class={{ hot: over, held }} aria-hidden="true" data-listo={ready || undefined} onpointerdown={press} onpointermove={move} onpointerup={up} onpointercancel={() => down = null} onpointerleave={() => { T3?.leave(); over = null }}></canvas>
+  <header><a href="#/" aria-label="nnnbook, inicio"><Logo h={30} /></a><span class="row"><button class="pill ico" onclick={() => dark = !dark} aria-label={dark ? 'Encender el día' : 'Apagar la luz'}><svg viewBox="0 0 24 24" width="20" fill="currentColor">{#if dark}<circle cx="12" cy="12" r="5" /><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />{:else}<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z" />{/if}</svg></button><a class="pill solid" href="#/entrar">Entrar</a></span></header>
 
-  <Recorrido path={PATH} moving={moves()} bind:this={tour}>
-  <div data-celda="0" style="--x:{PATH[0][0]};--y:{PATH[0][1]}"><Balda h="calc(100svh - 6.4rem)" id="arriba" name="Bienvenida" glow={{ x: 86, on: lamp }}>
-    {#snippet wall()}<div class="hero"><h1>Lee un poco. Todos los días.</h1><p>Un mueble para todos tus libros, con un lector dentro y sitio para tus amigos. En la web, en tu PC y en el celular.</p><div class="row wrap"><a class="btn main" href="#/crear">Armar mi biblioteca</a><a class="link" href="#/entrar">Ya tengo cuenta</a></div></div>{/snippet}
-    <div class="stand"><span class="hide">{#each row(0, 9) as b, i}<Lomo book={b} tag="span" last={i === 8} />{/each}</span><span class="nnn"><Objeto name="tomos" /></span><span class="lamp"><Objeto name="lampara" lit={lamp} onclick={() => lamp = !lamp} label={lamp ? 'Apagar la lámpara' : 'Encender la lámpara'} /></span></div>
-    {#snippet plate()}<button class="lip link" onclick={() => tour.go(1)}>Baja para recorrer el estante</button>{#if M.os || M.choice === 'off'}<button class="activar" onclick={() => chooseMotion(!moves())}>{moves() ? 'Quitar animaciones' : 'Activar animaciones'}</button>{/if}{/snippet}
-  </Balda></div>
+  {#snippet panel(i, kids)}<section id={STOPS[i][0]} class={['stop', 's' + i, { on: at === i }]} style:--o={near(i)} style:--d={p - i} inert={near(i) < .4 && at !== i} aria-label={STOPS[i][1]}><div class="in">{@render kids()}</div></section>{/snippet}
+  {#snippet s0()}<h1>Lee un poco. Todos los días.</h1><p>Tus libros, los que lees y los que leen tus amigos, en un solo estante gigante.</p><div class="row wrap"><a class="pill solid big" href="#/crear">Armar mi estante</a><button class="pill big" onclick={() => go(1)}>Recorrerlo</button></div>{/snippet}
+  {#snippet s1()}<h2>Lo pones aquí. Aparece allá.</h2><p>Añade un libro en el celular y ya está en tu PC y en la web, abierto en la misma página.</p><button class="pill solid big" onclick={() => { sent = T3?.send() ?? sent % 4 + 1 }}>{sent >= 4 ? 'Empezar de nuevo' : 'Añadir un libro'}</button>{/snippet}
+  {#snippet s2()}<h2><span class="num">{mins}</span> minutos al día, <span class="num">{year}</span> libros al año</h2><label class="desliza"><span>Mueve los minutos y mira cómo se llena</span><input type="range" min="5" max="60" step="5" bind:value={mins} style:--v="{(mins - 5) / 55 * 100}%" aria-label="Minutos al día" /></label>{/snippet}
+  {#snippet s3()}<h2>Mantén pulsada una palabra</h2><p class="quijote" {@attach demo}>{#each words as t}{@const w = t.replace(/[.,]/g, '')}{#if D[w]}<span role="button" tabindex="0" onclick={() => show(w)} onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(w) } }}>{w}</span>{t.slice(w.length)}{:else}{t}{/if}{' '}{/each}</p><p>Su significado sale sin cerrar el libro.</p>{/snippet}
+  {#snippet s4()}<h2>Lean juntos, sin spoilers</h2><p>Cada quien se sienta sobre lo que lleva leído. Si alguien comenta más adelante que tú, queda tapado.</p><button class={['nota', { unveiled }]} onclick={() => unveiled = !unveiled} aria-pressed={unveiled}><b>Inés comentó en el 88 %</b><span class="q">«Nunca mires dos veces a la misma ventana del castillo.»</span><span>{unveiled ? 'Volver a tapar' : 'Tocar para destapar'}</span></button>{/snippet}
+  {#snippet s5()}<h2>Cada día leído se enciende</h2><p>Un año entero en un muro de cubos. Pasa el dedo o el ratón por encima.</p>{/snippet}
+  {#snippet s6()}<h2 class="xl">Falta el tuyo</h2><p>Gratis, en la web, en tu PC y en tu celular.</p><div class="row wrap"><a class="pill solid big" href="#/crear">Armar mi estante</a><a class="pill big" href="#/entrar">Ya tengo cuenta</a></div>{/snippet}
+  {#each [s0, s1, s2, s3, s4, s5, s6] as s, i}{@render panel(i, s)}{/each}
 
-  <div data-celda="1" style="--x:{PATH[1][0]};--y:{PATH[1][1]}"><Balda h="clamp(33rem, 78svh, 39rem)" id="dispositivos" name="En todas partes">
-    {#snippet wall()}<div class="say"><h2>Lo pones en un estante y aparece en todos</h2><p>Sube tus EPUB, PDF o MOBI, busca los que tienes en papel o trae tu historial de Goodreads. Añádelo donde estés: tu cuenta lo lleva al resto de tus dispositivos, con la página por la que ibas.</p><button class="btn main" onclick={add}>{sent >= NEW.length ? 'Empezar de nuevo' : 'Añadir un libro desde el celular'}</button></div>{/snippet}
-    <div class="devs" aria-hidden="true">{#each ['cel', 'pc', 'tab'] as d, k}<div class={['dev', d]}><div class="scr">{#each NEW.slice(0, landed[k]) as b (b.title)}<span in:drop><Cover book={b} /></span>{/each}</div>{#if d === 'pc'}<i></i>{/if}</div>{/each}</div>
-  </Balda></div>
-
-  <div data-celda="2" style="--x:{PATH[2][0]};--y:{PATH[2][1]}"><Balda h="clamp(33rem, 78svh, 39rem)" id="meta" name="Tu meta diaria">
-    {#snippet wall()}<div class="say"><h2>{mins} minutos al día son unos {year} libros al año</h2><p>Eliges cuánto quieres leer y el tiempo se cuenta solo mientras lees. Si el libro es de papel, usas el cronómetro.</p><div class="opts" role="group" aria-label="Minutos al día">{#each [10, 20, 30, 45] as m}<button class="num" aria-pressed={mins === m} onclick={() => choose(m)}>{m} min</button>{/each}</div></div>{/snippet}
-    <div class="ano"><span class="arena"><Objeto name="arena" value={mins / 60} /></span>{#each T.slice(0, year) as b, i (b.title)}<span class="sp" style:--h="{66 + hash(b.title) % 26}%" in:settle={{ i }}><Lomo book={b} tag="span" /></span>{/each}</div>
-  </Balda></div>
-
-  <div data-celda="3" style="--x:{PATH[3][0]};--y:{PATH[3][1]}"><Balda h="clamp(32rem, 76svh, 38rem)" id="palabras" name="Diccionario">
-    {#snippet wall()}<div class="say"><h2>Mantén pulsada una palabra</h2><p>Su definición aparece sobre la página y sigues leyendo. Pruébalo aquí con <button class="link" onclick={() => show('adarga')}>adarga</button>.</p></div>{/snippet}
-    <div class="lee"><div class="abierto"><div class="quijote" {@attach demo}>{#each [text.slice(0, 18), text.slice(18)] as half}<p>{#each half as t}{@const w = t.replace(/[.,]/g, '')}{#if D[w]}<span role="button" tabindex="0" onclick={() => show(w)} onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(w) } }}>{w}</span>{t.slice(w.length)}{:else}{t}{/if}{' '}{/each}</p>{/each}</div></div><span class="hide g"><Objeto name="taza" /></span><span class="hide g"><Objeto name="globo" size={1.3} /></span></div>
-  </Balda></div>
-
-  <div data-celda="4" style="--x:{PATH[4][0]};--y:{PATH[4][1]}"><Balda h="clamp(32rem, 76svh, 38rem)" id="amigos" name="Tus amigos">
-    {#snippet wall()}<div class="say"><h2>Lean juntos, sin que te cuenten el final</h2><p>Ves por dónde va cada quien. Lo que alguien comenta de una parte a la que no has llegado queda tapado hasta que llegas, o hasta que quieras mirar.</p></div>{/snippet}
-    <div class="pals">{#each [['Ana', 0, 62], ['Beto', 2, 35], ['Inés', 3, 88]] as [name, color, p], i}<div class="pal"><Marco user={{ name, color }} size={i ? 104 : 132} /><span class="bar"><i style:width="{p}%"></i></span><b class="num">{name}, {p} %</b></div>{/each}
-      <button class={['nota', { unveiled }]} onclick={() => unveiled = !unveiled} aria-pressed={unveiled}><b>Ana comentó en el 62 %</b><span class="q">«Nunca mires dos veces a la misma ventana del castillo.»</span><span class="link">{unveiled ? 'Volver a tapar' : 'Mostrar igualmente'}</span></button></div>
-  </Balda></div>
-
-  <div data-celda="5" style="--x:{PATH[5][0]};--y:{PATH[5][1]}"><section class="cajon" id="actividad" data-balda="Tu año"><div class="mid"><h2 class="xl">Cada día que lees deja una marca</h2><p>Mientras más lees, más intenso su color. Toca un día para verlo.</p></div><div class="cal"><Activity title="Un año de ejemplo" days={sample} /></div></section></div>
-
-  <div data-celda="6" style="--x:{PATH[6][0]};--y:{PATH[6][1]}"><Balda h="clamp(31rem, 82svh, 42rem)" id="abajo" name="La última repisa">
-    {#snippet wall()}<div class="say fin"><h2>Aquí abajo hay sitio para tus libros</h2><p>El gato ya encontró el suyo.</p><a class="btn main" href="#/crear">Armar mi biblioteca</a></div>{/snippet}
-    <div class="ultima"><Objeto name="gato" size={1.35} /><span class="hide">{#each row(20, 27) as b, i}<Lomo book={b} tag="span" last={i === 6} />{/each}</span><Objeto name="planta" size={1.15} /></div>
-  </Balda></div>
-  {#each HUECOS as [x, y, a, b, thing]}<div class="relleno" aria-hidden="true" inert style="--x:{x};--y:{y}"><Balda><div class="fondos">{#each row(a, b) as t, i}<Lomo book={t} tag="span" />{/each}<Objeto name={thing} /></div></Balda></div>{/each}
-  </Recorrido>
-  <div class="zocalo"></div>
+  <nav aria-label="Repisas">{#each STOPS as [, n], i}<button style:--k={i} aria-current={at === i ? 'true' : undefined} onclick={() => go(i)}><span>{n}</span></button>{/each}</nav>
+  {#if hint && ready && at === 0}<p class="pista">Toca cualquier libro para sacarlo</p>{/if}
+  {#if over && !held}<span class="etq" style:left="{mouse.x}px" style:top="{mouse.y}px">{({ gato: 'Gato', planta: 'Planta', globo: 'Globo', lampara: dark ? 'Encender el día' : 'Apagar la luz', nnn: 'nnn' })[over] ?? over}</span>{/if}
+  {#if said}<p class="dice" role="status">{said}</p>{/if}
+  {#if held}<div class="ficha" role="status"><b>{held.title}</b><span>{held.author}</span>{#if held.line}<q>{held.line}</q>{/if}<span class="row wrap"><button class="pill solid" onclick={() => T3.back()}>Devolver al estante</button><small>Arrástralo para girarlo</small></span></div>{/if}
+  <button class="mov" onclick={() => chooseMotion(!moving)}>{moving ? 'Quitar animaciones' : 'Activar animaciones'}</button>
 </div>
 {#if card}{#key card}<WordCard {...card} onclose={() => card = null} />{/key}{/if}
 <style>
-  .land { background: var(--w3); color: var(--ink); transition: --bg .8s var(--out), --ink .8s var(--out), --w1 .8s var(--out), --w2 .8s var(--out), --w3 .8s var(--out); }
-  .land { --cabeza: calc(4rem + env(safe-area-inset-top)); } .fondos { display: flex; align-items: flex-end; gap: 3px; height: min(20rem, 46svh); width: 100%; } .fondos :global(svg:last-child) { margin-left: auto; }
-  .activar { margin-left: auto; min-height: 2.1rem; padding: .2rem 1rem; border-radius: .3rem; background: var(--cream); color: #38260b; font-weight: 650; font-size: .95rem; }
-  .top { position: sticky; top: 0; height: var(--cabeza); z-index: 4; display: flex; justify-content: space-between; align-items: center; min-height: 4rem; padding: calc(.5rem + env(safe-area-inset-top)) calc(var(--post) + clamp(.9rem, 3.2vw, 3rem)) .5rem; color: var(--cream); background: linear-gradient(rgb(255 240 210 / .28), transparent 4px calc(100% - 5px), rgb(20 8 2 / .45)), var(--grain), var(--w2); --v1: #f4dc9c; --v2: #f4dc9c; --v3: #f4dc9c; } .top .btn { background: var(--cream); color: #38260b; min-height: 2.5rem; }
-  .hero { padding-top: clamp(2.4rem, 9svh, 6.5rem); display: grid; gap: 1.3rem; max-width: 46rem; } .hero h1 { font-size: clamp(2.7rem, 1.2rem + 4.9vw, 5.6rem); line-height: 1; } .hero p { font-size: 1.2rem; max-width: 40ch; }
-  .stand { display: flex; align-items: flex-end; justify-content: flex-end; gap: clamp(1rem, 4vw, 3.6rem); width: 100%; } .stand > .hide { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 14rem; margin-right: auto; } .nnn :global(svg) { width: clamp(11.5rem, 25vw, 23rem) !important; } .lamp :global(svg) { width: clamp(7rem, 17vw, 15.5rem) !important; }
-  .say { padding-top: clamp(2.2rem, 6svh, 4.2rem); display: grid; gap: 1.1rem; max-width: 40rem; justify-items: start; font-size: 1.13rem; } .say h2, .xl { font-size: clamp(2rem, 1.2rem + 2.7vw, 3.5rem); line-height: 1.06; } .say p { max-width: 54ch; }
-  .devs { display: flex; align-items: flex-end; justify-content: flex-end; gap: clamp(.8rem, 3vw, 2.6rem); width: 100%; } .dev { position: relative; background: #211c1a; padding: .5rem; border-radius: .9rem; box-shadow: .4rem 0 1rem -.2rem rgb(20 8 2 / .5); } .scr { display: grid; align-content: start; gap: .5rem; padding: .6rem; height: 100%; background: var(--surface); border-radius: .5rem; }
-  .cel { width: clamp(5.6rem, 11vw, 8.2rem); aspect-ratio: 1 / 2; } .cel .scr { grid-template-columns: 1fr 1fr; } .pc { width: clamp(11rem, 36vw, 27rem); aspect-ratio: 1.62; border-radius: .9rem .9rem 0 0; } .pc .scr { grid-template-columns: repeat(4, 1fr); } .pc i { position: absolute; inset: 100% -7% auto; height: .7rem; background: #8f8780; border-radius: 0 0 .7rem .7rem; } .pc { margin-bottom: .7rem; margin-inline: 1rem; } .tab { width: clamp(6rem, 15vw, 11.5rem); aspect-ratio: 3 / 4; } .tab .scr { grid-template-columns: 1fr 1fr; }
-  .opts { display: flex; gap: .4rem; flex-wrap: wrap; } .opts button { padding: .5rem 1.1rem; min-height: 2.75rem; border-radius: var(--page); background: var(--sunk); font-weight: 650; transition: background-color .2s, color .2s, transform .16s var(--out); } .opts button:active { transform: scale(.97); } .opts [aria-pressed=true] { background: var(--ribbon); color: var(--on-ribbon); }
-  .ano { display: flex; align-items: flex-end; gap: 2px; width: 100%; height: 14.5rem; } .arena { margin-right: clamp(.8rem, 2.4vw, 2.2rem); } .arena :global(svg) { width: clamp(4.4rem, 8vw, 7rem) !important; } .sp { display: flex; align-items: flex-end; height: 100%; flex: 0 1 2.35rem; min-width: 3px; } .sp :global(.spine) { flex: 1; min-width: 0; }
-  .lee { display: flex; align-items: flex-end; gap: 2.4rem; width: 100%; } .abierto { flex: 0 1 46rem; position: relative; padding: clamp(1.3rem, 3vw, 2.4rem) clamp(1.2rem, 3.4vw, 2.8rem); background: linear-gradient(to right, transparent 46%, rgb(60 30 10 / .16) 50%, transparent 55%), #fbf3e2; color: #2e241a; border-radius: .3rem .3rem 0 0; box-shadow: 0 -.35rem 0 -.1rem #e6d9bd, 0 0 0 .4rem #8e2f2a, .5rem 0 1.2rem rgb(20 8 2 / .4); margin: 0 .4rem .4rem; } .quijote { font: 400 clamp(1.05rem, .85rem + .75vw, 1.5rem) / 1.6 var(--read); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 4.4rem); user-select: none; -webkit-user-select: none; touch-action: pan-y; } .quijote [role=button] { cursor: pointer; background: #f3d98b; border-radius: .15em; padding: 0 .1em; } .g { padding-bottom: .1rem; }
-  .pals { display: flex; align-items: flex-end; gap: clamp(1rem, 3vw, 2.6rem); width: 100%; } .pal { display: grid; gap: .4rem; justify-items: center; padding-bottom: .7rem; font-size: .95rem; } .bar { width: 100%; height: .45rem; border-radius: .2rem; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--ribbon); }
-  .nota { margin-left: auto; margin-bottom: 1.1rem; width: min(23rem, 100%); display: grid; gap: .5rem; padding: 1.2rem 1.4rem; background: #fbf3e2; color: #2e241a; border-radius: .2rem; box-shadow: 0 .6rem 1.2rem -.4rem rgb(20 8 2 / .6); rotate: -1.4deg; } .q { font: italic 400 1.15rem / 1.4 var(--read); filter: blur(7px); transition: filter .35s var(--out); } .unveiled .q { filter: none; }
-  .mid { display: grid; gap: .9rem; font-size: 1.13rem; margin-bottom: 2.4rem !important; } .cal { min-width: 0; }
-  .ultima { display: flex; align-items: flex-end; gap: clamp(1.2rem, 4vw, 3.6rem); width: 100%; justify-content: space-between; } .ultima > .hide { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 13rem; }
-  .zocalo { height: 4.5rem; background: linear-gradient(rgb(20 8 2 / .5), transparent 40%), var(--grain), var(--w2); }
-  /* Pantallas bajitas: todo más junto, para que cada repisa siga cabiendo entera */
-  @media (max-height: 840px) {
-    .hero { padding-top: 1.5rem; gap: .9rem; } .hero h1 { font-size: clamp(2.3rem, 1rem + 3.6vw, 4rem); } .hero p { font-size: 1.05rem; } .say { padding-top: 1.4rem; gap: .7rem; font-size: 1rem; } .say h2, .xl { font-size: clamp(1.7rem, 1rem + 1.9vw, 2.5rem); }
-    .stand > .hide, .ultima > .hide { height: 11rem; } .nnn :global(svg) { width: clamp(9rem, 20vw, 16rem) !important; } .lamp :global(svg) { width: clamp(5.5rem, 12vw, 10.5rem) !important; } .ano { height: 11rem; } .arena :global(svg) { width: clamp(3.6rem, 6vw, 5.4rem) !important; }
-    .pc { width: clamp(9rem, 27vw, 21rem); } .cel { width: clamp(4.4rem, 8vw, 6.4rem); } .tab { width: clamp(5rem, 11vw, 9rem); } .abierto { padding-block: 1.1rem; } .quijote { font-size: clamp(.95rem, .8rem + .5vw, 1.2rem); line-height: 1.5; } .nota { padding: .8rem 1.1rem; } .mid { margin-bottom: 1.2rem !important; font-size: 1rem; }
+  .land { --tx: #2b0b22; --fondo: #ffc6d3; --bt: #2b0b22; --bf: #ffc6d3; position: relative; background: var(--fondo); color: var(--tx); transition: color .6s, background-color .6s; overflow-x: clip; } .dark { --tx: #ffe9d2; --fondo: #210a24; --bt: #ffc53d; --bf: #2b0b22; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; touch-action: pan-y; opacity: 0; transition: opacity .5s; user-select: none; } .ready canvas { opacity: 1; } .hot { cursor: pointer; } .held { cursor: grab; touch-action: none; } .held:active { cursor: grabbing; }
+  header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: calc(1.1rem + env(safe-area-inset-top)) clamp(1.2rem, 4vw, 3.4rem) 0; pointer-events: none; --v1: #ef4a2d; --v2: #2f55e8; --v3: #0f7a55; } header > * { pointer-events: auto; } header > a { padding: .55rem 1.2rem .75rem; border-radius: 5rem; background: #fff6ec; color: #2b0b22; --v1: #ef4a2d; --v2: #2f55e8; --v3: #0f7a55; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .4rem 1.4rem; border-radius: 5rem; font-weight: 700; text-decoration: none; background: #fff6ec; color: #2b0b22; transition: transform .35s var(--spring), background-color .2s; } .pill.solid { background: var(--bt); color: var(--bf); } .pill.big { min-height: 3.6rem; padding-inline: 1.9rem; font-size: 1.12rem; } .pill:active { transform: scale(.94); } .ico { padding: 0; width: 2.9rem; } @media (hover: hover) { .pill:hover { transform: translateY(-3px) rotate(-1.2deg); } }
+  .stop { position: fixed; z-index: 2; inset: 0; display: grid; align-items: center; padding: 6rem clamp(1.2rem, 4vw, 3.4rem) 5rem; pointer-events: none; opacity: var(--o); visibility: hidden; } .stop.on { visibility: visible; }
+  /* Mientras carga, cada panel se dibuja una vez casi transparente: así el primer vuelo no da un tirón */
+  .tibia .stop:not(.on) { visibility: visible; opacity: .004; } .tibia .stop:not(.on) .in { transform: rotate(-2deg); }
+  .in { display: grid; gap: 1.3rem; justify-items: start; width: min(37vw, 33rem); padding: clamp(1.5rem, 2.4vw, 2.4rem); border-radius: 2rem; background: var(--c); color: var(--k); transform: translateY(calc(var(--d) * -34vh)) rotate(calc(var(--d) * -5deg)); font-size: 1.14rem; line-height: 1.45; } .on .in > :global(*) { pointer-events: auto; }
+  .in h2 { font-size: clamp(2.3rem, 4.1vw, 4.1rem); line-height: .94; letter-spacing: -.045em; }
+  .s0 .in, .s6 .in { background: none; padding: 0; color: var(--tx); width: min(43vw, 46rem); --c: none; } .s0 h1, .xl { font-size: clamp(3.2rem, 6.3vw, 8rem) !important; line-height: .86 !important; letter-spacing: -.055em !important; } .s0 p, .s6 p { font-size: 1.28rem; max-width: 30ch; }
+  .s1 { --c: #ffc53d; --k: #2b0b22; } .s2 { --c: #2f55e8; --k: #fff3e2; --bt: #ffc53d; --bf: #2b0b22; } .s3 { --c: #fff1dc; --k: #2b0b22; } .s4 { --c: #0f7a55; --k: #fff3e2; } .s5 { --c: #6b1d4e; --k: #ffe3ea; } .s1, .s3 { --bt: #2b0b22; --bf: #fff3e2; }
+  .desliza { width: 100%; display: grid; gap: .6rem; font-weight: 600; } .desliza input { --ribbon: #ffc53d; --line: rgb(255 255 255 / .28); --surface: #2f55e8; height: 3.2rem; } .num { font-variant-numeric: tabular-nums; }
+  .quijote { font: 400 clamp(1.1rem, 1.5vw, 1.35rem) / 1.55 var(--read); user-select: none; -webkit-user-select: none; touch-action: pan-y; } .quijote [role=button] { cursor: pointer; background: #ffc53d; border-radius: .3em; padding: .05em .25em; }
+  .nota { display: grid; gap: .5rem; width: 100%; padding: 1.1rem 1.3rem; background: #fff1dc; color: #2b0b22; border-radius: 1.2rem; transition: transform .35s var(--spring); } .nota:active { transform: scale(.97); } .q { font: italic 400 1.15rem / 1.4 var(--read); filter: blur(7px); transition: filter .4s var(--out); } .unveiled .q { filter: none; } .nota > :last-child { font-weight: 700; font-size: .95rem; }
+  /* La navegación es una fila de lomos: el de donde estás sobresale */
+  nav { position: fixed; z-index: 5; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); translate: -50%; display: flex; align-items: flex-end; gap: 3px; padding: 0 .6rem .5rem; } nav::after { content: ''; position: absolute; inset: auto 0 0; height: .5rem; border-radius: 1rem; background: #2b0b22; } .dark nav::after { background: #ef4a2d; }
+  nav button { position: relative; width: 1.7rem; height: 2.5rem; border-radius: .3rem .3rem 0 0; background: #ef4a2d; transform-origin: 50% 100%; transition: height .45s var(--spring); } nav button:nth-child(2) { background: #ffc53d; } nav button:nth-child(3) { background: #2f55e8; } nav button:nth-child(4) { background: #fff1dc; } nav button:nth-child(5) { background: #0f7a55; } nav button:nth-child(6) { background: #6b1d4e; } nav button:nth-child(7) { background: #ff7a2f; } nav button[aria-current] { height: 3.8rem; } nav button::after { content: ''; position: absolute; inset: -.6rem -2px 0; }
+  nav span { position: absolute; left: 50%; bottom: calc(100% + .5rem); translate: -50%; padding: .25rem .8rem; border-radius: 2rem; background: #2b0b22; color: #fff3e2; font-size: .88rem; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; } nav button:focus-visible span { opacity: 1; } @media (hover: hover) { nav button:hover { height: 3.3rem; } nav button:hover span { opacity: 1; } }
+  .etq { position: fixed; z-index: 6; translate: 1rem -2.6rem; padding: .3rem .9rem; border-radius: 2rem; background: #2b0b22; color: #fff3e2; font-weight: 700; font-size: .95rem; pointer-events: none; white-space: nowrap; }
+  .dice, .pista { position: fixed; z-index: 6; right: clamp(1.2rem, 4vw, 3.4rem); bottom: 1.6rem; padding: .7rem 1.3rem; border-radius: 2rem; background: #fff6ec; color: #2b0b22; font-weight: 700; pointer-events: none; animation: sube .5s var(--spring); } .dice { bottom: 5.4rem; } @keyframes sube { from { transform: translateY(1.5rem); opacity: 0; } }
+  .ficha { position: fixed; z-index: 7; right: clamp(1.2rem, 4vw, 3.4rem); bottom: 6rem; width: min(22rem, calc(100vw - 2.4rem)); display: grid; gap: .35rem; padding: 1.4rem 1.5rem; border-radius: 1.6rem; background: #fff6ec; color: #2b0b22; animation: sube .5s var(--spring); } .ficha b { font: 800 1.9rem / 1 var(--display); letter-spacing: -.04em; } .ficha q { font: italic 400 1.1rem / 1.4 var(--read); margin: .5rem 0; } .ficha .row { margin-top: .6rem; } .ficha .solid { --bt: #ef4a2d; --bf: #2b0b22; }
+  .mov { position: fixed; z-index: 5; left: clamp(1.2rem, 4vw, 3.4rem); bottom: 1.5rem; font-size: .88rem; font-weight: 600; min-height: 2.3rem; padding: .2rem 1rem; border-radius: 3rem; background: #fff6ec; color: #2b0b22; }
+  .plain .in { box-shadow: 0 0 0 100vmax var(--c); }
+  @media (max-width: 859px), (max-aspect-ratio: 4/5) {
+    .stop { align-items: start; padding: calc(5rem + env(safe-area-inset-top)) 1rem 0; } .in { width: 100%; padding: 1.3rem 1.4rem; gap: .85rem; font-size: 1.02rem; line-height: 1.38; border-radius: 1.6rem; } .in h2 { font-size: clamp(1.9rem, 9vw, 2.7rem); } .s0 .in, .s6 .in { width: 100%; padding: 0 .3rem; } .s0 h1, .xl { font-size: clamp(3.1rem, 16vw, 5.4rem) !important; } .s0 p, .s6 p { font-size: 1.08rem; } .pill.big { min-height: 3.1rem; padding-inline: 1.4rem; font-size: 1rem; } .quijote { font-size: 1.02rem; line-height: 1.5; }
+    .mov { position: absolute; bottom: auto; top: calc(100svh - 7rem); left: 0; right: 0; text-align: center; display: none; } .s6.on ~ .mov { display: block; position: fixed; width: max-content; margin-inline: auto; } .pista { right: 50%; translate: 50%; bottom: 5.6rem; white-space: nowrap; font-size: .92rem; padding: .5rem 1.1rem; } .ficha { left: 1.2rem; bottom: 5.6rem; width: auto; } .etq { display: none; }
   }
-  @media (min-width: 860px) and (max-height: 640px) { .hero { padding-top: .7rem; } .stand > .hide { height: 9rem; } .lamp :global(svg) { width: 7rem !important; } .say { padding-top: .8rem; } .pc { width: 17rem; } .cel { width: 5rem; } .tab { width: 7rem; } }
-  @media (max-width: 859px) and (max-height: 680px) { .nota { padding: .6rem .9rem; gap: .25rem; } .pals { row-gap: .6rem; } .pal :global(.m) { --s: min(19vw, 70px) !important; } .say h2, .xl { font-size: 1.55rem; } .say { font-size: .95rem; padding-top: 1rem; } .q { font-size: 1rem; } }
-  @media (max-width: 859px) {
-    .hide { display: none !important; } .stand { justify-content: space-between; gap: .5rem; } .hero { padding-top: 2.2rem; } .hero p { font-size: 1.08rem; }
-    .dev { padding: .3rem; border-radius: .6rem; } .scr { padding: .35rem; gap: .3rem; border-radius: .35rem; } .pc { margin-inline: .4rem; } .cel { order: -1; } .cel .scr, .tab .scr { grid-template-columns: 1fr 1fr; }
-    .pals { flex-wrap: wrap; justify-content: space-between; gap: 1rem .8rem; } .pal { flex: 1; min-width: 0; font-size: .84rem; } .pal :global(.m) { --s: min(26vw, 104px) !important; } .nota { order: -1; margin: 0 auto .4rem; } .quijote { display: block; } .quijote p { display: inline; } .abierto { background: #fbf3e2; }
-    .ultima :global(svg) { width: min(38vw, 10rem) !important; } .ultima :global(.planta) { width: min(26vw, 7rem) !important; }
-  }
+  @media (max-height: 640px) and (min-width: 860px) { .in { gap: .8rem; font-size: 1rem; } .in h2 { font-size: 2.3rem; } .s0 h1, .xl { font-size: 4.4rem !important; } }
 </style>

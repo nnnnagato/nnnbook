@@ -55,8 +55,8 @@
   {/if}
 </div>
 <style>
-  .yo { display: flex; align-items: flex-end; gap: clamp(1.2rem, 3.4vw, 3rem); width: 100%; padding-top: calc(1.6rem + env(safe-area-inset-top)); } .quien { flex: 1; min-width: 0; display: grid; gap: .8rem; align-self: center; } .quien h1 { font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.8rem); } .bio { max-width: 52ch; font-size: 1.08rem; }
-  .facts { display: flex; flex-wrap: wrap; gap: .5rem 2.2rem; } .facts span { color: var(--soft); } .facts b { display: block; font: 400 1.75rem / 1.15 var(--display); color: var(--ink); }
-  .mine { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; } .mine a { color: var(--cream); font-weight: 600; font-size: .95rem; text-decoration: none; padding: .35rem 0; text-shadow: 0 1px 2px rgb(20 8 2 / .6); } .mine a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .yo { display: flex; align-items: flex-end; gap: clamp(1.2rem, 3.4vw, 3rem); width: 100%; padding-top: calc(1.6rem + env(safe-area-inset-top)); } .quien { flex: 1; min-width: 0; display: grid; gap: .8rem; align-self: center; } .quien h1 { font-size: clamp(2.6rem, 1.3rem + 5vw, 6rem); } .bio { max-width: 52ch; font-size: 1.08rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: .5rem 2.2rem; } .facts span { color: var(--soft); } .facts b { display: block; font: 800 2.3rem / 1 var(--display); letter-spacing: -.04em; color: var(--ink); }
+  .mine { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; } .mine a { color: var(--cream); font-weight: 600; font-size: .95rem; text-decoration: none; padding: .35rem 0;  } .mine a:hover { text-decoration: underline; text-underline-offset: .25em; }
   .cajon { display: grid; gap: 3.5rem; } .cajon > * { width: 100%; min-width: 0; } .feed { max-width: 46rem; margin-inline: 0; } .feed h2 { margin-bottom: .8rem; } h3 { font-size: 1.5rem; }
   @media (max-width: 1099px) { .ob { display: none; } } @media (max-width: 599px) { .retrato :global(.m) { --s: 104px !important; } .facts { gap: .4rem 1.1rem; font-size: .84rem; } .facts b { font-size: 1.3rem; } }</style>

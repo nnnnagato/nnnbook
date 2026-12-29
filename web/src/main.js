@@ -1,5 +1,4 @@
-import '@fontsource/young-serif/latin-400.css'
-import '@fontsource-variable/figtree/index.css'
+import '@fontsource-variable/bricolage-grotesque/standard.css'
 import '@fontsource-variable/literata/index.css'
 import './app.css'
 import { mount } from 'svelte'

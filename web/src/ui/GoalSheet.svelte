@@ -36,4 +36,4 @@
     {#if S.stats?.sessions?.length}<div class="stack s"><h3>Lecturas de hoy</h3>{#each S.stats.sessions as s (s.id)}<div class="row"><span class="grow clip">{s.title ?? 'Sin libro'}</span><span class="num">{minutes(Math.max(60, s.seconds))}</span><button class="link small" onclick={() => drop(s)}>Quitar</button></div>{/each}</div>{/if}
   {/snippet}
 </Sheet>
-<style>.rem { align-items: flex-end; flex-wrap: wrap; } .big { font: 400 3.40rem / 1 var(--display); } .big span { font-size: 1.40rem; } .other input { width: 5.50rem !important; } .s { gap: .5rem; }</style>
+<style>.rem { align-items: flex-end; flex-wrap: wrap; } .big { font: 800 3.40rem / 1 var(--display); } .big span { font-size: 1.40rem; } .other input { width: 5.50rem !important; } .s { gap: .5rem; }</style>

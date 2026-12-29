@@ -1,6 +1,4 @@
 <script>
-  // Portada: un estante enorme. Al bajar, la cámara viaja de compartimento en compartimento (derecha, abajo, izquierda, diagonal, arriba)
-  // y cada uno es una tarjeta con algo que hacer. En cada cuadro solo cambia `transform`: nada se vuelve a pintar.
   import Logo from '../ui/Logo.svelte'
   import Lomo from '../ui/Lomo.svelte'
   import Cover from '../ui/Cover.svelte'
@@ -12,8 +10,8 @@
   import { booksInYear } from '../lib/shelf.js'
   import { plural } from '../lib/format.js'
   import { clamp, damper, gentle, llega, mix, ola, smooth, travel } from '../lib/motion.js'
+  import { isIOS } from '../lib/device.svelte.js'
   import { chooseMotion, moves } from '../lib/moving.svelte.js'
-  // Columna y fila de cada parada dentro del estante de 3 × 3
   const STOPS = [['inicio', 'Inicio', 0, 0], ['sync', 'En todas partes', 1, 0], ['meta', 'Tu meta', 1, 1], ['palabra', 'El lector', 0, 1], ['amigos', 'Tus amigos', 1, 2], ['anio', 'Tu año', 2, 2], ['perfil', 'Tu estante', 2, 1], ['empezar', 'Tu primer libro', 2, 0]]
   const N = STOPS.length
   let root, stage, mundo, step = $state(0), activa = $state.raw(0), todo = $state(false), zoom, viaja, card = $state(null)
@@ -34,22 +32,16 @@
     }
     const paint = () => {
       const [c, r] = pos, X = c => gap + c * (rw + gap) + rw / 2, Y = r => gap + r * (rh + gap) + rh / 2, z = Math.min(vw * .96 / W, (vh - 150) / H)
-      // Se aleja un poco según la velocidad: al arrancar y al llegar vuelve sola a su tamaño.
       const s = Math.exp(mix(Math.log(1 - .15 * gentle(vel / 1.25)), Math.log(z), far)), cx = mix(X(c), W / 2, far), cy = mix(Y(r), H / 2, far)
       mundo.style.transform = `translate3d(${vw / 2 - cx * s}px, ${vh / 2 + off - cy * s}px, 0) scale(${s})`; mundo.dataset.quieta = +(far === 0 && vel === 0)
-      // Lo que hay en cada tarjeta aparece y se acomoda poco a poco a medida que la cámara se acerca.
       parts.forEach((l, k) => { const d = Math.min(1, Math.hypot(c - STOPS[k][2], r - STOPS[k][3])) * (1 - far), cara = caras[k]; if (cara.d === d) return; cara.d = d; const o = Math.max(.004, 1 - smooth(d * 1.15)); cara.n.forEach(n => { n.style.opacity = o }); for (const [n, x, y] of l) n.style.transform = d ? `translate3d(${d * x * rw / 220}px, ${d * y * rh / 220}px, 0)` : 'none' })
       if (cual !== meta && Math.hypot(c - STOPS[meta][2], r - STOPS[meta][3]) < .55) step = cual = meta
-      // Activar los controles de la tarjeta cuesta un instante: se hace al llegar, no a mitad del viaje.
       if (vel < .06 && activa !== cual) activa = cual
     }
     const cam = damper(3.7, [0, 0], (v, u) => { pos = v; vel = u; paint() }), z = damper(5, [0], v => { far = v[0]; paint() }); zoom = v => z.to([v], still)
-    // La página solo dice hacia dónde se quiere ir; la cámara va sola hasta esa tarjeta, siempre a un ritmo tranquilo.
-    // Basta un gesto pequeño, y nunca regresa a la anterior si no se sube.
     let antes = scrollY, solo = false, dedo = false, calma = 0
     const lugar = () => { const r = root.getBoundingClientRect(), span = r.height - vh; return { p: -r.top / span * (N - 1), y: k => scrollY + r.top + span * k / (N - 1) } }
     const ve = (k, now) => { meta = clamp(k, 0, N - 1); const [, , c, r] = STOPS[meta], de = cam.now; cam.tope = Math.max(1.2, Math.hypot(c - de[0], r - de[1]) * .75); cam.to([c, r], now === true || still) }
-    // Al terminar el gesto, la página se pone a la altura de la tarjeta elegida (no se ve: la escena está fija).
     const cuadra = () => { const { p, y } = lugar(); if (dedo || solo || p <= 0 || p >= N - 1 || Math.abs(p - meta) < .004) return; solo = true; travel(y(meta), 420, corte => { solo = false; if (corte) luego() }) }
     const luego = () => { clearTimeout(calma); calma = setTimeout(cuadra, 170) }
     viaja = k => { ve(k); solo = true; travel(lugar().y(k), 420, corte => { solo = false; if (corte) luego() }) }
@@ -60,7 +52,6 @@
       const p = clamp(lugar().p, 0, N - 1); ve(baja ? Math.ceil(p - .02) : Math.floor(p + .02)); luego()
     }
     const toca = e => { dedo = e.touches.length > 0; if (!dedo) luego() }, DEDO = ['touchstart', 'touchend', 'touchcancel']; for (const n of DEDO) addEventListener(n, toca, { passive: true })
-    // Se abre con el estante entero y se acerca a la primera tarjeta. De paso queda todo dibujado antes de empezar a bajar.
     let abre = 0; const intro = !still && scrollY < 40; if (intro) z.to([1], true); measure()
     const entra = () => { root.dataset.listo = ''; if (intro) abre = setTimeout(() => { if (!todo) z.to([0]) }, 650) }
     const espera = setTimeout(entra, intro ? 380 : 0); const ro = new ResizeObserver(measure); ro.observe(stage); addEventListener('scroll', scroll, { passive: true })
@@ -69,9 +60,7 @@
   const mapa = v => { todo = v; zoom(v ? 1 : 0) }
   const go = k => { if (todo) mapa(false); viaja(k) }
 
-  // Inicio: sacar un libro
   let out = $state(null)
-  // En todas partes: arrastrar un libro a cualquier dispositivo
   const NUEVOS = [CLASICOS[2], CLASICOS[7], CLASICOS[6], CLASICOS[0]]
   let sent = $state(0), drag = $state(null), over = $state(-1), dev
   const suelta = () => { if (sent < NUEVOS.length) sent++; drag = null; over = -1 }
@@ -83,16 +72,13 @@
   }
   let hecho = false
   const pulsa = () => { if (hecho) { hecho = false; return } suelta() }
-  // Meta
   let mins = $state(20); const year = $derived(booksInYear(mins))
-  // Lector
   const PAPEL = [['Crema', '#fffbe8', '#3a2a22'], ['Salvia', '#dbe8bd', '#23382d'], ['Lila', '#e6dcfa', '#34264f'], ['Noche', '#23382d', '#f3ecd0']]
   let papel = $state(0), letra = $state(100)
   const D = { hidalgo: ['Persona de la nobleza más baja de Castilla, con linaje pero a menudo sin fortuna.', 'Sustantivo'], astillero: ['Percha donde se colgaban las lanzas en las casas nobles.', 'Sustantivo'], adarga: ['Escudo de cuero, de forma ovalada o de corazón.', 'Sustantivo'], rocín: ['Caballo de mala raza, flaco y de poca altura.', 'Sustantivo'] }
   const show = w => { const k = w.toLowerCase(), d = D[k]; card = { word: k, entry: { word: k, senses: d ? [{ pos: d[1], text: d[0] }] : [{ text: 'Dentro de la app verás aquí su definición. En esta muestra prueba con hidalgo, adarga o rocín.' }] } } }
   const demo = el => longPress(el, (x, y) => { const h = wordAt(document, x, y); if (!h) return false; getSelection()?.removeAllRanges(); show(h.word) }).destroy
   const words = 'En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor.'.split(' ')
-  // Amigos: una pila de tarjetas que se pasan con el dedo
   const NOTAS = [['Inés', 88, 'Drácula', '«Nunca mires dos veces a la misma ventana del castillo.»', true, 1], ['Tomás', 41, 'Moby Dick', '«Van cien páginas y ya quiero embarcarme.»', false, 2], ['Vera', 100, 'Emma', '«Lo terminé anoche. Cinco estrellas y mucho sueño.»', false, 3]]
   let top = $state(0), tiro = $state(0), sale = $state(0), abierta = $state(false)
   const pila = $derived([2, 1, 0].map(z => ({ z, id: top + z, d: NOTAS[(top + z) % 3] })))
@@ -102,17 +88,14 @@
     const mv = m => tiro = m.clientX - x0, up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); Math.abs(tiro) > 70 ? pasa(Math.sign(tiro)) : tiro = 0 }
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
   }
-  // Año: pintar días
   let dias = $state(Array.from({ length: 126 }, (_, i) => i * 7919 % 13 < 3 + i / 18 ? 1 + i * 31 % 3 : 0)), brocha = 0
   const leidos = $derived(dias.filter(Boolean).length), racha = $derived.by(() => { let m = 0, c = 0; for (const d of dias) { c = d ? c + 1 : 0; m = Math.max(m, c) } return m })
   const dia = e => { const i = document.elementFromPoint(e.clientX, e.clientY)?.dataset?.i; return i === undefined ? -1 : +i }
   const pinta = e => { const i = dia(e); if (i < 0) return; if (e.type === 'pointerdown') { brocha = dias[i] ? -1 : 3; e.currentTarget.setPointerCapture(e.pointerId) } if (brocha) { if (e.type === 'pointerdown') primero = [i, dias[i]]; dias[i] = brocha > 0 ? 3 : 0 } }
   let primero = null
   const nopinta = () => { if (primero) dias[primero[0]] = primero[1]; primero = null } // era un gesto para bajar
-  // Estante: separar los libros por estado
   let filtro = $state('todos'); const MIOS = LOMOS.slice(0, 18).map((b, i) => ({ ...b, k: i % 9 === 2 ? 'leyendo' : i % 3 === 1 ? 'porleer' : 'leidos' }))
   const FILTROS = [['todos', 'Todos'], ['leyendo', 'Leyendo'], ['leidos', 'Leídos'], ['porleer', 'Por leer']]
-  // Primer libro: la portada se dibuja mientras se escribe
   let titulo = $state(''), autoria = $state('')
   const CARTAS = [['EPUB, PDF y 13 más', 'Sube el archivo que ya tienes: también MOBI, AZW3, FB2, CBZ, Word, texto o Markdown.', 'tomos', .62], ['¿Lees en papel?', 'Busca el libro por su título y anota tus minutos a mano o con el cronómetro.', 'taza', 1.5], ['En el metro, sin señal', 'Lo que ya abriste se queda en tu dispositivo. Tu avance se junta cuando vuelve la conexión.', 'globo', 1.1], ['Que te lo lean', 'El lector lee en voz alta y va marcando por dónde va.', 'reloj', 1.1], ['Solo tú abres tus archivos', 'Tus amigos ven qué lees y tu avance. Si prefieres, lo ocultas en Ajustes.', 'cactus', 1.2], ['No cuesta nada', 'Tampoco pide correo ni tarjeta. Solo guarda bien tu contraseña: todavía no se puede recuperar.', 'planta', 1]]
   let vuelta = $state(-1)
@@ -149,7 +132,7 @@
   </div></section>
 
   <section class="mas"><h2>Lo demás, en tarjetas</h2><p>Toca una para darle la vuelta.</p><div class="cartas">{#each CARTAS as [t, x, o, z], i}<button class={['carta', 't' + (i % 5 + 1), { vuelta: vuelta === i }]} aria-expanded={vuelta === i} onclick={() => vuelta = vuelta === i ? -1 : i} {@attach llega(['izquierda', 'abajo', 'derecha'][i % 3])}><span class="cara"><b>{t}</b><span class="ob"><Objeto name={o} size={z} /></span></span><span class="dorso" aria-hidden={vuelta !== i}>{x}</span></button>{/each}</div></section>
-  <section class="cierre"><div {@attach llega('izquierda')}><h2>Hay sitio para tus libros</h2><p>En la web, en tu PC y en tu celular.</p><a class="btn luz" href="#/crear">Armar mi estante</a></div><div class="canto" aria-hidden="true" {@attach ola} {@attach llega('derecha')}>{#each LOMOS.slice(8, 24) as b (b.title)}<Lomo book={b} tag="span" />{/each}</div></section>
+  <section class="cierre"><div {@attach llega('izquierda')}><h2>Hay sitio para tus libros</h2><p>En tu iPhone, en tu PC y en cualquier navegador.</p><div class="row wrap"><a class="btn luz" href="#/crear">Armar mi estante</a><a class="btn oscuro" href="#/instalar">{isIOS ? 'Instalar en mi iPhone' : 'Instalar la app'}</a></div></div><div class="canto" aria-hidden="true" {@attach ola} {@attach llega('derecha')}>{#each LOMOS.slice(8, 24) as b (b.title)}<Lomo book={b} tag="span" />{/each}</div></section>
   <footer><Logo h={26} /><button class="link" onclick={() => chooseMotion(!moving)}>{moving ? 'Quitar animaciones' : 'Activar animaciones'}</button></footer>
 </div>
 {#if card}{#key card}<WordCard {...card} onclose={() => card = null} />{/key}{/if}
@@ -180,7 +163,7 @@
   .cierre { background: #2f6b4f; color: #fff3c9; border-bottom: 1.1rem solid #7a4a35; display: grid; grid-template-columns: 1fr 1.3fr; gap: 3rem; align-items: end; padding: 0 var(--gutter); overflow: clip; } .cierre > :first-child { display: grid; justify-items: start; gap: 1.1rem; padding-block: 5rem; } .canto { display: flex; align-items: flex-end; gap: 4px; height: 19rem; } footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 2rem var(--gutter); background: #3d221a; color: #ffe9c9; --v1: #ff9fb4; --v2: #cfe3a0; --v3: #ffd457; }
   @media (max-width: 859px) { .cuarto { grid-template: auto minmax(0, 1fr) / 1fr; gap: 1.1rem; padding: 1.4rem 1.2rem; } .dice { gap: .75rem; align-self: start; width: 100%; } h1 { font-size: clamp(2.5rem, 12.4vw, 4rem); } h2 { font-size: clamp(1.75rem, 8vw, 2.8rem); } .dice p { font-size: 1rem; } .dice .btn, .juego .btn { min-height: 2.7rem; padding-inline: 1rem; } .hoja { padding-bottom: 2.8rem; } .fila { flex-basis: 9.5rem; min-height: 7rem; } .abre { padding: .8rem; gap: .9rem; grid-template-columns: 4.6rem 1fr; } q { font-size: 1rem; }
     .alto { height: 62px; padding: 0 14px; gap: .8rem; } .ent { margin-left: auto; } .plano { top: auto; bottom: 0; left: 0; right: 0; translate: none; justify-content: center; height: 62px; background: #7a4a35; } .aparatos { flex-direction: column; align-items: stretch; } .origen { flex: 1; align-self: center; } .nuevo { width: min(7.5rem, 17vh); } .tres { flex: none; height: auto; gap: .5rem; } .cel .pant { width: 20vw; } .web .pant { width: 23vw; border-top-width: 1rem; } .pc .pant { width: 34vw; border-bottom-width: .9rem; } .pant { padding: .35rem; border-width: .35rem; border-radius: .8rem; } .pant { gap: .25rem !important; } .ap b { margin-top: .3rem; font-size: .9rem; }
-    .arena :global(svg) { width: 4.6rem !important; } .cuenta { gap: .9rem; } .monton { grid-template-columns: repeat(10, 1fr); grid-auto-rows: clamp(2.6rem, 8vh, 5rem); } .libro { justify-content: flex-start; } .pag { padding: 1.1rem 1.2rem; font-size: 1.12rem; border-left-width: .7rem; } .nota { padding: 1.2rem; gap: .7rem; } .pila { height: min(92%, 19rem); margin: 0 auto auto; } .cuadros { grid-template-columns: repeat(14, 1fr); gap: 4px; } .anio { justify-content: center; } .anio b { font-size: 1.6rem; margin-left: .5rem; } .anio p { font-size: 1rem; } .q-perfil { grid-template: minmax(0, 1fr) auto / 1fr; } .mios .tomo:nth-child(n + 10) { display: none; } .mios { max-height: 17rem; } .mandos { gap: .55rem; } .portada > div { width: min(62%, 26vh); }
+    .alto .btn { white-space: nowrap; padding-inline: 1.1rem; } .portada > div { width: min(100%, 13rem, 24vh); }    .arena :global(svg) { width: 4.6rem !important; } .cuenta { gap: .9rem; } .monton { grid-template-columns: repeat(10, 1fr); grid-auto-rows: clamp(2.6rem, 8vh, 5rem); } .libro { justify-content: flex-start; } .pag { padding: 1.1rem 1.2rem; font-size: 1.12rem; border-left-width: .7rem; } .nota { padding: 1.2rem; gap: .7rem; } .pila { height: min(92%, 19rem); margin: 0 auto auto; } .cuadros { grid-template-columns: repeat(14, 1fr); gap: 4px; } .anio { justify-content: center; } .anio b { font-size: 1.6rem; margin-left: .5rem; } .anio p { font-size: 1rem; } .q-perfil { grid-template: minmax(0, 1fr) auto / 1fr; } .mios .tomo:nth-child(n + 10) { display: none; } .mios { max-height: 17rem; } .mandos { gap: .55rem; } .portada > div { width: min(62%, 26vh); }
     .cartas { grid-template-columns: 1fr 1fr; gap: .7rem; } .carta { height: 15.5rem; border-radius: 1.3rem; } .cara { padding: 1rem 1rem 0; } .cara b { font-size: 1.3rem; } .ob :global(svg) { max-width: 7rem; max-height: 8rem; } .dorso { padding: 1rem; font-size: 1rem; } .cierre { grid-template-columns: 1fr; gap: 0; } .cierre > :first-child { padding-block: 3.5rem 2rem; } .canto { height: 12rem; } .canto > :global(:nth-child(n + 9)) { display: none; } }
   @media (max-height: 640px) and (min-width: 860px) { .cuarto { padding-block: 1.4rem; } h1 { font-size: 3.4rem; } h2 { font-size: 2.3rem; } }
 </style>

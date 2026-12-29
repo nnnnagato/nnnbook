@@ -1,5 +1,4 @@
 <script>
-  // Las tres «n». Con `value` son la meta del día: se llenan una tras otra al leer.
   import { N, STEP } from '../lib/tomo.js'
   let { size = 118, value = null, draw = false, label = '' } = $props()
   const part = i => value === null ? 1 : Math.max(0, Math.min(1, value * 3 - i))

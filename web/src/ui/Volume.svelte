@@ -1,5 +1,4 @@
 <script>
-  // Un libro de frente, con el canto de sus hojas: más grueso cuantas más páginas.
   import Cover from './Cover.svelte'
   let { book, eager = false } = $props()
   const t = $derived(Math.round(Math.max(4, Math.min(12, (book.pages ?? 260) / 60))))

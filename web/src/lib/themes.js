@@ -10,8 +10,6 @@ import dys from '@fontsource/opendyslexic/files/opendyslexic-latin-400-normal.wo
 import dysB from '@fontsource/opendyslexic/files/opendyslexic-latin-700-normal.woff2?url'
 import dysI from '@fontsource/opendyslexic/files/opendyslexic-latin-400-italic.woff2?url'
 
-// bg: el fondo pintado del mueble, ink: texto y acciones, ribbon: acento y actividad, mark: subrayado, honey: luz de lámpara,
-// wood: la madera (canto iluminado, frente, costado en sombra), cloth: la tela de los tres tomos del logo
 export const APP_THEMES = {
   roble: { name: 'Salvia', bg: '#f1f5e4', ink: '#23382d', ribbon: '#b52d53', mark: '#ffe08a', honey: '#f2b632', wood: ['#c98b62', '#7a4a35', '#3d221a'], cloth: ['#c7345a', '#2f6b4f', '#f2b632'], tints: ['#dbe8bd', '#ffd3c2', '#ffe59a', '#ddd2f5', '#c6e4e8'] },
   noche: { name: 'Noche', bg: '#16241d', ink: '#f0ecd4', ribbon: '#ff8fa9', mark: '#ffd76b', honey: '#f2b632', wood: ['#9a6a4e', '#5a3527', '#0f1813'], cloth: ['#ff7f9d', '#8fcfa4', '#f2b632'], tints: ['#2f6b4f', '#8a4a4a', '#8f6d24', '#64509a', '#2f6f7a'] },
@@ -59,9 +57,7 @@ export const appTheme = s => {
   if (s.theme === 'auto' || !APP_THEMES[s.theme]) return APP_THEMES[matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'roble']
   return APP_THEMES[s.theme]
 }
-/** Las variables de CSS de un tema: las usan la app entera y la lámpara de la portada. */
 export const themeVars = t => ({
-  // El color de cada tarjeta y compartimento
   ...Object.fromEntries((t.tints ?? APP_THEMES.roble.tints).map((c, i) => [`t${i + 1}`, isDark(t.bg) ? `color-mix(in oklab, ${t.bg}, ${c} 42%)` : c])),
   bg: t.bg, ink: t.ink, ribbon: t.ribbon, mark: t.mark, honey: t.honey, w1: t.wood[0], w2: t.wood[1], w3: t.wood[2], v1: t.cloth[0], v2: t.cloth[1], v3: t.cloth[2],
   'lift-by': isDark(t.bg) ? '7%' : '60%', 'on-ribbon': contrast('#ffffff', t.ribbon) > contrast('#111111', t.ribbon) ? '#fff' : '#111',

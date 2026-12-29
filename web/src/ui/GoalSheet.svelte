@@ -13,7 +13,6 @@
     if (!(m >= 1 && m <= 720 && y >= 1 && y <= 1000)) return toast('Revisa los números de tu meta', { error: true })
     saveMe({ goal_minutes: m, goal_books: y }); shut(); toast(`Tu meta: ${plural(m, 'minuto', 'minutos')} al día`)
   }
-  // Un recordatorio que funciona en cualquier dispositivo: un evento diario para tu calendario.
   let hour = $state('21:00')
   function remind() {
     const d = new Date(), p = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`

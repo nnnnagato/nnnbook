@@ -20,3 +20,5 @@ jobs:
       - run: node tests/e2e.mjs
         working-directory: web
         env: { BROWSER_CHANNEL: chrome }
+      - run: npx playwright-core install --with-deps webkit && node tests/ios.mjs
+        working-directory: web

@@ -4,6 +4,7 @@
   import { S, boot, settings, setTimer, bookById } from './lib/state.svelte.js'
   import { appTheme, faces, FONTS, isDark, themeVars } from './lib/themes.js'
   import { isNative, session } from './lib/api.js'
+  import { installed } from './lib/device.svelte.js'
   import { moves } from './lib/moving.svelte.js'
   import Nav from './ui/Nav.svelte'
   import Toasts from './ui/Toasts.svelte'
@@ -16,6 +17,7 @@
     ajustes: () => import('./pages/Settings.svelte'), avisos: () => import('./pages/Notifs.svelte'), palabras: () => import('./pages/Words.svelte'),
     diario: () => import('./pages/Diary.svelte'), citas: () => import('./pages/Quotes.svelte'), anio: () => import('./pages/Year.svelte'),
   }
+  const instalar = () => import('./pages/Install.svelte')
   const landing = () => import('./pages/Landing.svelte')
   const auth = () => import('./pages/Auth.svelte')
 
@@ -35,22 +37,20 @@
     document.querySelector('meta[name=theme-color]').content = t.bg
     let el = document.getElementById('app-font')
     if (!el) document.head.append(el = Object.assign(document.createElement('style'), { id: 'app-font' }))
-    // Declararlas no cuesta nada: el navegador solo descarga la que se usa.
     const css = ['bitter', 'dislexia', 'literata', 'atkinson'].map(faces).join('')
     if (el.textContent !== css) el.textContent = css
   })
 
   const page = $derived.by(() => {
-    if (!S.me) return isNative || route.now.page === 'entrar' || route.now.page === 'crear' ? auth : landing
+    if (route.now.page === 'instalar') return instalar
+    if (!S.me) return isNative || installed || route.now.page === 'entrar' || route.now.page === 'crear' ? auth : landing
     return pages[route.now.page] ?? pages['']
   })
-  // La pantalla y sus datos cambian en el mismo instante: la que se va no recibe los de la que llega.
   let loaded = $state.raw(new Map()), broken = $state(false)
   $effect(() => { const f = page; if (!untrack(() => loaded).has(f)) f().then(m => { loaded = new Map(loaded).set(f, m.default); broken = false }).catch(() => { broken = true }) })
   const C = $derived(loaded.get(page))
   const reading = $derived(S.me && route.now.page === 'leer')
   $effect(() => { if (S.me && ['entrar', 'crear'].includes(route.now.page)) go('') })
-  // Adelanta la carga de las pantallas más usadas para que cambiar sea inmediato.
   $effect(() => { if (S.me) (globalThis.requestIdleCallback ?? setTimeout)(() => { pages[''](); pages.biblioteca(); pages.libro(); pages.amigos(); pages.diario() }) })
 </script>
 

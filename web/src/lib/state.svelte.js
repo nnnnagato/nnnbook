@@ -92,10 +92,17 @@ const overlay = b => {
   for (const q of queue) if (q.path === `/books/${b.id}` && q.method === 'PATCH') out = { ...out, ...q.body }
   return out
 }
+// La copia local sigue a cada cambio: lo recién añadido también se ve al abrir sin conexión.
+let keeping
+const keepBooks = () => {
+  clearTimeout(keeping)
+  keeping = setTimeout(() => { if (S.me && session.token) kv.set('books', $state.snapshot(S.books)).catch(() => {}) }, 250)
+}
 const mergeBook = b => {
   b = overlay(b)
   const i = S.books.findIndex(x => x.id === b.id)
   if (i < 0) S.books.unshift(b); else S.books[i] = b
+  keepBooks()
 }
 
 // ---------- carga ----------
@@ -146,7 +153,7 @@ export async function enter({ token, me }) {
   connect()
   stock()
 }
-const wipe = async () => { queue = []; S.pending = 0; await Promise.all([kv.clear(), files.clear()]) }
+const wipe = async () => { clearTimeout(keeping); queue = []; S.pending = 0; await Promise.all([kv.clear(), files.clear()]) }
 const reset = () => {
   session.token = null
   sock?.close()
@@ -233,6 +240,7 @@ export async function addBook(data, file, cover) {
   }
   if (book.status === 'read') Object.assign(book, { progress: 1, finished_on: data.finished_on === undefined ? today() : data.finished_on })
   S.books.unshift(book)
+  keepBooks()
   enqueue({ method: 'POST', path: '/books', body: { id, day: today(), ...data } })
   if (cover) await setCover(id, cover)
   if (file) await attachFile(id, file)
@@ -274,6 +282,7 @@ export async function openFile(b) {
 export function removeBook(id) {
   const b = bookById(id)
   S.books = S.books.filter(x => x.id !== id)
+  keepBooks()
   if (b?.file_size) files.del(fileKey(b))
   return enqueue({ method: 'DELETE', path: `/books/${id}` })
 }

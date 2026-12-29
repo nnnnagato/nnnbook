@@ -1,5 +1,4 @@
 <script>
-  // Un compartimento del estante, plano: arriba el nombre y sus acciones, abajo las cosas apoyadas en la tabla.
   import { llega } from '../lib/motion.js'
   import { hash } from '../lib/format.js'
   let { name = '', level = 2, h = '', id, children, wall, plate, tone, class: cls = '' } = $props()

@@ -1,5 +1,4 @@
 <script>
-  // Tus amigos en el mueble: cada retrato, junto a lo que está leyendo.
   import Balda from './Balda.svelte'
   import Marco from './Marco.svelte'
   import Cover from './Cover.svelte'

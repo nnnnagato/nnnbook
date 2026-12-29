@@ -1,5 +1,4 @@
 <script>
-  // La escalera de biblioteca: enseña en qué repisa estás y te lleva a las demás.
   import { calm } from '../lib/motion.js'
   let { watch, at: given, onpick } = $props()
   let steps = $state([]), found = $state(0)

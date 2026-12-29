@@ -17,7 +17,6 @@
   const by = { recent: (a, b) => b.updated - a.updated || b.added - a.added, title: (a, b) => a.title.localeCompare(b.title, 'es'), author: (a, b) => a.author.localeCompare(b.author, 'es'), rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0), progress: (a, b) => b.progress - a.progress }
   const list = $derived(S.books.filter(b => (st === 'all' || (st === 'fav' ? b.fav : b.status === st)) && (!on || b.shelves?.includes(on)) && (!q || fold(b.title + ' ' + b.author).includes(fold(q)))).sort(by[sort]))
   $effect(() => { if (on && !shelves.some(s => s[0] === on)) on = '' })
-  // Sin filtros, cada estado tiene sus repisas; al buscar o filtrar, queda una sola lista.
   const plain = $derived(st === 'all' && !on && !q)
   const groups = $derived(plain ? ['reading', 'want', 'read', 'dropped'].map(k => [k, { reading: 'Leyendo ahora', want: 'Por leer', read: 'Leídos', dropped: 'Abandonados' }[k], list.filter(b => b.status === k)]).filter(g => g[2].length) : [[st, on || (q ? 'Resultados' : st === 'fav' ? 'Favoritos' : STATUS[st] ?? 'Todos'), list]])
   const views = [['shelf', 'library', 'Estante'], ['covers', 'image', 'Portadas'], ['list', 'list', 'Lista']]

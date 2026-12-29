@@ -59,7 +59,6 @@
     await new TextLayer({ textContentSource: p.streamTextContent(), container: text, viewport: p.getViewport({ scale }) }).render().catch(() => {})
   }
   function clear(i) { live.get(i)?.task?.cancel?.(); live.delete(i); pageEl(i)?.replaceChildren() }
-  // Solo existen en memoria las páginas cercanas: un PDF de mil páginas pesa lo mismo que uno de diez.
   $effect(() => {
     if (!sizes.length || !cssW || !box) return
     const keep = first ? null : where()

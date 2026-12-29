@@ -15,7 +15,6 @@
     start: mine ? 'empezaste' : 'empezó', fin: mine ? 'terminaste' : 'terminó', drop: mine ? 'dejaste' : 'dejó', want: mine ? 'quieres leer' : 'quiere leer', review: mine ? 'reseñaste' : 'reseñó', note: mine ? 'comentaste' : 'comentó',
     progress: `${mine ? 'avanzaste' : 'avanzó'} del ${pct(e.data.from)} al ${pct(e.data.to)} % de`, goal: `${mine ? 'cumpliste tu' : 'cumplió su'} meta: ${e.data.minutes} minutos`,
   }[e.kind])
-  // Un comentario más adelante de donde vas se tapa solo.
   const ahead = $derived(e.kind === 'note' && e.my_progress != null && e.my_progress < 1 && e.at > e.my_progress + .01)
   let shown = $state(false), liked = $state(false), likes = $state(0), open = $state(false), list = $state(null), text = $state(''), n = $state(0)
   $effect(() => { liked = e.liked; likes = e.likes; n = e.replies })

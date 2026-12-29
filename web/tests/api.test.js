@@ -147,7 +147,6 @@ test('mudanza: la biblioteca de un PC pasa a otra cuenta sin perder ni duplicar 
     await gil('PUT', `/books/${a.id}/file?name=r.txt`, new Blob(['El murciélago veloz']), true); await gil('PATCH', `/books/${a.id}`, { progress: .42, location: 'aqui', day: day() }); await gil('PUT', `/books/${a.id}/cover`, new Blob([png]), true)
     await gil('POST', `/books/${a.id}/notes`, { id: id(), body: 'Capítulo 7', quote: 'Toco tu boca', private: true, progress: .1 }); await gil('POST', '/words', { word: 'glíglico', definition: 'Idioma inventado' })
     for (const [d, s] of [[-500, 900], [-3, 600], [0, 300]]) await gil('PUT', `/reading/${id()}`, { book_id: a.id, day: day(d), seconds: s }); await gil('PUT', `/reading/${id()}`, { day: day(-3), seconds: 120 })
-    // En el destino ya estaba uno de los libros, añadido por separado.
     const emma = await dst('POST', '/books', { title: 'Emma', author: 'Austen' })
     const check = async () => {
       const all = await dst('GET', '/books'), g = t => all.filter(x => x.title === t); assert.equal(all.length, 3); assert.equal(g('Emma')[0].id, emma.id); assert.notEqual(c.id, emma.id)

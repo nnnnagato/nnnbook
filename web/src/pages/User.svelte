@@ -21,7 +21,6 @@
   const u = $derived(me ? { ...S.me, relation: 'me', books: S.books, stats: S.stats } : other)
   const of = (k, f) => (u?.books ?? []).filter(b => b.status === k).sort(f)
   const reading = $derived(of('reading', (a, b) => b.progress_at - a.progress_at)), want = $derived(of('want', (a, b) => b.added - a.added))
-  // Los leídos van del más reciente al más antiguo; el estante crece por el principio.
   const read = $derived(of('read', (a, b) => (b.finished_on ?? '').localeCompare(a.finished_on ?? '')))
   const favs = $derived(u?.books?.filter(b => b.fav) ?? [])
   const act = async (m, p, b, ok) => { try { await request(m, p, b); await loadFriends(); S.tick.friends++; toast(ok) } catch (e) { fail(e) } }

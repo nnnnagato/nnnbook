@@ -1,5 +1,4 @@
 <script>
-  // Sin portada, el libro se encuaderna en su tela, con un grabado propio. El lomo (Lomo.svelte) usa la misma.
   import { hash, pct } from '../lib/format.js'
   import { url } from '../lib/api.js'
   import { cloth } from '../lib/shelf.js'

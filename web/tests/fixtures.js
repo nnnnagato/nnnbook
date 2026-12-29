@@ -1,4 +1,3 @@
-// Archivos mínimos de cada formato, creados al vuelo.
 import { strToU8, zipSync } from 'fflate'
 const P = 'El murciélago veloz comía feliz cardillo mientras la cigüeña tocaba el saxofón detrás del palenque. '
 const long = P.repeat(12)
@@ -10,7 +9,6 @@ export const epub = script => zipSync({
   'n.xhtml': x('<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="a.xhtml">Uno</a></li></ol></nav></body></html>'),
   'a.xhtml': x(`<html xmlns="http://www.w3.org/1999/xhtml"><head><title>a</title>${script}</head><body><h1>Uno</h1><p>${long}</p><img src="nada" onerror="top.HACKED=1"/></body></html>`),
 })
-/** Un libro largo, para probar páginas, búsqueda y progreso sin depender de archivos externos. */
 export const novel = () => {
   const ch = Array.from({ length: 10 }, (_, i) => i + 1), body = Array.from({ length: 30 }, (_, i) => `<p>${i % 7 ? '' : 'Dulcinea miraba la ventana. '}Era el día ${i + 1}. ${P.repeat(4)}</p>`).join('')
   return zipSync({

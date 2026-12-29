@@ -5,9 +5,10 @@ use rust_embed::RustEmbed;
 #[folder = "../web/dist"]
 struct Dist;
 
-// Los libros se dibujan en iframes blob: que heredan esta política, así que un EPUB no puede ejecutar código.
+// Los libros se dibujan en iframes blob: que heredan esta política: un EPUB no puede ejecutar código.
+// frame-ancestors debe incluir 'self' o Safari bloquea esos iframes y no abre ningún libro.
 const CSP: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' https: data: blob:; \
-font-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+font-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
 pub async fn serve(uri: Uri) -> Response {
     let path = uri.path().trim_start_matches('/');

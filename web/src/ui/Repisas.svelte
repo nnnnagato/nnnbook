@@ -1,6 +1,5 @@
 <script>
   import { untrack } from 'svelte'
-  // Una lista de libros repartida en todas las repisas que hagan falta.
   import Balda from './Balda.svelte'
   import Lomo from './Lomo.svelte'
   import Objeto from './Objeto.svelte'
@@ -11,16 +10,13 @@
   import { pct, STATUS } from '../lib/format.js'
   import { pack } from '../lib/shelf.js'
   import { ola } from '../lib/motion.js'
-  /** face: los libros se muestran de frente, con su avance. deco: por qué objeto empezar a decorar. */
   let { list, name = '', id, face = false, deco = 0, empty, actions, plate, note = b => b.pages ? `Página ${Math.round(b.progress * b.pages)} de ${b.pages}` : `${pct(b.progress)} % leído` } = $props()
   const DECO = ['planta', 'taza', 'gato', 'globo', 'reloj', 'cactus']
   let w = $state(0), tip = $state(null)
-  // El ancho útil descuenta lo que la perspectiva encoge la fila.
   const room = $derived(Math.max(200, w - 2 * Math.max(16, Math.min(35.2, innerWidth * .026)) - 6))
   const rows = $derived(face || !w ? [] : pack(list, room))
   const wide = $derived(Math.max(1, Math.floor(room / 300))), text = $derived(list.length <= wide), per = $derived(text ? wide : Math.max(2, Math.floor(room / 148)))
   const fronts = $derived(face && w ? Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, i * per + per)) : [])
-  // Al desplazarse la tarjeta se quita; si el puntero sigue sobre el libro al parar, vuelve.
   let at, wait
   const hide = () => { if (!at) return; tip = null; clearTimeout(wait); wait = setTimeout(() => { if (at?.el.isConnected && at.el.matches(':hover')) over(at.el, at.b) }, 140) }
   $effect(() => () => clearTimeout(wait))

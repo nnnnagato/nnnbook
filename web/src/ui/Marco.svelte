@@ -1,5 +1,4 @@
 <script>
-  // Un retrato enmarcado: así están tus amigos en el mueble.
   import { TONES } from './Avatar.svelte'
   let { user, size = 120, href, label = false } = $props()
   const [bg, fg] = $derived(TONES[user?.color ?? 0] ?? TONES[0])

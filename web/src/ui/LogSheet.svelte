@@ -4,7 +4,6 @@
   import { S, bookById, addNote, logReading, saveBook, setTimer, toast, goalSeconds } from '../lib/state.svelte.js'
   import { newId } from '../lib/api.js'
   import { longDay, pct, today } from '../lib/format.js'
-  // Para libros en papel: cuánto leíste, por dónde vas y qué te pareció.
   let { open = $bindable(false), book: given, seconds = null, day = today(), pick = false } = $props()
   let chosen = $state('')
   const book = $derived(pick ? bookById(chosen) : given)

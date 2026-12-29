@@ -5,7 +5,6 @@
   import { get, request } from '../lib/api.js'
   import { S, enqueue, toast } from '../lib/state.svelte.js'
   import Icon from './Icon.svelte'
-  // Una ficha de biblioteca: aparece desde abajo con la definición de la palabra pulsada.
   let { word, lang = 'es', context = '', title = '', onclose, entry = null } = $props()
   let data = $state(null), error = $state(''), saved = $state(false), tries = $state(0), useLang = $state('')
   const l = $derived(useLang || lang)

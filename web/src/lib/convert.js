@@ -1,4 +1,5 @@
 // Convierte cualquier formato de texto en un «libro» que el motor de lectura sabe paginar.
+import { isIOS } from './platform.js'
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const decode = buf => {
   const b = new Uint8Array(buf)
@@ -8,7 +9,8 @@ const decode = buf => {
 }
 export const ext = name => (name ?? '').toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? ''
 export const EXTS = ['epub', 'pdf', 'mobi', 'azw', 'azw3', 'prc', 'fb2', 'fbz', 'cbz', 'docx', 'odt', 'rtf', 'txt', 'md', 'markdown', 'html', 'htm', 'xhtml']
-export const ACCEPT = EXTS.map(e => '.' + e).join(',')
+// iOS no deja elegir archivos cuya extensión no conoce, como .azw3: ahí se muestran todos.
+export const ACCEPT = isIOS ? '' : EXTS.map(e => '.' + e).join(',')
 
 const CHAPTER = /^(cap[íi]tulo|chapter|parte|part|pr[óo]logo|ep[íi]logo|libro|introducci[óo]n)\b.{0,70}$/i
 export function textToHtml(t) {

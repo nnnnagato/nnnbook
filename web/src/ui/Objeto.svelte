@@ -1,5 +1,4 @@
 <script>
-  // Lo que acompaña a los libros. Algunos sirven para algo: el reloj da la hora y la lámpara cambia la luz.
   let { name, size = 1, value = 0, lit = false, onclick, label = '' } = $props()
   const uid = $props.id()
   let awake = $state(false), t, now = $state(new Date())
@@ -43,7 +42,6 @@
     <g clip-path="url(#{uid}a)"><path class="grano" d="M20 24H90V90H20Z" style:transform="translateY({v * 60}px)" /></g><g clip-path="url(#{uid}b)"><path class="grano" d="M20 100Q54 78 90 100V170H20Z" style:transform="translateY({(1 - v) * 66}px)" /></g>
     {#if v > 0 && v < 1}<path d="M54 80V150" class="hilo" />{/if}<path d="M27 13H81V34C81 60 59 70 59 84C59 98 81 108 81 134V155H27V134C27 108 49 98 49 84C49 70 27 60 27 34Z" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" /><path d="M34 22V36C34 46 39 53 44 58" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none" stroke-linecap="round" />
   {:else if name === 'tomos'}
-    <!-- Los tres tomos del logo, con sus hojas -->
     {#each ['var(--v1)', 'var(--v2)', 'var(--v3)'] as c, i}<g transform="translate({i * 122} 0)"><g class="tomo" style:--i={i}>{#each [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] as k}<path transform="translate({k * 1.7} {-k * .95})" d="M0 120V0H46A44 44 0 0 1 90 44V120H62V46A18 18 0 0 0 44 28H28V120Z" fill={k === 12 || k === 0 ? c : k % 2 ? '#fbf3e2' : '#d8caad'} style:filter={k === 12 ? 'brightness(.6)' : undefined} />{/each}</g></g>{/each}
   {/if}
 </svg>

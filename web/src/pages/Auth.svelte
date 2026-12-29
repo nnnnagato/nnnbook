@@ -9,7 +9,6 @@
   import { ola } from '../lib/motion.js'
   const TODOS = [...LOMOS, ...CLASICOS]
   let make = $state(route.now.page === 'crear'), username = $state(''), password = $state(''), name = $state(''), invite = $state(''), needInvite = $state(false), err = $state(''), busy = $state(false), show = $state(false)
-  // La cuenta compartida es lo normal; guardar solo en este PC se elige a propósito.
   const own = import.meta.env.VITE_NNNBOOK_SERVER ?? '', here = session.server.startsWith('http://127.0.0.1')
   let where = $state(here ? 'here' : 'other'), server = $state(here ? own : session.server || own), desktop = $state(false)
   $effect(() => { if (!isNative) make = route.now.page === 'crear' })

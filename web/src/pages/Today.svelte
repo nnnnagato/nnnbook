@@ -15,13 +15,13 @@
   import Icon from '../ui/Icon.svelte'
   import LogSheet from '../ui/LogSheet.svelte'
   import GoalSheet from '../ui/GoalSheet.svelte'
+  import { installed, isIOS } from '../lib/device.svelte.js'
   import AddBook from '../ui/AddBook.svelte'
   const secs = $derived(S.stats?.seconds ?? 0), goal = $derived(goalSeconds())
   const left = $derived(Math.max(0, Math.ceil((goal - secs) / 60)))
   const reading = $derived(S.books.filter(b => b.status === 'reading').sort((a, b) => b.progress_at - a.progress_at || b.updated - a.updated))
   const book = $derived(reading.find(b => b.id === pick) ?? reading[0])
   const days = $derived([...(S.stats?.days ?? []).filter(d => d[0] !== today()), ...(secs ? [[today(), secs, goal / 60]] : [])])
-  // Siete tomos, uno por día: crecen con los minutos y se vuelven dorados al cumplir la meta.
   const week = $derived.by(() => {
     const t = today(), dow = (parseDay(t).getDay() + 6) % 7, m = new Map(days.map(([d, s, g]) => [d, [s, s / (g * 60)]]))
     return ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'].map((n, i) => { const d = addDays(t, i - dow), [s, v] = m.get(d) ?? [0, 0]; return { n, now: d === t, s, v: Math.min(1.25, v), future: d > t } })
@@ -35,10 +35,11 @@
   const cites = $derived(quotes.list?.filter(q => q.quote && q.quote.length < 320) ?? [])
   const cite = $derived(cites.length ? cites[Math.floor(parseDay(today()).getTime() / 864e5) % cites.length] : null)
   const from = $derived(cite && S.books.find(b => b.id === cite.book_id))
-  let log = $state(false), target = $state(null), goalOpen = $state(false), add = $state(false), w = $state(900), pick = $state('')
+  let log = $state(false), target = $state(null), goalOpen = $state(false), add = $state(false), w = $state(900), pick = $state(''), tip = $state(isIOS && !installed && !localStorage.getItem('sin-aviso-instalar'))
   const seen = $derived(done.slice(-Math.max(4, Math.floor((w - 110) / 44))))
 </script>
 <div class="hoy">
+  {#if tip}<aside class="carta t2 aviso"><img src="/icon-192.png" alt="" width="56" height="56" /><p><b>Pon nnnbook en tu pantalla de inicio</b><br />Se abre como una app y funciona sin conexión.</p><span class="row"><a class="btn main" href="#/instalar">Ver cómo</a><button class="btn" onclick={() => { tip = false; localStorage.setItem('sin-aviso-instalar', 1) }}>Ahora no</button></span></aside>{/if}
   <section class="carta ahora t1" aria-label="Lo que lees ahora">
     {#if book}{#key book.id}<button class="vol" onclick={e => openBook(book.id, e.currentTarget.querySelector('.cover'))} aria-label="Ver {book.title}"><Volume {book} eager /></button>{/key}
       <div class="datos"><p>{hello}, {S.me.name.split(' ')[0]}. Vas por aquí:</p><h2>{book.title}</h2><p>{book.author}</p><span class="bar"><i style:transform="scaleX({book.progress})"></i></span><p class="num">{book.pages ? `Página ${Math.round(book.progress * book.pages)} de ${book.pages}` : `${pct(book.progress)} % leído`}</p>
@@ -69,6 +70,7 @@
   .hoy { --g: clamp(.6rem, 1.2vw, 1.1rem); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--g); max-width: 88rem; margin-inline: auto; padding: calc(var(--g) + env(safe-area-inset-top)) var(--g) 1rem; }
   .carta { min-width: 0; border-radius: clamp(1.3rem, 2.4vw, 2.2rem); padding: clamp(1.2rem, 2.4vw, 2.2rem); background: var(--surface); overflow: clip; } .t1 { background: var(--t1); } .t2 { background: var(--t2); } .t3 { background: var(--t3); } .t4 { background: var(--t4); } .t5 { background: var(--t5); }
   h2 { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.3rem); } header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1.2rem; margin-bottom: 1.4rem; }
+  .aviso { grid-column: span 12; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.2rem; padding-block: 1.1rem; order: -2; } .aviso img { border-radius: 14px; } .aviso p { flex: 1; min-width: 14rem; }
   .ahora { grid-column: span 8; min-height: min(33rem, 68svh); display: flex; align-items: center; gap: clamp(1.4rem, 4vw, 4rem); } .vol, .slot { width: clamp(9rem, 20vw, 18.5rem); flex: none; } .vol { animation: pone .6s var(--spring); transition: transform .5s var(--spring); } @keyframes pone { from { transform: translateX(-4rem) rotate(-6deg); opacity: 0; } } .slot { aspect-ratio: 2 / 3; border: 3px dashed var(--ink); border-radius: 1.2rem; display: grid; place-items: center; transition: background-color .25s, transform .4s var(--spring); } .slot :global(svg) { transition: transform .5s var(--spring); }
   .datos { min-width: 0; display: grid; gap: .7rem; font-size: 1.08rem; } .datos h2 { font-size: clamp(2.2rem, 4.4vw, 4.8rem); font-weight: 850; line-height: .94; letter-spacing: -.035em; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .1em; } .bar { height: .8rem; border-radius: 1rem; overflow: hidden; background: color-mix(in oklab, var(--ink), transparent 84%); } .bar i { display: block; height: 100%; border-radius: 1rem; background: var(--ribbon); transform-origin: 0 0; transition: transform .8s var(--out); } .datos .row { margin-top: .5rem; }
   .otros { display: flex; gap: .7rem; margin-top: .7rem; } .otros button { width: 3rem; opacity: .6; transition: transform .4s var(--spring), opacity .25s; } .otros [aria-pressed=true] { opacity: 1; transform: translateY(-.45rem) rotate(-3deg); }

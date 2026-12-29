@@ -3,7 +3,6 @@
   import { flip } from 'svelte/animate'
   import { S, dismiss } from '../lib/state.svelte.js'
 </script>
-<!-- popover: queda por encima de los diálogos abiertos -->
 <div class="toasts" role="status" popover="manual" {@attach el => { S.toasts.length; if (S.toasts.length) { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover() } else if (el.matches(':popover-open')) el.hidePopover() }}>
   {#each S.toasts as t (t.id)}
     <div class={['t', { error: t.error }]} in:fly={{ y: 30, duration: 300 }} animate:flip={{ duration: 250 }}>
@@ -20,6 +19,5 @@
   .t.error { background: var(--ribbon); color: var(--on-ribbon); }
   .link { white-space: nowrap; min-height: 2rem; }
   @media (min-width: 860px) { .toasts { bottom: 2rem; } }
-  /* Leyendo, abajo están la ficha y los controles */
   :global(body:has(.reader)) .toasts { inset: calc(4rem + env(safe-area-inset-top)) auto auto 50%; }
 </style>

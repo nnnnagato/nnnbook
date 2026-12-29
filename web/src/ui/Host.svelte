@@ -2,7 +2,6 @@
   import { isNative, session } from '../lib/api.js'
   import Qr from './Qr.svelte'
   import { fail, toast } from '../lib/state.svelte.js'
-  // Solo en la app de escritorio cuando este PC es el servidor.
   let info = $state(null)
   const call = async (cmd, a) => (await import('@tauri-apps/api/core')).invoke(cmd, a)
   if (isNative && session.server.startsWith('http://127.0.0.1')) call('host_info').then(v => info = v).catch(() => {})

@@ -1,5 +1,4 @@
 <script>
-  // Valoración de 1 a 10 mostrada como cinco estrellas con medias.
   let { value = $bindable(null), readonly = false, size = 30, onchange } = $props()
   let hover = $state(0)
   const v = $derived(hover || value || 0)

@@ -1,4 +1,3 @@
-// Prueba la app real en Edge/Chrome: dos dispositivos a la vez, sin conexión y todos los formatos.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -20,11 +19,9 @@ const signup = async (p, u) => { await p.goto(S.base + '/#/crear'); await p.getB
 const signin = async (p, u) => { await p.goto(S.base + '/#/entrar'); await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill('clave-larga'); await p.getByRole('button', { name: 'Entrar', exact: true }).click(); await p.getByRole('navigation', { name: 'Principal' }).waitFor() }
 const api = (p, path, m = 'GET', body) => p.evaluate(async ([path, m, body]) => (await fetch('/api' + path, { method: m, headers: { authorization: 'Bearer ' + localStorage.token, 'content-type': 'application/json' }, body: body && JSON.stringify(body) })).json(), [path, m, body])
 const upload = async (p, f) => { await p.goto(S.base + '/#/biblioteca'); await p.getByRole('button', { name: /^Añadir/ }).first().click(); await p.locator('dialog .drop input[type=file]').setInputFiles(f) }
-/** Al pasar página el marco se reemplaza y su consulta puede no volver nunca. */
 const soon = p => Promise.race([p.catch(() => ''), new Promise(r => setTimeout(r, 800, ''))])
 const text = p => until(async () => { for (const f of p.frames().slice(1)) { const t = await soon(f.evaluate(() => document.body?.innerText.trim() || document.querySelector('img, svg') && 'IMG')); if (t) return t } }, 'texto en el lector', 15000)
 const percent = async p => parseFloat((await p.locator('.status > span').last().innerText()))
-/** Coordenadas en pantalla de una palabra visible en el lector. */
 const findWord = p => until(async () => { for (const f of p.frames().slice(1)) { const el = await f.frameElement(), b = await el.boundingBox(); if (!b) continue; const vw = p.viewportSize(); const h = await f.evaluate(([bx, by, W, H]) => { const w = document.createTreeWalker(document.body, 4); let n; while (n = w.nextNode()) for (const m of n.data.matchAll(/\p{L}{5,}/gu)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const q = r.getBoundingClientRect(), x = bx + q.left + q.width / 2, y = by + q.top + q.height / 2; if (q.width && x > W * .2 && x < W * .8 && y > 90 && y < H * .4) return { w: m[0], x, y } } }, [b.x, b.y, vw.width, vw.height]); if (h) return h } }, 'palabra visible')
 const press = async (p, h) => { await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.waitForTimeout(560); await p.mouse.up() }
 
@@ -36,9 +33,7 @@ const front = step('portada pública y muestra de palabra', async () => {
     const nav = pub.getByRole('navigation', { name: 'Repisas' }), cam = () => pub.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('.mundo')).transform); return [m.e, m.f, m.a].map(Math.round) })
     const quieta = async () => { let a = await cam(), n = 0; await until(async () => { await pub.waitForTimeout(90); const b = await cam(); n = String(a) === String(b) ? n + 1 : 0; a = b; return n > 2 && await pub.evaluate(() => { const e = document.querySelector('.mundo'); return document.querySelector('.salto') || e.dataset.quieta === '1' }) }, 'cámara quieta'); return a }
     const ir = async n => { const b = nav.getByRole('button', { name: n, exact: true }); await b.click(); await until(async () => await b.getAttribute('aria-current') === 'step', 'llegar a ' + n); return quieta() }
-    // Se saca un libro y se lee cómo empieza.
     await pub.getByRole('button', { name: /^Moby Dick/ }).click(); await pub.getByText('Llamadme Ismael.').waitFor()
-    // Al bajar con la rueda la cámara viaja de lado; después baja, vuelve a la izquierda y sube.
     const c0 = await quieta().catch(async e => { throw new Error(e.message + ' ' + await pub.evaluate(() => [document.querySelector('.mundo').dataset.quieta, document.querySelector('.mundo').style.transform, scrollY, innerWidth, innerHeight].join(' '))) }); await pub.mouse.move(600, 420); const paso = n => nav.getByRole('button', { name: n, exact: true }).getAttribute('aria-current').then(v => v === 'step'); await pub.mouse.wheel(0, 100); await until(() => paso('En todas partes'), 'un toque de rueda avanza'); await pub.waitForTimeout(900); await quieta(); assert.ok(await paso('En todas partes'), 'un solo toque de rueda basta y no regresa'); await pub.mouse.wheel(0, -100); await until(() => paso('Inicio'), 'y otro hacia arriba la devuelve'); await quieta()
     const c1 = await ir('En todas partes'); assert.ok(c1[0] < c0[0] - 800 && c1[1] === c0[1], 'a la derecha')
     const libro = await still(pub.getByRole('button', { name: 'Añadir un libro' })), pc_ = await pub.locator('.ap.pc').boundingBox(); await pub.mouse.move(libro.x + 40, libro.y + 60); await pub.mouse.down(); await pub.mouse.move(pc_.x + 80, pc_.y + 60, { steps: 8 }); await pub.mouse.up(); await until(async () => await pub.locator('.pant .cover').count() === 3, 'soltar en el PC lo pone en los tres'); await pub.getByRole('button', { name: 'Añadir un libro' }).click(); await until(async () => await pub.locator('.pant .cover').count() === 6, 'también con un toque'); await shot(pub, 'landing-1')
@@ -49,12 +44,11 @@ const front = step('portada pública y muestra de palabra', async () => {
     const c7 = await ir('Tu primer libro'); assert.equal(c7[1], c1[1], 'de vuelta arriba'); await pub.getByLabel('Título del libro').fill('Rayuela'); await pub.locator('.portada .cover').getByText('Rayuela').waitFor(); await shot(pub, 'landing-7')
     await pub.getByRole('button', { name: 'Ver todo' }).click(); await quieta(); await shot(pub, 'landing-mapa'); await pub.locator('.salto', { hasText: 'Inicio' }).click(); await until(async () => await nav.getByRole('button', { name: 'Inicio' }).getAttribute('aria-current') === 'step', 'saltar desde el mapa')
     const carta = pub.getByRole('button', { name: /No cuesta nada/ }); await carta.click(); assert.equal(await carta.getAttribute('aria-expanded'), 'true')
-    // Quien prefiere quietud la elige aquí mismo, y se recuerda.
+    await pub.getByRole('link', { name: 'Instalar la app' }).click(); await pub.getByRole('heading', { name: 'Instala nnnbook' }).waitFor(); await pub.getByRole('button', { name: 'iPhone y iPad' }).click(); await pub.getByRole('heading', { name: /Agregar a Inicio/ }).waitFor(); await shot(pub, 'instalar'); await pub.goBack(); await pub.locator('.tour[data-listo]').waitFor()
     await pub.getByRole('button', { name: 'Quitar animaciones' }).click(); await pub.getByRole('button', { name: 'Activar animaciones' }).waitFor(); await pub.reload(); await pub.locator('.tour[data-listo]').waitFor(); assert.equal(await pub.evaluate(() => document.documentElement.dataset.motion), 'soft'); await pub.getByRole('button', { name: 'Activar animaciones' }).click(); await pub.getByRole('button', { name: 'Quitar animaciones' }).waitFor()
     await pubm.evaluate(() => scrollTo(0, innerHeight * .6)); await pubm.waitForTimeout(1300); await shot(pubm, 'm-landing')
     assert.equal(await pubm.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'desborda a lo ancho')
 })
-/** Espera a que el elemento deje de moverse (desplazamiento y perspectiva) y devuelve dónde quedó. */
 const still = async l => { let a = await l.boundingBox(); for (let same = 0, i = 0; same < 3; i++) { if (i > 60) throw new Error('No deja de moverse'); await l.page().waitForTimeout(60); const b = await l.boundingBox(); same = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < .5 ? same + 1 : 0; a = b } return a }
 await step('crear cuentas', () => Promise.all([signup(pc, 'ana'), signup(ben, 'ben')]))
 await signin(cel, 'ana')
@@ -109,7 +103,6 @@ const formats = step('todos los formatos abren y ningún libro ejecuta código',
   const real = k => process.env[k] && existsSync(process.env[k]) ? [{ name: `gutenberg.${k.toLowerCase()}`, mimeType: '', buffer: readFileSync(process.env[k]) }] : []
   all.push(...real('AZW3'))
   await upload(ben, all); await until(async () => (await api(ben, '/books')).filter(b => b.file_name).length === all.length, 'subida de ' + all.length, 25000).catch(async e => { throw new Error(e.message + '. Llegaron: ' + (await api(ben, '/books')).map(b => b.file_name) + ' / ' + await ben.locator('.toasts').innerText()) })
-  // Mismo título que el AZW3: en otra cuenta, porque la app no duplica libros.
   if (real('MOBI').length) { await signup(eva, 'eva'); await upload(eva, real('MOBI')); await until(async () => (await api(eva, '/books'))[0]?.file_size, 'subida MOBI', 20000) }
   const books = [...await api(ben, '/books'), ...(real('MOBI').length ? await api(eva, '/books') : [])]
   const check = async b => {
@@ -126,14 +119,12 @@ const formats = step('todos los formatos abren y ningún libro ejecuta código',
   }
   for (let i = 0; i < books.length; i += 4) await Promise.all(books.slice(i, i + 4).map(check))
 })
-// Los pasos de Eva no dependen de los demás y corren a la vez.
 const solo = formats.then(async () => {
   await step('dos pestañas sin conexión no se pisan los cambios', async () => {
     const c = eva.context(), a = eva; if (a.url() === 'about:blank') await a.goto(S.base); if (!await a.evaluate(() => localStorage.token)) await signup(a, 'eva')
     await a.evaluate(() => navigator.serviceWorker.ready); const mk = t => api(a, '/books', 'POST', { title: t }); const [x, y] = [await mk('Uno'), await mk('Dos')]
     const b = watch(await c.newPage(), 'eva2'); await Promise.all([[a, x], [b, y]].map(async ([p, k]) => { await p.goto(`${S.base}/#/libro/${k.id}`); await p.getByLabel('Favorito').waitFor() })); await a.waitForTimeout(400)
     await c.setOffline(true); await a.getByLabel('Favorito').click(); await b.getByLabel('Favorito').click(); await a.waitForTimeout(400)
-    // Una se cierra sin haber enviado nada; al volver la red, la otra y la próxima que abra lo recuperan todo.
     await b.close(); await c.setOffline(false); await a.reload(); await until(async () => (await api(a, '/books')).filter(k => k.fav).length === 2, 'los dos favoritos')
   })
   await step('abre un libro que la copia guardada aún no conoce', async () => {
@@ -153,10 +144,8 @@ await step('meta, temas y todas las pantallas', async () => {
   await cel.goto(S.base + '/#/'); await cel.waitForTimeout(1500); await shot(cel, 'm-hoy-noche')
 })
 await step('lo añadido en un dispositivo aparece en el otro, en los dos sentidos', async () => {
-  // Un libro en papel desde la web del PC llega al celular sin recargar.
   await cel.goto(S.base + '/#/biblioteca'); await pc.goto(S.base + '/#/biblioteca'); await pc.getByRole('button', { name: /^Añadir/ }).first().click(); await pc.getByRole('button', { name: 'Añadir a mano' }).click(); await pc.getByLabel('Título').fill('Aura'); await pc.getByLabel('Autor').fill('Carlos Fuentes'); await pc.getByRole('button', { name: 'Añadir a mi biblioteca' }).click()
   await cel.getByRole('button', { name: /Aura/ }).waitFor({ timeout: 6000 })
-  // Un archivo subido desde el celular llega al PC y se descarga solo para leerlo sin conexión.
   await upload(cel, { name: 'desde-el-celular.txt', mimeType: '', buffer: Buffer.from('El murciélago veloz. '.repeat(400)) })
   const b = await until(async () => (await api(pc, '/books')).find(b => b.file_name === 'desde-el-celular.txt'), 'subida desde el celular')
   await until(() => pc.evaluate(k => new Promise(r => { const o = indexedDB.open('nnnbook'); o.onsuccess = () => { const q = o.result.transaction('files').objectStore('files').count(k); q.onsuccess = () => r(q.result > 0) } }), `${b.id}:${b.file_size}`), 'descarga automática en el PC')
@@ -179,7 +168,6 @@ await step('actividad: el año por días, como en GitHub', async () => {
   assert.ok(await pc.locator('.act .grid button:not(:disabled)').count() >= 365); assert.ok(await pc.locator('.act .grid button.l1, .act .grid button.l2, .act .grid button.l3').count() > 20)
   await now.hover(); await pc.locator('.tip').waitFor(); await now.click(); await pc.locator('.act .day li').first().waitFor(); await pc.waitForTimeout(500); await shot(pc, 'actividad')
   await pc.keyboard.press('ArrowLeft'); await pc.keyboard.press('Enter'); assert.equal(await pc.locator('.act .grid [aria-pressed=true]').count(), 1)
-  // Ben es amigo de Ana: ve su actividad, pero no puede abrir qué leyó cada día.
   await ben.goto(S.base + '/#/u/ana'); await ben.locator('.act .grid .l2, .act .grid .l3').first().waitFor(); await ben.waitForTimeout(1200); await shot(ben, 'm-actividad')
 })
 await step('el mueble: cada libro en su repisa y los leídos en el perfil', async () => {
@@ -187,13 +175,10 @@ await step('el mueble: cada libro en su repisa y los leídos en el perfil', asyn
   await until(async () => await pc.locator('.mueble button.spine').count() === books.length - n('reading'), 'un lomo por libro').catch(async e => { throw new Error(`${e.message}: ${await pc.locator('.mueble button.spine').count()} de ${books.length}, leyendo ${n('reading')}`) }); assert.equal(await pc.locator('.mueble .cara').count(), n('reading'))
   const s = pc.locator('button.spine').first(); await s.scrollIntoViewIfNeeded(); await still(s); await s.hover(); await pc.locator('.tip .cover').waitFor(); await shot(pc, 'estante')
   await pc.goto(S.base + '/#/u/ana'); await pc.getByRole('heading', { name: 'Leyendo ahora' }).waitFor(); assert.equal(await pc.locator('.cara').count(), n('reading')); await pc.getByRole('heading', { name: `Leídos, ${n('read')}` }).waitFor()
-  // Terminar un libro en el celular lo pasa al estante de leídos del PC, sin recargar.
   const b = books.find(b => b.title === 'Rayuela'); await cel.goto(`${S.base}/#/libro/${b.id}`); await cel.getByRole('button', { name: 'Leído', exact: true }).click(); await pc.getByRole('heading', { name: `Leídos, ${n('read') + 1}` }).waitFor({ timeout: 6000 }); await pc.getByRole('button', { name: /^Rayuela.*Leído/ }).first().waitFor(); await shot(pc, 'perfil-leidos')
-  // Las repisas son planas, y al bajar cada una termina de entrar en su sitio.
   await pc.evaluate(() => scrollTo(0, 0)); await pc.mouse.move(700, 400); await pc.mouse.wheel(0, 900); await until(() => pc.evaluate(() => [...document.querySelectorAll('.cosas')].filter(e => { const r = e.getBoundingClientRect(); return r.top < innerHeight * .7 && r.bottom > 0 }).every(e => getComputedStyle(e).opacity > .98 && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e).transform))), 'repisas en su sitio')
 })
 await step('un celular dormido con la conexión muerta se pone al día al despertar', async () => {
-  // Los avisos dejan de llegar sin que la conexión se cierre, como cuando el sistema congela la app.
   const c = await cel.context().newPage(); watch(c, 'dormido'); await c.addInitScript(() => { const W = WebSocket; globalThis.WebSocket = class extends W { set onmessage(f) { super.onmessage = e => globalThis.DEAF || f(e) } } })
   await c.goto(S.base + '/#/biblioteca'); await c.getByRole('navigation', { name: 'Principal' }).waitFor(); await c.waitForTimeout(500)
   const vis = v => c.evaluate(v => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange', { bubbles: true })) }, v)
@@ -201,7 +186,6 @@ await step('un celular dormido con la conexión muerta se pone al día al desper
   await c.evaluate(() => { globalThis.SKIP = 60000; globalThis.DEAF = false }); await vis('visible'); await c.getByRole('button', { name: /Mientras dormías/ }).first().waitFor({ timeout: 5000 }); await c.close()
 })
 await step('lectura en voz alta', async () => {
-  // El navegador de pruebas no tiene voces: se sustituye el motor y se comprueba qué texto recibe.
   await pc.goto(`${S.base}/#/leer/${bid}`); await text(pc); await pc.waitForTimeout(600)
   await pc.evaluate(() => { globalThis.SAID = []; speechSynthesis.speak = u => { SAID.push(u.text); if (SAID.length < 6) setTimeout(() => u.onend?.(), 60) }; speechSynthesis.cancel = () => {} })
   await pc.getByRole('button', { name: 'Escuchar' }).click(); const said = await until(async () => { const s = await pc.evaluate(() => SAID); return s.length >= 6 && s }, 'seis fragmentos'); assert.ok(new Set(said).size > 3 && said.every(t => !/[<>]/.test(t)), JSON.stringify(said).slice(0, 700)); await pc.getByRole('button', { name: 'Terminar' }).click()

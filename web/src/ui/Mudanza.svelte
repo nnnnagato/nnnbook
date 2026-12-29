@@ -1,5 +1,4 @@
 <script>
-  // Solo en la app de escritorio, cuando la biblioteca vive en este PC y no llega a los demás dispositivos.
   import Sheet from './Sheet.svelte'
   import { S, enter, flush, toast } from '../lib/state.svelte.js'
   import { isNative, session } from '../lib/api.js'

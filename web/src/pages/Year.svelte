@@ -20,7 +20,6 @@
   const best = $derived(read.filter(b => b.rating).sort((a, b) => b.rating - a.rating).slice(0, 4))
   const thick = $derived(read.filter(b => b.pages).sort((a, b) => b.pages - a.pages)[0])
   const author = $derived([...read.reduce((m, b) => b.author ? m.set(b.author.split(';')[0], (m.get(b.author.split(';')[0]) ?? 0) + 1) : m, new Map())].sort((a, b) => b[1] - a[1])[0])
-  // Las horas solo se conocen del último año: en años anteriores no se inventan.
   const facts = $derived([[String(read.length), read.length === 1 ? 'libro terminado' : 'libros terminados'], ...(pages ? [[pages.toLocaleString('es'), 'páginas']] : []), ...(secs ? [[minutes(secs), 'de lectura']] : []), ...(met ? [[String(met), met === 1 ? 'día con la meta cumplida' : 'días con la meta cumplida']] : [])])
 </script>
 <div class="mueble"><Balda tone={2} h="clamp(22rem, 54svh, 30rem)" name={String(year)}>
@@ -38,7 +37,6 @@
 
 <style>
   .bar { padding-top: calc(1.2rem + env(safe-area-inset-top)); } .bar select { width: auto; } .hero h1 { font-size: clamp(2.3rem, 1.4rem + 3vw, 4rem); max-width: 9ch; line-height: 1; margin: .6rem 0 1.4rem; } .tres { margin-left: auto; max-width: 60%; } .tres :global(svg) { width: min(22rem, 44vw) !important; }  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 1.6rem 2rem; margin: 0; } dt { font: 620 clamp(2.2rem, 1.4rem + 1.7vw, 3rem) / 1.15 var(--display); white-space: nowrap; } dd { margin: 0; color: var(--soft); } .pagebox section { margin-top: 4.5rem; } h2 { margin-bottom: 1.3rem; }
-  /* Cada libro es un tomo tumbado en la pila de su mes, tan grueso como sus páginas */
   .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(.25rem, 1vw, 1rem); align-items: end; } .months > div { display: grid; gap: .4rem; text-align: center; font-size: .92rem; color: var(--soft); } .pile { display: flex; flex-direction: column-reverse; gap: 3px; min-height: 6rem; border-bottom: 3px solid var(--line); padding-bottom: 3px; } .pile i { background: var(--v1); border-radius: .25rem .5rem .5rem .25rem; animation: land .6s var(--out) both; animation-delay: calc(var(--i) * 60ms); } .pile i:nth-child(even) { margin-left: 8%; background: var(--v2); } .pile i:nth-child(3n) { margin-right: 10%; background: var(--v3); } @keyframes land { from { transform: translateY(-4rem); opacity: 0; } }
   .best { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 11rem)); gap: 1.5rem; } .best button { display: grid; gap: .7rem; } .notes { display: grid; gap: .5rem; font-size: 1.2rem; }
   @media (max-width: 500px) { .months { grid-template-columns: repeat(6, 1fr); row-gap: 1.2rem; } }

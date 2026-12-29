@@ -42,7 +42,6 @@
     if (!f) return
     try {
       const all = toBooks(await f.text()), fresh = all.filter(b => !same(b))
-      // La cola guarda y envía en segundo plano; se puede seguir usando la app.
       for (const b of fresh) await addBook({ ...b, quiet: true })
       open = false
       toast(fresh.length ? `${fresh.length} ${fresh.length === 1 ? 'libro importado' : 'libros importados'}${all.length > fresh.length ? `. ${all.length - fresh.length} ya estaban` : ''}` : 'Ya tenías todos esos libros')

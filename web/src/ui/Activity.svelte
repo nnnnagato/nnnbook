@@ -1,12 +1,10 @@
 <script>
-  // Un año de lectura, día por día: cada cuadro se tiñe según cuánto de tu meta leíste.
   import { get } from '../lib/api.js'
   import { S, bookById } from '../lib/state.svelte.js'
   import { addDays, dayOf, longDay, minutes, parseDay, plural, today } from '../lib/format.js'
   import { openBook } from '../lib/router.svelte.js'
   import { calm, seen } from '../lib/motion.js'
   import Cover from './Cover.svelte'
-  /** days: [día, segundos, meta en minutos]; mine: deja abrir cada día; reveal: 0..1 cuánto del año se ha encendido */
   let { days, mine = false, reveal = null, since = null, onpick, title = 'Actividad' } = $props()
   const now = today(), thisYear = +now.slice(0, 4)
   let year = $state(0), past = $state({}), day = $state(''), rows = $state([]), tip = $state(null), grid = $state(), at = $state(now)
@@ -21,7 +19,6 @@
     return out
   })
   const weeks = $derived(Math.ceil(cells.length / 7)), lit = $derived(reveal === null || reveal >= 1 ? cells.length : Math.floor(cells.length * reveal))
-  // El nombre del mes va sobre la semana que contiene su día 1.
   const months = $derived.by(() => { const l = []; for (const c of cells) if (!c.out && c.d.endsWith('-01')) l.push({ w: Math.floor(c.i / 7), n: parseDay(c.d).toLocaleDateString('es', { month: 'short' }).replace('.', '') }); return l.filter((m, i) => m.w < weeks - 1 && (!i || m.w - l[i - 1].w > 2)) })
   const shown = $derived(cells.filter(c => !c.out && c.i < lit)), read = $derived(shown.filter(c => c.s)), total = $derived(read.reduce((n, c) => n + c.s, 0))
   const say = c => `${longDay(c.d)}: ${c.s ? minutes(Math.max(60, c.s)) : 'sin lectura'}`
@@ -32,7 +29,6 @@
   function pick(c) {
     if (c.future) return
     at = c.d; day = day === c.d && !onpick ? '' : c.d; onpick?.(c.d)
-    // La pulsación se propaga como una gota en el agua.
     if (calm()) return
     const w = Math.floor(c.i / 7), r = c.i % 7
     for (let dw = -5; dw <= 5; dw++) for (let k = 0; k < 7; k++) { const el = w + dw >= 0 && btn((w + dw) * 7 + k), far = Math.hypot(dw, k - r); if (el && far <= 5) el.animate([{ transform: 'scale(1)' }, { transform: `scale(${1 + .42 * (1 - far / 5.5)})` }, { transform: 'scale(1)' }], { duration: 420, delay: far * 38, easing: 'cubic-bezier(.77, 0, .175, 1)' }) }
@@ -41,7 +37,6 @@
     const n = { ArrowRight: 7, ArrowLeft: -7, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!n) return
     e.preventDefault(); const c = cells[(cells.findIndex(c => c.d === at)) + n]; if (c && !c.out && !c.future) { at = c.d; btn(c.i)?.focus() }
   }
-  // Los cuadros cercanos al puntero crecen un poco, como hierba que se aparta.
   let warm = []
   function hover(e) {
     const el = e.target.closest('button'), c = el && cells[+el.dataset.i]

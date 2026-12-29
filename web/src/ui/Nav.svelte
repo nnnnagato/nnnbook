@@ -8,7 +8,6 @@
   const unseen = $derived(S.notifs.filter(n => !n.seen).length)
   const here = $derived(({ libro: 'biblioteca', palabras: 'u', citas: 'u', anio: 'u', ajustes: 'u', avisos: 'amigos' })[route.now.page] ?? route.now.page)
   const secs = $derived(S.stats?.seconds ?? 0)
-  // La marca amarilla viaja de un sitio a otro midiendo cada enlace.
   let box, mark = $state(null)
   const place = () => { const a = box?.querySelector('[aria-current]'); mark = a ? { x: a.offsetLeft, w: a.offsetWidth } : null }
   $effect(() => { here; place(); const o = new ResizeObserver(place); o.observe(box); return () => o.disconnect() })

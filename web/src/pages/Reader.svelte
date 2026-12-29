@@ -31,7 +31,6 @@
   const wordLang = $derived(typeof lang === 'string' && /^[a-z]{2,3}\b/i.test(lang) ? lang.slice(0, 2).toLowerCase() : 'es')
   const startAt = () => jump || book?.location || ''
 
-  // ---------- posición ----------
   function moved(d) {
     pos = { ...pos, ...d }
     slide = d.fraction * 100
@@ -44,7 +43,6 @@
     clearTimeout(saveT)
     if (!acted || !pos.cfi || pos.cfi === lastSent || !bookById(id)) return
     lastSent = pos.cfi
-    // Releer un libro terminado no lo devuelve a «Leyendo».
     if (book.status === 'read') return
     lastSaved = Date.now()
     saveBook(id, { progress: Math.min(1, pos.fraction), location: pos.cfi })
@@ -52,7 +50,6 @@
   const act = f => (...a) => { acted = true; alive(); return f(...a) }
   const next = act(() => eng?.next()), prev = act(() => eng?.prev())
   const goTo = act(t => { panel = ''; eng?.goTo(t) })
-  // Avance hecho en otro dispositivo mientras este libro está abierto.
   $effect(() => {
     const b = book
     if (!b || !eng || b.progress_at <= lastSaved + 800 || !b.location || b.location === untrack(() => pos.cfi)) return
@@ -60,7 +57,6 @@
     untrack(() => toast(`En otro dispositivo vas por el ${pct(b.progress)} %`, { key: 'otro', label: 'Ir ahí', action: () => { acted = false; clearTimeout(saveT); eng.goTo(b.location) } }))
   })
 
-  // ---------- tiempo de lectura ----------
   let last = Date.now(), run = { id: newId(), day: today(), secs: 0 }
   const alive = () => { last = Date.now() }
   const flushTime = () => { if (run.secs >= 5) logReading(run.id, id, run.secs, run.day) }
@@ -72,7 +68,6 @@
     if (run.secs % 20 === 0) flushTime()
   }
 
-  // ---------- lectura en voz alta ----------
   let voice = $state(''), rate = $state(+localStorage.getItem('rate') || 1), turn = 0
   const synth = globalThis.speechSynthesis
   const plain = x => x ? new DOMParser().parseFromString(x, 'application/xml').documentElement.textContent.replace(/\s+/g, ' ').trim() : ''
@@ -111,7 +106,6 @@
   const pause = () => { if (voice === 'on') { synth.pause(); voice = 'pausa' } else { synth.resume(); voice = 'on' } }
   const faster = () => { rate = { 1: 1.25, 1.25: 1.5, 1.5: .8, .8: 1 }[rate] ?? 1; localStorage.setItem('rate', rate); if (voice) { const me = ++turn; synth.cancel(); voice = 'on'; const x = plain(view.tts.resume()); x ? say(x, me) : more(me) } }
 
-  // ---------- documento ----------
   const css = $derived.by(() => {
     const own = r.original ? '' : `body, body *:not(code, pre, kbd, svg, svg *) { font-family: ${FONTS[r.font]?.css ?? FONTS.literata.css} !important; }`
     return `${r.original ? '' : faces(r.font)}
@@ -212,7 +206,6 @@
   const comment = () => { draft = { quote: sel?.text ?? '', cfi: sel?.cfi ?? pos.cfi, progress: pos.fraction }; clearSel(); noteOpen = true }
 
   async function open() {
-    // La copia guardada puede ser anterior a que se añadiera el libro en otro dispositivo o pestaña.
     if (!book?.file_name) await loadBooks()
     checked = true
     if (dead || !book) return
@@ -276,7 +269,6 @@
 {#snippet tocList(items, d)}{#each items as it}<li><button disabled={!it.href} class={[{ here: it.label?.trim() === pos.label }]} style:padding-left="{.6 + d}rem" onclick={() => goTo(it.href)}>{it.label?.trim() || 'Sin título'}</button></li>{#if it.subitems?.length}{@render tocList(it.subitems, d + 1)}{/if}{/each}{/snippet}
 
 <div class="reader" style:background={pg.bg} style:color={pg.fg} style:--rbg={pg.bg} style:--rfg={pg.fg}>
-  <!-- Si el esquema de color no coincide con el del libro, el navegador pinta el iframe opaco -->
   <div class="host" bind:this={host} onwheel={wheel} style:color-scheme={isDark(pg.bg) ? 'dark' : 'light'}>
     {#if isPdf && file}<PdfView {file} start={startAt() || `pdf:0`} zoom={r.zoom ?? 100} page={pg} onready={pdfReady} onmove={d => { if (eng) { acted ||= Math.abs(d.fraction - pos.fraction) > .0005 && pos.cfi !== ''; moved(d) } }} onerror={e => error = e.message} />{/if}
   </div>
@@ -322,7 +314,6 @@
   .note { display: grid; padding: .8rem 1rem; max-width: min(28rem, 92vw); }
   .ch { width: min(24rem, 74vw); }
   .cheer { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 2rem; background: var(--bg); color: var(--ink); pointer-events: none; overflow: hidden; }
-  /* Hojas que caen despacio al cumplir la meta */
   .cheer i { position: absolute; top: -3rem; left: var(--x); width: 1.3rem; height: 1.8rem; border-radius: .15rem .7rem .15rem .15rem; background: #fff6ec; animation: leaf 3.6s linear both; animation-delay: calc(var(--i) * 90ms); } @keyframes leaf { 30% { transform: translate3d(2rem, 30vh, 0) rotate(60deg) rotateY(40deg); } 65% { transform: translate3d(-1.5rem, 70vh, 0) rotate(120deg) rotateY(160deg); } to { transform: translate3d(1rem, 112vh, 0) rotate(200deg) rotateY(300deg); } } .cheer h2 { font-size: 2rem; }
   @media (min-width: 860px) { .panel { inset: 4rem 1rem auto auto; width: 25rem; max-height: calc(100dvh - 11rem); border-radius: var(--page-lg) !important; } }
 </style>

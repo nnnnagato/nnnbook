@@ -1,4 +1,3 @@
-// Clásicos para la portada y la entrada: [título, autoría, páginas, cómo empieza]
 export const CLASICOS = [
   ['Don Quijote', 'Miguel de Cervantes', 863, 'En un lugar de la Mancha, de cuyo nombre no quiero acordarme…'], ['Peter Pan', 'J. M. Barrie', 190, 'Todos los niños crecen, excepto uno.'],
   ['Moby Dick', 'Herman Melville', 720, 'Llamadme Ismael.'], ['Platero y yo', 'Juan Ramón Jiménez', 210, 'Platero es pequeño, peludo, suave; tan blando por fuera, que se diría todo de algodón…'],

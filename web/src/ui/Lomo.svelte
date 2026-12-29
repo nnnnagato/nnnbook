@@ -1,5 +1,4 @@
 <script>
-  // Un libro visto de canto. La cinta que asoma marca por dónde vas.
   import { pct, STATUS } from '../lib/format.js'
   import { url } from '../lib/api.js'
   import { cloth, spine } from '../lib/shelf.js'
@@ -15,9 +14,8 @@
 </svelte:element>
 <style>
   .spine { position: relative; flex: 0 1 var(--w); width: var(--w); min-width: 6px; height: var(--hh); display: block; outline-offset: 3px; }
-  .b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--fg); border-radius: .35rem .35rem 0 0; background: var(--c); box-shadow: none; transition: transform .32s var(--out); }
-  /* El nombre corre de abajo hacia arriba, como en los libros en español */
-  .t { writing-mode: vertical-rl; rotate: 180deg; max-height: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(.68rem, calc(var(--w) * .4), 1.05rem); line-height: 1.15; position: relative; }
+  .b { position: absolute; inset: 0; container-type: size; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--fg); border-radius: .35rem .35rem 0 0; background: var(--c); box-shadow: none; transition: transform .32s var(--out); }
+  .t { writing-mode: vertical-rl; rotate: 180deg; max-height: 88cqh; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(.68rem, calc(var(--w) * .4), 1.05rem); line-height: 1.15; position: relative; }
   .t { font-weight: 700; letter-spacing: 0; } .f1 .t { font-family: var(--read); font-weight: 600; letter-spacing: 0; }
   .b::before { content: ''; position: absolute; inset: 6% 0; pointer-events: none; }
   .d0 .b::before { border-block: 3px solid var(--ac); } .d1 .b::before { border-block: 1px solid var(--ac); box-shadow: 0 -4px 0 -3px var(--ac), 0 4px 0 -3px var(--ac); } .d2 .b::before { inset: 0 0 auto; height: 11%; background: var(--ac); opacity: .9; } .d3 .b::before { inset: auto 0 9%; height: 6px; background: var(--ac); } .art .b::before { display: none; }

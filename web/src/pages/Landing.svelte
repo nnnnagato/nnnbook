@@ -39,23 +39,27 @@
       if (vel < .06 && activa !== cual) activa = cual
     }
     const cam = damper(3.7, [0, 0], (v, u) => { pos = v; vel = u; paint() }), z = damper(5, [0], v => { far = v[0]; paint() }); zoom = v => z.to([v], still)
-    let antes = scrollY, solo = false, dedo = false, calma = 0
+    let antes = scrollY, solo = false, dedo = false, calma = 0, gesto = true
     const lugar = () => { const r = root.getBoundingClientRect(), span = r.height - vh; return { p: -r.top / span * (N - 1), y: k => scrollY + r.top + span * k / (N - 1) } }
     const ve = (k, now) => { meta = clamp(k, 0, N - 1); const [, , c, r] = STOPS[meta], de = cam.now; cam.tope = Math.max(1.2, Math.hypot(c - de[0], r - de[1]) * .75); cam.to([c, r], now === true || still) }
-    const cuadra = () => { const { p, y } = lugar(); if (dedo || solo || p <= 0 || p >= N - 1 || Math.abs(p - meta) < .004) return; solo = true; travel(y(meta), 420, corte => { solo = false; if (corte) luego() }) }
-    const luego = () => { clearTimeout(calma); calma = setTimeout(cuadra, 170) }
+    const cuadra = () => { const { p, y } = lugar(); if (dedo || solo || p <= 0 || p >= N - 1 || Math.abs(p - meta) < .004) return; solo = true; gesto = false; travel(y(meta), 420, corte => { solo = false; if (corte) luego() }) }
+    const luego = () => { clearTimeout(calma); calma = setTimeout(() => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => { if (vivo) Math.abs(scrollY - y) < 1 ? cuadra() : luego() })) }, 170) }
     viaja = k => { ve(k); solo = true; travel(lugar().y(k), 420, corte => { solo = false; if (corte) luego() }) }
     const read = now => { ve(Math.round(clamp(lugar().p, 0, N - 1)), now) }
     const scroll = () => {
       const y = scrollY, baja = y > antes, igual = y === antes; antes = y; if (solo || igual) return
       if (todo) mapa(false); else z.to([0], still)
-      const p = clamp(lugar().p, 0, N - 1); ve(baja ? Math.ceil(p - .02) : Math.floor(p + .02)); luego()
+      const p = clamp(lugar().p, 0, N - 1)
+      // Lo que quedaba del desplazamiento anterior no cuenta como otro gesto.
+      if (!gesto && Math.abs(p - meta) < .3) return luego()
+      ve(baja ? Math.ceil(p - .02) : Math.floor(p + .02)); luego()
     }
     const toca = e => { dedo = e.touches.length > 0; if (!dedo) luego() }, DEDO = ['touchstart', 'touchend', 'touchcancel']; for (const n of DEDO) addEventListener(n, toca, { passive: true })
-    let abre = 0; const intro = !still && scrollY < 40; if (intro) z.to([1], true); measure()
+    const pide = () => { gesto = true }, PIDE = ['wheel', 'touchmove', 'keydown', 'pointerdown']; for (const n of PIDE) addEventListener(n, pide, { passive: true })
+    let abre = 0, vivo = true; const intro = !still && scrollY < 40; if (intro) z.to([1], true); measure()
     const entra = () => { root.dataset.listo = ''; if (intro) abre = setTimeout(() => { if (!todo) z.to([0]) }, 650) }
     const espera = setTimeout(entra, intro ? 380 : 0); const ro = new ResizeObserver(measure); ro.observe(stage); addEventListener('scroll', scroll, { passive: true })
-    return () => { clearTimeout(espera); clearTimeout(abre); clearTimeout(calma); for (const n of DEDO) removeEventListener(n, toca); cam.stop(); z.stop(); ro.disconnect(); removeEventListener('scroll', scroll) }
+    return () => { vivo = false; for (const n of PIDE) removeEventListener(n, pide); clearTimeout(espera); clearTimeout(abre); clearTimeout(calma); for (const n of DEDO) removeEventListener(n, toca); cam.stop(); z.stop(); ro.disconnect(); removeEventListener('scroll', scroll) }
   }
   const mapa = v => { todo = v; zoom(v ? 1 : 0) }
   const go = k => { if (todo) mapa(false); viaja(k) }

@@ -23,7 +23,7 @@
   // Las horas solo se conocen del último año: en años anteriores no se inventan.
   const facts = $derived([[String(read.length), read.length === 1 ? 'libro terminado' : 'libros terminados'], ...(pages ? [[pages.toLocaleString('es'), 'páginas']] : []), ...(secs ? [[minutes(secs), 'de lectura']] : []), ...(met ? [[String(met), met === 1 ? 'día con la meta cumplida' : 'días con la meta cumplida']] : [])])
 </script>
-<div class="mueble"><Balda tone={1} h="clamp(22rem, 54svh, 30rem)" name={String(year)}>
+<div class="mueble"><Balda tone={2} h="clamp(22rem, 54svh, 30rem)" name={String(year)}>
   {#snippet wall()}<div class="row bar"><button class="icon" onclick={() => back('')} aria-label="Volver"><Icon name="back" /></button><span class="grow"></span>{#if years.length > 1}<select bind:value={year} aria-label="Año">{#each years as y}<option value={y}>{y}</option>{/each}</select>{/if}</div>
     <div class="hero"><h1>Tu {year} en libros</h1><button class="btn main" onclick={() => shareYear({ year, name: S.me.name, facts, titles: best.map(b => b.title) })}><Icon name="share" /> Compartir como imagen</button></div>{/snippet}
   <div class="tres"><Objeto name="tomos" size={.95} /></div></Balda>

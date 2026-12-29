@@ -4,7 +4,10 @@
   import { route } from '../lib/router.svelte.js'
   import { findServer } from '../lib/mudar.js'
   import Logo from '../ui/Logo.svelte'
-  import Estante from '../ui/Estante.svelte'
+  import Lomo from '../ui/Lomo.svelte'
+  import { CLASICOS, LOMOS } from '../lib/clasicos.js'
+  import { ola } from '../lib/motion.js'
+  const TODOS = [...LOMOS, ...CLASICOS]
   let make = $state(route.now.page === 'crear'), username = $state(''), password = $state(''), name = $state(''), invite = $state(''), needInvite = $state(false), err = $state(''), busy = $state(false), show = $state(false)
   // La cuenta compartida es lo normal; guardar solo en este PC se elige a propósito.
   const own = import.meta.env.VITE_NNNBOOK_SERVER ?? '', here = session.server.startsWith('http://127.0.0.1')
@@ -25,7 +28,7 @@
     busy = false
   }
 </script>
-<div class="auth"><div class="art" aria-hidden="true"><Estante /></div><div class="side"><a href="#/" class="home"><Logo h={30} /></a>
+<div class="auth"><div class="art" aria-hidden="true">{#each [0, 1, 2] as r}<div class="rep r{r}" {@attach ola}>{#each TODOS.slice(r * 13, r * 13 + 13) as b (b.title)}<Lomo book={b} tag="span" />{/each}</div>{/each}</div><div class="side"><a href="#/" class="home"><Logo h={30} /></a>
     <form class="stack" onsubmit={submit}><h1>{make ? 'Crea tu cuenta' : 'Entra a tu biblioteca'}</h1>
       {#if isNative}{#if desktop}<div class="tabs" role="group" aria-label="Dónde guardar"><button type="button" aria-pressed={where === 'other'} onclick={() => where = 'other'}>En todos mis dispositivos</button><button type="button" aria-pressed={where === 'here'} onclick={() => where = 'here'}>Solo en este PC</button></div>
           <p class="soft small">{where === 'other' ? 'Usa la misma dirección y la misma cuenta que en la web y en tu celular: lo que añadas en uno aparece en los demás.' : 'Los libros no llegarán a tu celular ni a la web. Más adelante puedes llevarlos a tu cuenta desde Ajustes.'}</p>{/if}
@@ -40,5 +43,5 @@
 <style>
   .auth { min-height: 100dvh; display: grid; } .side { display: grid; grid-template-rows: auto 1fr; padding: calc(1.5rem + env(safe-area-inset-top)) clamp(1.3rem, 6vw, 5rem) 2rem; } .home { text-decoration: none; justify-self: start; } form { align-content: center; width: min(100%, 25rem); } h1 { margin-bottom: .6rem; }
   .pw { position: relative; display: block; } .pw input { padding-right: 5rem !important; } .pw button { position: absolute; right: 1.1rem; top: .75rem; }
-  .art { display: none; position: sticky; top: 0; height: 100dvh; overflow: hidden; background: linear-gradient(#fff, #e4ecf3 80%); } .art :global(svg) { position: absolute; left: 50%; bottom: -1.5rem; width: auto; height: 82%; max-width: none; translate: -46%; } @media (min-width: 900px) { .auth { grid-template-columns: 1.15fr 1fr; } .art { display: block; } .side { padding-left: clamp(3rem, 7vw, 7rem); } }
+  .art { display: none; position: sticky; top: 0; height: 100dvh; grid-template-rows: repeat(3, 1fr); gap: 1rem; padding: 1rem; background: #7a4a35; } .rep { display: flex; align-items: flex-end; gap: 4px; padding: 2.4rem 1.6rem 0; border-radius: 1.4rem; overflow: clip; min-width: 0; min-height: 0; } .r0 { background: #a9d8dc; } .r1 { background: #ffd457; justify-content: flex-end; } .r2 { background: #ffb59e; } @media (min-width: 900px) { .auth { grid-template-columns: 1.15fr 1fr; } .art { display: grid; } .side { padding-left: clamp(3rem, 7vw, 7rem); } }
 </style>

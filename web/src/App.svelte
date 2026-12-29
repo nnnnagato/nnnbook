@@ -74,6 +74,6 @@
 <style>
   .splash { min-height: 100dvh; display: grid; place-items: center; }
   main { min-height: 100dvh; }
-  @media (max-width: 859px) { .nav { padding: env(safe-area-inset-top) 0 calc(5.4rem + env(safe-area-inset-bottom)); } }
-  @media (min-width: 860px) { .nav { padding: calc(var(--bar) + env(safe-area-inset-top)) 0 4rem; } }
+  @media (max-width: 859px) { .nav { padding-bottom: calc(5.8rem + env(safe-area-inset-bottom)); } }
+  @media (min-width: 860px) { .nav { padding-bottom: 7rem; } }
 </style>

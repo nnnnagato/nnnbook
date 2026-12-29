@@ -30,7 +30,7 @@
   {#if err}<div class="pagebox empty"><h1>{err}</h1><a class="btn main" href="#/amigos">Buscar amigos</a></div>
   {:else if u}
     <div class="mueble">
-      <Balda tone={1} h="clamp(18rem, 46svh, 23rem)" name="@{u.username}">
+      <Balda tone={4} h="clamp(18rem, 46svh, 23rem)" name="@{u.username}">
         <div class="yo"><span class="retrato"><Marco user={u} size={158} /></span><div class="quien"><h1>{u.name}</h1>{#if u.bio}<p class="bio">{u.bio}</p>{/if}
           {#if u.stats}<p class="facts num"><span><b>{u.stats.read}</b> {u.stats.read === 1 ? 'libro leído' : 'libros leídos'}</span><span><b>{minutes(u.stats.total)}</b> de lectura</span>{#if u.stats.streak}<span><b>{u.stats.streak}</b> {u.stats.streak === 1 ? 'día seguido' : 'días seguidos'}</span>{:else if u.stats.best}<span><b>{u.stats.best}</b> {u.stats.best === 1 ? 'día' : 'días'} de mejor racha</span>{/if}</p>{/if}
           <div class="row wrap">{#if !me}{#if u.relation === 'none'}<button class="btn main" onclick={() => act('POST', '/friends', { username: u.username }, 'Solicitud enviada')}>Agregar</button>

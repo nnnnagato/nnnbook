@@ -8,7 +8,7 @@ const offline = () => ({
   name: 'nnnbook-offline',
   apply: 'build',
   generateBundle(_, bundle) {
-    const files = Object.keys(bundle).filter(f => /\.(m?js|css)$/.test(f) || /(archivo-latin-standard|literata-latin-wght-normal)[^/]*\.woff2$/.test(f)).filter(f => !/latin-ext/.test(f))
+    const files = Object.keys(bundle).filter(f => /\.(m?js|css)$/.test(f) || /(gabarito-latin-wght-normal|figtree-latin-wght-normal|literata-latin-wght-normal)[^/]*\.woff2$/.test(f)).filter(f => !/latin-ext/.test(f))
     const list = ['/', '/icon.svg', '/manifest.webmanifest', ...files.map(f => '/' + f)]
     const version = createHash('sha1').update(list.join() + readFileSync('index.html')).digest('hex').slice(0, 10)
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('src/sw.js', 'utf8').replace('__FILES__', JSON.stringify(list)).replace('__VERSION__', version) })

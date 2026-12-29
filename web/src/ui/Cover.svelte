@@ -21,10 +21,10 @@
   {#if on}<span class="prog num"><span class="sr">Leído </span>{pct(book.progress)}%</span>{/if}
 </span>
 <style>
-  .cover { position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; container-type: inline-size; border-radius: .15rem; overflow: hidden;  }
+  .cover { position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; container-type: inline-size; border-radius: .3rem .7rem .7rem .3rem; overflow: hidden;  }
   .cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to right, rgb(255 255 255 / .2), transparent 2.5%, rgb(0 0 0 / .16) 5.5%, transparent 8%); pointer-events: none; }
   img, svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .t { position: absolute; inset: 10cqi 9cqi auto 12cqi; font: 650 clamp(.5rem, 13.5cqi, 3rem) / 1.02 var(--display); font-stretch: 108%; letter-spacing: -.02em; padding-bottom: .1em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; }
+  .t { position: absolute; inset: 10cqi 9cqi auto 12cqi; font: 800 clamp(.5rem, 15.5cqi, 3.4rem) / .98 var(--display); letter-spacing: -.02em; padding-bottom: .1em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; }
   .a { position: absolute; inset: 72cqi 9cqi auto 12cqi; font-size: clamp(.45rem, 6.6cqi, 1.05rem); line-height: 1.15; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @container (max-width: 4.6rem) { .a { display: none; } .t { inset: 11cqi 10cqi auto 14cqi; font-size: 16cqi; } }
   @container (max-width: 2.9rem) { .t { display: none; } }

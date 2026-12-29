@@ -15,10 +15,10 @@
 </svelte:element>
 <style>
   .spine { position: relative; flex: 0 1 var(--w); width: var(--w); min-width: 6px; height: var(--hh); display: block; outline-offset: 3px; }
-  .b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--fg); border-radius: .15rem .15rem 0 0; background: var(--c); box-shadow: none; transition: transform .32s var(--out); }
+  .b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--fg); border-radius: .35rem .35rem 0 0; background: var(--c); box-shadow: none; transition: transform .32s var(--out); }
   /* El nombre corre de abajo hacia arriba, como en los libros en español */
   .t { writing-mode: vertical-rl; rotate: 180deg; max-height: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(.68rem, calc(var(--w) * .4), 1.05rem); line-height: 1.15; position: relative; }
-  .t { font-weight: 620; letter-spacing: 0; } .f1 .t { font-family: var(--read); font-weight: 600; letter-spacing: 0; }
+  .t { font-weight: 700; letter-spacing: 0; } .f1 .t { font-family: var(--read); font-weight: 600; letter-spacing: 0; }
   .b::before { content: ''; position: absolute; inset: 6% 0; pointer-events: none; }
   .d0 .b::before { border-block: 3px solid var(--ac); } .d1 .b::before { border-block: 1px solid var(--ac); box-shadow: 0 -4px 0 -3px var(--ac), 0 4px 0 -3px var(--ac); } .d2 .b::before { inset: 0 0 auto; height: 11%; background: var(--ac); opacity: .9; } .d3 .b::before { inset: auto 0 9%; height: 6px; background: var(--ac); } .art .b::before { display: none; }
   .img { position: absolute; inset: 0; background-size: auto 100%; background-position: 0 50%; } .img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(0 0 0 / .5), rgb(20 14 8 / .34) 40%, rgb(0 0 0 / .58)); }

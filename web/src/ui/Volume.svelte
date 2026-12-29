@@ -6,5 +6,5 @@
 </script>
 <span class="v" style:--t="{t}px"><Cover {book} {eager} /></span>
 <style>
-  .v { display: block; padding-right: var(--t); background: repeating-linear-gradient(to right, #fff 0 1px, #c4d6e6 1px 2px) right / calc(var(--t) + 3px) calc(100% - 6px) no-repeat; border-radius: .2rem; } .v :global(.cover) { box-shadow: none; }
+  .v { display: block; padding-right: var(--t); background: repeating-linear-gradient(to right, #fffdf4 0 1px, #dccdb0 1px 2px) right / calc(var(--t) + 3px) calc(100% - 6px) no-repeat; border-radius: .2rem; } .v :global(.cover) { box-shadow: none; }
 </style>

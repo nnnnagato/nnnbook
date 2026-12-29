@@ -52,7 +52,7 @@
 {#if gone}<div class="pagebox empty"><h1>{gone}</h1><button class="btn main" onclick={() => back('biblioteca')}>Volver</button></div>
 {:else if b}
 <div class={['stick', { on: far }]} aria-hidden="true" inert={!far}><span><Cover book={b} ribbon={false} /></span><b class="grow clip">{b.title}</b>{#if mine && b.file_name}<button class="btn main" tabindex="-1" onclick={() => go(`leer/${id}`)}>Leer ahora</button>{/if}</div>
-<div class="mueble head"><Balda tone={1} h="clamp(20rem, 52svh, 27rem)">
+<div class="mueble head"><Balda tone={0} h="clamp(20rem, 52svh, 27rem)">
   {#snippet wall()}<div class="row bar"><button class="icon" onclick={() => back('biblioteca')} aria-label="Volver"><Icon name="back" /></button><span class="grow"></span>
     {#if mine}<button class={['icon', { fav: b.fav }]} onclick={() => saveBook(id, { fav: !b.fav })} aria-pressed={b.fav} aria-label="Favorito"><Icon name="heart" fill={b.fav} /></button><button class="icon" onclick={openEdit} aria-label="Editar libro"><Icon name="edit" /></button><button class="icon" onclick={() => del = true} aria-label="Eliminar libro"><Icon name="trash" /></button>{/if}</div>{/snippet}
   <div class="top"><div class="cover" style:view-transition-name="cover"><Volume book={b} eager /></div>

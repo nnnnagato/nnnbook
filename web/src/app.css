@@ -98,7 +98,7 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 .empty { display: grid; justify-items: start; gap: .9rem; padding: 2rem 0; max-width: 32rem; }
 .day-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
 
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .42s; animation-timing-function: var(--out); }
 ::view-transition-group(cover) { animation-duration: .5s; animation-timing-function: var(--out); }
 
 html[data-motion=soft] *, html[data-motion=soft] *::before, html[data-motion=soft] *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; animation-timeline: auto !important; }

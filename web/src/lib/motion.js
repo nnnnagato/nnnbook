@@ -5,22 +5,28 @@ export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 export const mix = (a, b, t) => a + (b - a) * t
 export const smooth = x => { const t = clamp(x); return t * t * t * (t * (t * 6 - 15) + 10) }
 export const gentle = x => { const t = clamp(x); return t * t * (3 - 2 * t) }
-/** Resorte con amortiguación crítica: arranca y frena suave, sin rebote, y se apaga al llegar. */
-export function damper(rate, draw) {
-  let now = 0, goal = 0, speed = 0, raf = 0, last = 0
+/**
+ * Resorte con amortiguación crítica para uno o varios valores: arranca y frena suave, sin rebote, y se apaga al llegar.
+ * `tope` limita la velocidad del conjunto. `draw` recibe los valores y la velocidad.
+ */
+export function damper(rate, from, draw) {
+  let now = [...from], goal = [...from], speed = from.map(() => 0), raf = 0, last = 0, tope = Infinity
   const frame = t => {
-    const dt = clamp((t - last) / 1000, .001, .05), decay = Math.exp(-rate * dt), d = now - goal, c = (speed + rate * d) * dt; last = t
-    if (Math.abs(d) < .0004 && Math.abs(speed) < .002) { now = goal; speed = 0; raf = 0; return draw(now) }
-    speed = (speed - rate * c) * decay; now = goal + (d + c) * decay; draw(now); raf = requestAnimationFrame(frame)
+    const dt = clamp((t - last) / 1000, .001, .034), decay = Math.exp(-rate * dt), was = now; last = t
+    if (now.every((v, i) => Math.abs(v - goal[i]) < .0004 && Math.abs(speed[i]) < .002)) { now = [...goal]; speed = speed.map(() => 0); raf = 0; return draw(now, 0) }
+    now = was.map((v, i) => { const d = v - goal[i], c = (speed[i] + rate * d) * dt; speed[i] = (speed[i] - rate * c) * decay; return goal[i] + (d + c) * decay })
+    let v = Math.hypot(...now.map((n, i) => n - was[i])) / dt
+    if (v > tope) { const k = tope / v; now = now.map((n, i) => was[i] + (n - was[i]) * k); speed = now.map((n, i) => (n - was[i]) / dt); v = tope }
+    draw(now, v); raf = requestAnimationFrame(frame)
   }
-  return { to(v, instant) { goal = v; if (instant) { cancelAnimationFrame(raf); raf = 0; now = v; speed = 0; return draw(v) } if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }, stop() { cancelAnimationFrame(raf); raf = 0 } }
+  return { get now() { return now }, set tope(v) { tope = v }, to(v, instant) { goal = [...v]; if (instant) { cancelAnimationFrame(raf); raf = 0; now = [...v]; speed = v.map(() => 0); return draw(now, 0) } if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }, stop() { cancelAnimationFrame(raf); raf = 0 } }
 }
 /** Viaje de la página con duración propia. Cualquier gesto de la persona lo interrumpe. */
-export function travel(top, ms) {
-  if (calm()) return scrollTo({ top, behavior: 'instant' })
+export function travel(top, ms, fin = () => {}) {
+  if (calm()) { scrollTo({ top, behavior: 'instant' }); return fin() }
   const from = scrollY, start = performance.now(), on = ['wheel', 'touchstart', 'keydown', 'pointerdown']; let live = true
-  const halt = () => { live = false }; on.forEach(s => addEventListener(s, halt, { passive: true, once: true }))
-  const frame = t => { const x = clamp((t - start) / ms); if (live) scrollTo({ top: mix(from, top, gentle(x)), behavior: 'instant' }); if (live && x < 1) requestAnimationFrame(frame); else on.forEach(s => removeEventListener(s, halt)) }
+  const halt = () => { if (live) { live = false; fin(true) } }; on.forEach(s => addEventListener(s, halt, { passive: true, once: true }))
+  const frame = t => { const x = clamp((t - start) / ms); if (live) scrollTo({ top: mix(from, top, gentle(x)), behavior: 'instant' }); if (live && x < 1) return requestAnimationFrame(frame); on.forEach(s => removeEventListener(s, halt)); if (live) { live = false; fin() } }
   requestAnimationFrame(frame)
 }
 /** Marca data-seen la primera vez que el elemento entra en pantalla. */

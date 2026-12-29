@@ -14,7 +14,7 @@ addEventListener('hashchange', () => {
   leaving = next.key
   const apply = () => { flushSync(() => { route.now = next; route.depth++ }); scrollTo(0, back ? scrolls.get(next.key) : 0) }
   // La portada pulsada «viaja» hasta la página del libro cuando el navegador lo permite.
-  if (document.startViewTransition && document.documentElement.dataset.motion !== 'soft' && !document.querySelector('.reader')) document.startViewTransition(apply)
+  if (document.startViewTransition && document.documentElement.dataset.motion !== 'soft' && !document.querySelector('.reader')) document.startViewTransition(apply).ready.catch(e => { if (e.name !== 'AbortError') throw e }) // otra pantalla pedida enseguida salta la anterior
   else apply()
 })
 let lastY = 0

@@ -36,3 +36,6 @@ export const files = {
   'cbz.cbz': zipSync({ '1.png': png, '2.png': png }),
   'script.epub': epub('<script>top.HACKED=1</script>'),
 }
+
+// El paginador de foliate-js avisa así cuando se cierra un libro mientras aún se está midiendo.
+export const closing = e => /paginator-/.test(e.stack ?? '') && /documentElement|docBackground|'style' of|getComputedStyle/.test(e.message)

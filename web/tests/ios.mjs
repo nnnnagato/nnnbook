@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { serve } from './server.js'
-import { files, novel } from './fixtures.js'
+import { closing, files, novel } from './fixtures.js'
 
 const OUT = process.env.SHOTS ?? join(import.meta.dirname, '../../target/shots')
 mkdirSync(OUT, { recursive: true })
@@ -14,8 +14,7 @@ const device = async (name, app) => {
   const p = await c.newPage()
   p.setDefaultTimeout(12000)
   p.on('crash', () => errors.push(`${name}: la pestaña se cerró`))
-  // El paginador avisa así cuando se cierra un libro mientras aún se está midiendo.
-  p.on('pageerror', e => /paginator-/.test(e.stack) && /documentElement|docBackground/.test(e.message) || errors.push(`${name}: ${e.message} ${e.stack?.slice(0, 300)}`))
+  p.on('pageerror', e => closing(e) || errors.push(`${name}: ${e.message} ${e.stack?.slice(0, 300)}`))
   return p
 }
 const until = async (f, what, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await (async () => f())().catch(() => null); if (v) return v; await new Promise(r => setTimeout(r, 80)) } throw new Error('No ocurrió: ' + what) }
@@ -76,3 +75,4 @@ await Promise.all([web(), formats()].map(x => x.catch(e => { console.log('✖', 
 await app()
 if (errors.length) { console.log('✖ Errores en la página:\n' + errors.join('\n')); process.exitCode = 1 }
 await br.close()
+process.exit()

@@ -52,7 +52,7 @@
 {#if gone}<div class="pagebox empty"><h1>{gone}</h1><button class="btn main" onclick={() => back('biblioteca')}>Volver</button></div>
 {:else if b}
 <div class={['stick', { on: far }]} aria-hidden="true" inert={!far}><span><Cover book={b} ribbon={false} /></span><b class="grow clip">{b.title}</b>{#if mine && b.file_name}<button class="btn main" tabindex="-1" onclick={() => go(`leer/${id}`)}>Leer ahora</button>{/if}</div>
-<div class="mueble head"><Balda h="clamp(20rem, 54svh, 29rem)">
+<div class="mueble head"><Balda tone={1} h="clamp(20rem, 52svh, 27rem)">
   {#snippet wall()}<div class="row bar"><button class="icon" onclick={() => back('biblioteca')} aria-label="Volver"><Icon name="back" /></button><span class="grow"></span>
     {#if mine}<button class={['icon', { fav: b.fav }]} onclick={() => saveBook(id, { fav: !b.fav })} aria-pressed={b.fav} aria-label="Favorito"><Icon name="heart" fill={b.fav} /></button><button class="icon" onclick={openEdit} aria-label="Editar libro"><Icon name="edit" /></button><button class="icon" onclick={() => del = true} aria-label="Eliminar libro"><Icon name="trash" /></button>{/if}</div>{/snippet}
   <div class="top"><div class="cover" style:view-transition-name="cover"><Volume book={b} eager /></div>
@@ -116,14 +116,14 @@
 {/if}
 <style>
   .bar { padding-top: calc(1rem + env(safe-area-inset-top)); gap: .2rem; } .ob { margin-left: auto; } @media (max-width: 1099px) { .ob { display: none; } } .fav { color: var(--ribbon); } .icon.fav :global(svg) { animation: beat .45s var(--spring); } @keyframes beat { from { transform: scale(.6); } }
-  .top { display: flex; gap: clamp(1.4rem, 4vw, 3.6rem); align-items: flex-end; width: 100%; padding-top: 4.6rem; } .cover { width: clamp(7.5rem, 30vw, 14.5rem); flex: none; } .ttl { gap: .6rem; min-width: 0; align-self: center; } .ttl h1 { font-size: clamp(2rem, 1rem + 5vw, 6rem); line-height: .9; } .owner { text-decoration: none; font-weight: 600; }
+  .top { display: flex; gap: clamp(1.4rem, 4vw, 3.6rem); align-items: flex-end; width: 100%; padding-top: 4.6rem; } .cover { width: clamp(7.5rem, 30vw, 14.5rem); flex: none; } .ttl { gap: .6rem; min-width: 0; align-self: center; } .ttl h1 { font-size: clamp(1.9rem, 1rem + 3.2vw, 4.2rem); } .owner { text-decoration: none; font-weight: 600; }
   /* Al bajar, el título se queda arriba, pequeño, para no perder de vista qué libro es */
-  .stick { position: fixed; z-index: 20; inset: 0 0 auto var(--side); display: flex; align-items: center; gap: .9rem; padding: calc(.6rem + env(safe-area-inset-top)) var(--gutter) .6rem; background: color-mix(in oklab, var(--bg), transparent 10%); backdrop-filter: blur(14px); transform: translateY(-110%); visibility: hidden; transition: transform .3s var(--out), visibility .3s; } .stick.on { transform: none; visibility: visible; } .stick > span { width: 2rem; flex: none; } .stick b { font: 800 1.2rem var(--display); } .stick .btn { min-height: 2.4rem; padding-block: .2rem; }
+  .stick { position: fixed; z-index: 20; inset: var(--bar) 0 auto; display: flex; align-items: center; gap: .9rem; padding: calc(.6rem + env(safe-area-inset-top)) var(--gutter) .6rem; background: color-mix(in oklab, var(--bg), transparent 10%); backdrop-filter: blur(14px); transform: translateY(-200%); visibility: hidden; transition: transform .3s var(--out), visibility .3s; } .stick.on { transform: none; visibility: visible; } .stick > span { width: 2rem; flex: none; } .stick b { font: 620 1.2rem var(--display); } .stick .btn { min-height: 2.4rem; padding-block: .2rem; }
   .ctl { display: grid; gap: 2.5rem; } .ctl .stack { min-width: 0; } .chips { display: flex; flex-wrap: wrap; gap: .5rem; } .chips > button { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem 1rem; background: var(--sunk); border-radius: .35rem; min-height: 2.5rem; } .chips form { display: flex; gap: .5rem; } .chips input { width: 13rem !important; min-height: 2.5rem !important; }
-  .prog { display: grid; max-width: 30rem; } .prog b { font: 800 2.4rem var(--display); }
+  .prog { display: grid; max-width: 30rem; } .prog b { font: 620 2.4rem var(--display); }
   .cols { display: grid; gap: 3rem; margin-top: 3.5rem; } .cols > * { min-width: 0; }
   .pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; } .file { overflow-wrap: anywhere; } .desc { max-height: 22rem; overflow: auto; }
   .note { display: flex; gap: 1rem; padding: 1.2rem 0; } .note + .note { border-top: 1px solid var(--line); } .note .stack { gap: .5rem; } .at { flex: none; align-self: start; min-width: 3.2rem; padding: .3rem .4rem; border-radius: .3rem; text-align: center; font-weight: 700; font-size: .85rem; background: var(--sunk); color: var(--ribbon); }
   blockquote { background: var(--mark); color: #2a1a28; padding: .7rem 1.1rem; border-radius: var(--page); font-family: var(--read); overflow-wrap: anywhere; } .veil { background: var(--sunk); padding: .8rem 1.1rem; border-radius: var(--page); } .lock { gap: .25rem; } .reader { text-decoration: none; padding: .5rem; margin: -.5rem; border-radius: var(--page); transition: background-color .2s; } .reader:hover { background: var(--sunk); }
-  @media (max-width: 859px) { .stick { left: 0; } } @media (min-width: 1000px) { .ctl, .cols { grid-template-columns: 1.7fr 1fr; gap: 5rem; } }
+  @media (max-width: 859px) { .stick { top: 0; } } @media (min-width: 1000px) { .ctl, .cols { grid-template-columns: 1.7fr 1fr; gap: 5rem; } }
 </style>

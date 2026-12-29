@@ -23,7 +23,7 @@
   // Las horas solo se conocen del último año: en años anteriores no se inventan.
   const facts = $derived([[String(read.length), read.length === 1 ? 'libro terminado' : 'libros terminados'], ...(pages ? [[pages.toLocaleString('es'), 'páginas']] : []), ...(secs ? [[minutes(secs), 'de lectura']] : []), ...(met ? [[String(met), met === 1 ? 'día con la meta cumplida' : 'días con la meta cumplida']] : [])])
 </script>
-<div class="mueble"><Balda h="clamp(26rem, 62svh, 34rem)" name={String(year)}>
+<div class="mueble"><Balda tone={1} h="clamp(22rem, 54svh, 30rem)" name={String(year)}>
   {#snippet wall()}<div class="row bar"><button class="icon" onclick={() => back('')} aria-label="Volver"><Icon name="back" /></button><span class="grow"></span>{#if years.length > 1}<select bind:value={year} aria-label="Año">{#each years as y}<option value={y}>{y}</option>{/each}</select>{/if}</div>
     <div class="hero"><h1>Tu {year} en libros</h1><button class="btn main" onclick={() => shareYear({ year, name: S.me.name, facts, titles: best.map(b => b.title) })}><Icon name="share" /> Compartir como imagen</button></div>{/snippet}
   <div class="tres"><Objeto name="tomos" size={.95} /></div></Balda>
@@ -37,7 +37,7 @@
 </div>
 
 <style>
-  .bar { padding-top: calc(1.2rem + env(safe-area-inset-top)); } .bar select { width: auto; } .hero h1 { font-size: clamp(2.5rem, 1.4rem + 4.2vw, 5rem); max-width: 9ch; line-height: 1; margin: .6rem 0 1.4rem; } .tres { margin-left: auto; max-width: 60%; } .tres :global(svg) { width: min(22rem, 44vw) !important; }  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 1.6rem 2rem; margin: 0; } dt { font: 800 clamp(2.2rem, 1.4rem + 1.7vw, 3rem) / 1.15 var(--display); white-space: nowrap; } dd { margin: 0; color: var(--soft); } .pagebox section { margin-top: 4.5rem; } h2 { margin-bottom: 1.3rem; }
+  .bar { padding-top: calc(1.2rem + env(safe-area-inset-top)); } .bar select { width: auto; } .hero h1 { font-size: clamp(2.3rem, 1.4rem + 3vw, 4rem); max-width: 9ch; line-height: 1; margin: .6rem 0 1.4rem; } .tres { margin-left: auto; max-width: 60%; } .tres :global(svg) { width: min(22rem, 44vw) !important; }  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 1.6rem 2rem; margin: 0; } dt { font: 620 clamp(2.2rem, 1.4rem + 1.7vw, 3rem) / 1.15 var(--display); white-space: nowrap; } dd { margin: 0; color: var(--soft); } .pagebox section { margin-top: 4.5rem; } h2 { margin-bottom: 1.3rem; }
   /* Cada libro es un tomo tumbado en la pila de su mes, tan grueso como sus páginas */
   .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(.25rem, 1vw, 1rem); align-items: end; } .months > div { display: grid; gap: .4rem; text-align: center; font-size: .92rem; color: var(--soft); } .pile { display: flex; flex-direction: column-reverse; gap: 3px; min-height: 6rem; border-bottom: 3px solid var(--line); padding-bottom: 3px; } .pile i { background: var(--v1); border-radius: .25rem .5rem .5rem .25rem; animation: land .6s var(--out) both; animation-delay: calc(var(--i) * 60ms); } .pile i:nth-child(even) { margin-left: 8%; background: var(--v2); } .pile i:nth-child(3n) { margin-right: 10%; background: var(--v3); } @keyframes land { from { transform: translateY(-4rem); opacity: 0; } }
   .best { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 11rem)); gap: 1.5rem; } .best button { display: grid; gap: .7rem; } .notes { display: grid; gap: .5rem; font-size: 1.2rem; }

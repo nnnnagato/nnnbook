@@ -1,16 +1,16 @@
 /* Un mueble de madera pintado por dentro. Todo lo que hay en la app está apoyado en alguna de sus repisas. */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #ffd3dc; }
-@property --w1 { syntax: '<color>'; inherits: true; initial-value: #ff7d60; }
-@property --w2 { syntax: '<color>'; inherits: true; initial-value: #ef4a2d; }
-@property --w3 { syntax: '<color>'; inherits: true; initial-value: #a82a18; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #2b0b22; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --w1 { syntax: '<color>'; inherits: true; initial-value: #8fb0cb; }
+@property --w2 { syntax: '<color>'; inherits: true; initial-value: #1f3a5f; }
+@property --w3 { syntax: '<color>'; inherits: true; initial-value: #0f2440; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #1f3a5f; }
 :root {
-  --bg: #ffd3dc; --ink: #2b0b22; --ribbon: #c92f16; --mark: #ffd257; --honey: #ffc53d; --lift: #fffaf5; --cream: #fff3e2;
-  --w1: #ff7d60; --w2: #ef4a2d; --w3: #a82a18; --v1: #ef4a2d; --v2: #ffc53d; --v3: #2f55e8;
-  --grain: linear-gradient(transparent, transparent);  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --bg: #ffffff; --ink: #1f3a5f; --ribbon: #c44a10; --mark: #f9cdb3; --honey: #eb6625; --lift: white; --cream: #ffffff; --bar: 72px; --tabla: 14px;
+  --w1: #8fb0cb; --w2: #1f3a5f; --w3: #0f2440; --v1: #eb6625; --v2: #1f3a5f; --v3: #8fb0cb; --t1: #f1f5f9; --t2: #e1eaf2; --t3: #eaf0f6;
+  --grain: linear-gradient(transparent, transparent);  --display: 'Archivo Variable', system-ui, sans-serif;
   --read: 'Literata Variable', Georgia, serif;
-  --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --page: 1rem; --page-lg: 1.6rem; --side: 0rem;
+  --body: 'Archivo Variable', system-ui, sans-serif;
+  --page: .4rem; --page-lg: .6rem; --side: 0rem;
   --out: cubic-bezier(.23, 1, .32, 1); --move: cubic-bezier(.77, 0, .175, 1); --drawer: cubic-bezier(.32, .72, 0, 1);
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --gutter: clamp(1.15rem, 4vw, 3.4rem);
@@ -29,8 +29,8 @@ html { background: var(--bg); color: var(--ink); font: 400 calc(1.03rem * var(--
 body { margin: 0; min-height: 100dvh; overflow-x: clip; overscroll-behavior-y: none; }
 h1, h2, h3, p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: .98; letter-spacing: -.045em; text-wrap: balance; overflow-wrap: anywhere; }
-h1 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); }
+h1, h2, h3 { font-family: var(--display); font-weight: 620; font-stretch: 112%; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2.1rem, 1.35rem + 2.4vw, 3.4rem); }
 h2 { font-size: 1.65rem; }
 h3 { font-size: 1.25rem; }
 p { text-wrap: pretty; }
@@ -52,7 +52,7 @@ h1.grow { flex: 1 0 auto; max-width: 100%; }
 .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.9rem; padding: .55rem 1.5rem; border-radius: 5rem; background: var(--sunk); font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s, transform .35s var(--spring); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.9rem; padding: .55rem 1.5rem; border-radius: .4rem; background: var(--sunk); font-weight: 650; text-decoration: none; transition: background-color .35s var(--out), color .35s var(--out), box-shadow .35s var(--out), transform .35s var(--out); }
 .btn:active { transform: scale(.97); }
 .btn.main { background: var(--ink); color: var(--on-ink); }
 .btn.danger { color: var(--ribbon); }
@@ -61,7 +61,7 @@ h1.grow { flex: 1 0 auto; max-width: 100%; }
 .icon:active { transform: scale(.92); }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { background: color-mix(in oklab, var(--sunk), var(--ink) 9%); }
-  .btn.main:hover { background: color-mix(in oklab, var(--ink), var(--ribbon) 55%); }
+  .btn.main:hover { background: color-mix(in oklab, var(--ink), black 28%); box-shadow: inset 0 -3px var(--honey); }
   .icon:hover { background: var(--sunk); }
 }
 .link { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; font-weight: 600; }
@@ -87,12 +87,12 @@ input[type=range]::-moz-range-thumb { width: .95rem; height: .95rem; border-radi
 input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 
 .tabs { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin-inline: -.3rem; padding: .3rem; }
-.tabs button { padding: .45rem 1.15rem; border-radius: 5rem; font-weight: 600; color: var(--soft); white-space: nowrap; min-height: 2.75rem; transition: background-color .2s, color .2s, transform .16s var(--out); }
+.tabs button { padding: .45rem 1.05rem; border-radius: .4rem; font-weight: 600; color: var(--soft); white-space: nowrap; min-height: 2.75rem; transition: background-color .2s, color .2s, transform .16s var(--out); }
 .tabs button:active { transform: scale(.97); }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-pressed=true], .tabs button[aria-selected=true] { color: var(--on-ink); background: var(--ink); }
 
-.pagebox { max-width: 76rem; margin-inline: auto; padding: calc(2.4rem + env(safe-area-inset-top)) var(--gutter) 5rem; }
+.pagebox { max-width: 80rem; margin-inline: auto; padding: calc(2.4rem + env(safe-area-inset-top)) var(--gutter) 5rem; }
 @media (max-width: 859px) { .pagebox { padding-top: calc(1.4rem + env(safe-area-inset-top)); } }
 .panel-box { background: var(--surface); border-radius: var(--page-lg); padding: clamp(1.2rem, 2.6vw, 2rem); }
 .err { color: var(--ribbon); font-weight: 600; }
@@ -104,10 +104,9 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 
 html[data-motion=soft] *, html[data-motion=soft] *::before, html[data-motion=soft] *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; animation-timeline: auto !important; }
 
-/* El mueble: dos costados que bajan por toda la página y, entre ellos, las repisas (ui/Balda). */
-.mueble { --post: clamp(.55rem, 1.3vw, 1.15rem); position: relative; isolation: isolate; background: var(--w3); }
-.mueble::before, .mueble::after { content: ''; position: absolute; z-index: 3; inset: 0 auto 0 0; width: var(--post); background: linear-gradient(to right, var(--w1), var(--w2) 30%, var(--w2) 70%, var(--w3)); pointer-events: none; }
-.mueble::after { inset: 0 0 0 auto; background: linear-gradient(to left, var(--w1), var(--w2) 30%, var(--w2) 70%, var(--w3)); }
-/* El cajón: la parte cerrada del mueble, para lo que se lee y no se apoya */
-.cajon { position: relative; background: var(--bg); padding: clamp(1.6rem, 4vw, 3.2rem) calc(var(--post, 0rem) + clamp(1rem, 3.4vw, 3rem)); box-shadow: inset 0 1.6rem 1.8rem -1.4rem rgb(20 10 4 / .45); border-bottom: 1.1rem solid var(--w2); }
-.cajon > * { max-width: 72rem; margin-inline: auto; }
+/* El mueble: un marco plano con sus compartimentos (ui/Balda) apilados */
+.mueble { width: min(100% - 2 * clamp(.6rem, 2vw, 2.5rem), 77rem); margin: clamp(.8rem, 2.4vw, 2rem) auto 0; border: var(--tabla) solid var(--w2); border-bottom: 0; background: var(--w2); }
+.cajon { padding: clamp(1.6rem, 4vw, 3rem) clamp(1rem, 2.6vw, 2.2rem); background: var(--bg); border-bottom: var(--tabla) solid var(--w2); }
+/* Lo que llega: cada cosa desde su lado, una sola vez */
+main { overflow-x: clip; }
+[data-espera] { transition: transform 1s var(--out), opacity .8s; } [data-espera=abajo] { transform: translateY(2.4rem); opacity: 0; } [data-espera=izquierda] { transform: translateX(-4rem); opacity: 0; } [data-espera=derecha] { transform: translateX(4rem); opacity: 0; }

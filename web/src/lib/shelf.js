@@ -3,9 +3,8 @@
 import { hash } from './format.js'
 // [tela, letras, adorno]
 export const CLOTH = [
-  ['#ef4a2d', '#2b0b22', '#ffc53d'], ['#0f7a55', '#fff1dc', '#ffc53d'], ['#2f55e8', '#fff1dc', '#ff8fa8'], ['#ffc53d', '#2b0b22', '#ef4a2d'],
-  ['#6b1d4e', '#ffe3ea', '#ff7a2f'], ['#fff1dc', '#2b0b22', '#ef4a2d'], ['#ff8fa8', '#2b0b22', '#6b1d4e'], ['#ff7a2f', '#2b0b22', '#fff1dc'],
-  ['#9fc4ff', '#0e1a4a', '#2f55e8'], ['#1d2a5e', '#fff1dc', '#ffc53d'], ['#b7dd7a', '#12331f', '#0f7a55'], ['#c9246b', '#fff1dc', '#ffc53d'],
+  ['#1f3a5f', '#ffffff', '#eb6625'], ['#eb6625', '#0f2440', '#ffffff'], ['#8fb0cb', '#0f2440', '#1f3a5f'], ['#c4d6e6', '#1f3a5f', '#eb6625'], ['#3a5f88', '#ffffff', '#c4d6e6'], ['#f4b48e', '#0f2440', '#c44a10'],
+  ['#0f2440', '#e4ecf3', '#8fb0cb'], ['#fdf4ec', '#1f3a5f', '#eb6625'], ['#5f7f9f', '#ffffff', '#f9cdb3'], ['#1f3a5f', '#f9cdb3', '#8fb0cb'], ['#a63f10', '#ffffff', '#f4b48e'], ['#dbe6f0', '#0f2440', '#3a5f88'],
 ]
 export const cloth = b => CLOTH[hash(b.title) % CLOTH.length]
 /** Grosor en px, alto en % de la repisa, letra (0 a 2) y adorno (0 a 4) del lomo. */

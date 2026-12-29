@@ -30,7 +30,7 @@
   {#if err}<div class="pagebox empty"><h1>{err}</h1><a class="btn main" href="#/amigos">Buscar amigos</a></div>
   {:else if u}
     <div class="mueble">
-      <Balda h="clamp(21rem, 52svh, 27rem)" name="@{u.username}">
+      <Balda tone={1} h="clamp(18rem, 46svh, 23rem)" name="@{u.username}">
         <div class="yo"><span class="retrato"><Marco user={u} size={158} /></span><div class="quien"><h1>{u.name}</h1>{#if u.bio}<p class="bio">{u.bio}</p>{/if}
           {#if u.stats}<p class="facts num"><span><b>{u.stats.read}</b> {u.stats.read === 1 ? 'libro leído' : 'libros leídos'}</span><span><b>{minutes(u.stats.total)}</b> de lectura</span>{#if u.stats.streak}<span><b>{u.stats.streak}</b> {u.stats.streak === 1 ? 'día seguido' : 'días seguidos'}</span>{:else if u.stats.best}<span><b>{u.stats.best}</b> {u.stats.best === 1 ? 'día' : 'días'} de mejor racha</span>{/if}</p>{/if}
           <div class="row wrap">{#if !me}{#if u.relation === 'none'}<button class="btn main" onclick={() => act('POST', '/friends', { username: u.username }, 'Solicitud enviada')}>Agregar</button>
@@ -55,8 +55,8 @@
   {/if}
 </div>
 <style>
-  .yo { display: flex; align-items: flex-end; gap: clamp(1.2rem, 3.4vw, 3rem); width: 100%; padding-top: calc(1.6rem + env(safe-area-inset-top)); } .quien { flex: 1; min-width: 0; display: grid; gap: .8rem; align-self: center; } .quien h1 { font-size: clamp(2.6rem, 1.3rem + 5vw, 6rem); } .bio { max-width: 52ch; font-size: 1.08rem; }
-  .facts { display: flex; flex-wrap: wrap; gap: .5rem 2.2rem; } .facts span { color: var(--soft); } .facts b { display: block; font: 800 2.3rem / 1 var(--display); letter-spacing: -.04em; color: var(--ink); }
-  .mine { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; } .mine a { color: var(--cream); font-weight: 600; font-size: .95rem; text-decoration: none; padding: .35rem 0;  } .mine a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .yo { display: flex; align-items: flex-end; gap: clamp(1.2rem, 3.4vw, 3rem); width: 100%; padding-top: calc(1.6rem + env(safe-area-inset-top)); } .quien { flex: 1; min-width: 0; display: grid; gap: .8rem; align-self: center; } .quien h1 { font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); } .bio { max-width: 52ch; font-size: 1.08rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: .5rem 2.2rem; } .facts span { color: var(--soft); } .facts b { display: block; font: 620 1.9rem / 1.1 var(--display); letter-spacing: -.02em; color: var(--ink); }
+  .mine { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; } .mine a { color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; padding: .35rem 0;  } .mine a:hover { text-decoration: underline; text-underline-offset: .25em; }
   .cajon { display: grid; gap: 3.5rem; } .cajon > * { width: 100%; min-width: 0; } .feed { max-width: 46rem; margin-inline: 0; } .feed h2 { margin-bottom: .8rem; } h3 { font-size: 1.5rem; }
   @media (max-width: 1099px) { .ob { display: none; } } @media (max-width: 599px) { .retrato :global(.m) { --s: 104px !important; } .facts { gap: .4rem 1.1rem; font-size: .84rem; } .facts b { font-size: 1.3rem; } }</style>

@@ -1,5 +1,5 @@
 <script module>
-  export const TONES = [['#ef4a2d', '#2b0b22'], ['#ffc53d', '#2b0b22'], ['#2f55e8', '#fff1dc'], ['#0f7a55', '#fff1dc'], ['#6b1d4e', '#ffe3ea'], ['#ff8fa8', '#2b0b22'], ['#1d2a5e', '#fff1dc'], ['#b7dd7a', '#12331f']]</script>
+  export const TONES = [['#eb6625', '#0f2440'], ['#f4b48e', '#0f2440'], ['#1f3a5f', '#ffffff'], ['#3a5f88', '#ffffff'], ['#0f2440', '#c4d6e6'], ['#a63f10', '#ffffff'], ['#8fb0cb', '#0f2440'], ['#c4d6e6', '#1f3a5f']]</script>
 <script>
   let { user, size = 40 } = $props()
   const [bg, fg] = $derived(TONES[user?.color ?? 0] ?? TONES[0])

@@ -1,4 +1,4 @@
-import '@fontsource-variable/bricolage-grotesque/standard.css'
+import '@fontsource-variable/archivo/standard.css'
 import '@fontsource-variable/literata/index.css'
 import './app.css'
 import { mount } from 'svelte'

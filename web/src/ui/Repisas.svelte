@@ -16,7 +16,7 @@
   const DECO = ['planta', 'taza', 'gato', 'globo', 'reloj', 'cactus']
   let w = $state(0), tip = $state(null)
   // El ancho útil descuenta lo que la perspectiva encoge la fila.
-  const room = $derived(Math.max(200, w - Math.min(innerWidth * .026, 36) - Math.min(innerWidth * .064, 96) - 8 - (innerWidth >= 1200 ? 42 : 0)))
+  const room = $derived(Math.max(200, w - 2 * Math.max(16, Math.min(35.2, innerWidth * .026)) - 6))
   const rows = $derived(face || !w ? [] : pack(list, room))
   const wide = $derived(Math.max(1, Math.floor(room / 300))), text = $derived(list.length <= wide), per = $derived(text ? wide : Math.max(2, Math.floor(room / 148)))
   const fronts = $derived(face && w ? Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, i * per + per)) : [])
@@ -32,7 +32,7 @@
 <div class="repisas" bind:clientWidth={w}>
   {#if !list.length}<Balda {name} {id} {plate} tone={deco} h="15rem"><div class="nada">{@render empty?.()}</div></Balda>
   {:else if face}{#each fronts as row, i}<Balda name={i ? '' : name} id={i ? undefined : id} plate={i ? undefined : plate} tone={deco + i} h={text ? '20rem' : '16.5rem'}><div class={['caras', { text }]}>
-      {#each row as b (b.id)}<div class="cara"><button class="vol" onclick={e => open(e, b)} aria-label="{b.title}{b.author ? `, de ${b.author}` : ''}. {STATUS[b.status]}, {pct(b.progress)} %"><Volume book={b} yaw={-18} /></button>
+      {#each row as b (b.id)}<div class="cara"><button class="vol" onclick={e => open(e, b)} aria-label="{b.title}{b.author ? `, de ${b.author}` : ''}. {STATUS[b.status]}, {pct(b.progress)} %"><Volume book={b} /></button>
         {#if text}<div class="info"><h3>{b.title}</h3><p class="soft small">{b.author}</p>{#if b.progress > 0}<span class="bar"><i style:transform="scaleX({b.progress})"></i></span><p class="small num">{note(b)}</p>{/if}{@render actions?.(b)}</div>{/if}</div>{/each}
       {#if row.length < per && i === fronts.length - 1 && room > 700}<span class="obj"><Objeto name={DECO[deco % DECO.length]} /></span>{/if}</div></Balda>{/each}
   {:else}{#each rows as row, i}<Balda name={i ? '' : name} id={i ? undefined : id} plate={i ? undefined : plate} tone={deco + i} h="17.5rem"><div class="fila" {@attach ola}>
